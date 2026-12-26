@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="30" fill="#4ECDC4" />
+  <circle cx="32" cy="35" r="15" fill="#F7B731" />
+  <circle cx="21" cy="21" r="6" fill="#F7B731" />
+  <circle cx="43" cy="21" r="6" fill="#F7B731" />
+  <circle cx="26" cy="32" r="3" fill="#2D3436" />
+  <circle cx="38" cy="32" r="3" fill="#2D3436" />
+  <ellipse cx="32" cy="39" rx="5" ry="3.5" fill="#FFF3D6" />
+  <polygon points="29,37 35,37 32,40.5" fill="#D97706" />
+</svg>
