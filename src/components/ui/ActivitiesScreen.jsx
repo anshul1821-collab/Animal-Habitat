@@ -18,9 +18,9 @@ export default function ActivitiesScreen({
       <header className="hud-top">
         <div className="hud-bar">
           <div className="hud-left">
-            <button type="button" className="btn-home" onClick={onGoHome}>
+            <button type="button" className="btn-home" onClick={onGoHome} aria-label="Home">
               <span aria-hidden="true">🏠</span>
-              <span>Home</span>
+              <span className="nav-label-compact">Home</span>
             </button>
           </div>
 

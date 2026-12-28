@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getGroundTexture } from '../../utils/proceduralTextures';
@@ -99,7 +99,7 @@ function FluffyCloud({ position = [0, 3, -8], scale = 1, speed = 0.15 }) {
 /**
  * Renders the 3D stage pedestal, natural environment, and solved habitat / animal home structures.
  */
-export default function HabitatBackdrop({
+function HabitatBackdrop({
   isWelcome = false,
   solved = false,
   activity = 'habitats',
@@ -219,3 +219,5 @@ export default function HabitatBackdrop({
     </group>
   );
 }
+
+export default memo(HabitatBackdrop);

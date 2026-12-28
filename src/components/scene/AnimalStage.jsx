@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef } from 'react';
+import React, { Suspense, memo, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -12,9 +12,34 @@ import FoodProp3D from './FoodProp3D';
 
 const SHOWCASE_MODES = new Set(['home', 'homes-intro', 'activities', 'progress', 'complete', 'champion']);
 
+function getDevicePerformanceProfile(viewportWidth) {
+  if (typeof window === 'undefined') {
+    return { dpr: [1, 1.5], shadowMapSize: 1024 };
+  }
+  const narrow = viewportWidth <= 900 || Math.min(window.innerWidth, window.innerHeight) <= 600;
+  const lowCores =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.hardwareConcurrency === 'number' &&
+    navigator.hardwareConcurrency <= 4;
+  const lowMem =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.deviceMemory === 'number' &&
+    navigator.deviceMemory <= 4;
+  const constrained = Boolean(narrow || lowCores || lowMem);
+  return {
+    dpr: constrained ? [1, 1.25] : [1, 1.5],
+    shadowMapSize: constrained ? 512 : 1024,
+  };
+}
+
+function minDistanceForHorizontalSpan(halfWidth, aspect, fovDeg) {
+  const halfTan = Math.tan(THREE.MathUtils.degToRad(fovDeg * 0.5));
+  return halfWidth / Math.max(0.14, aspect * halfTan);
+}
+
 /**
- * Smoothly positions camera and OrbitControls target whenever screen mode, animal,
- * activity, or solved state changes, while immediately yielding on user drag.
+ * Smoothly adapts FOV, camera position, and OrbitControls target for desktop,
+ * tablet, portrait phone, and landscape phone viewports without cutting off animals.
  */
 function CameraController({ mode, activity, animal, solved, controlsRef }) {
   const { camera, size } = useThree();
@@ -36,39 +61,59 @@ function CameraController({ mode, activity, animal, solved, controlsRef }) {
 
   useEffect(() => {
     const aspect = size.width / Math.max(1, size.height);
-    const narrowBoost = aspect < 1.15 ? (1.15 - aspect) * 3.3 : 0;
-    const shortBoost = size.height < 760 ? (760 - size.height) * 0.0052 : 0;
-    const distanceBoost = narrowBoost + shortBoost;
+    const isPortraitPhone = aspect < 0.72;
+    const isPortraitTablet = aspect >= 0.72 && aspect < 1.05;
+    const targetFov = isPortraitPhone ? 48 : isPortraitTablet ? 44 : 40;
+
+    if (Math.abs(camera.fov - targetFov) > 0.1) {
+      camera.fov = targetFov;
+      camera.updateProjectionMatrix();
+    }
+
+    const shortBoost = size.height < 640 ? (640 - size.height) * 0.0052 : 0;
+    const mobileTargetShiftY = isPortraitPhone ? -0.08 : 0;
 
     if (mode === 'home' || mode === 'homes-intro' || mode === 'activities' || mode === 'progress') {
-      desiredPos.current.set(0, 2.55, 7.6 + distanceBoost * 1.45);
-      desiredTarget.current.set(0, 0.52, 0);
+      const spanDist = minDistanceForHorizontalSpan(2.35, aspect, targetFov) + 0.55;
+      const dist = Math.max(7.6, spanDist) + shortBoost;
+      desiredPos.current.set(0, 2.55, dist);
+      desiredTarget.current.set(0, 0.52 + mobileTargetShiftY, 0);
     } else if (mode === 'discover') {
-      const dist = (animal?.cameraDistance || 4.9) + distanceBoost + 0.55;
+      const baseDist = (animal?.cameraDistance || 4.9) + 0.55;
+      const spanDist = minDistanceForHorizontalSpan(1.4, aspect, targetFov) + 0.35;
+      const dist = Math.max(baseDist, spanDist) + shortBoost;
       const height = (animal?.cameraHeight || 1.65) + 0.12;
-      const targetY = (animal?.targetY || 0.72) - 0.28;
+      const targetY = (animal?.targetY || 0.72) - 0.28 + mobileTargetShiftY * 0.6;
       desiredPos.current.set(0, height, dist);
       desiredTarget.current.set(0, targetY, 0);
     } else if (mode === 'complete' || mode === 'champion') {
-      desiredPos.current.set(0, 2.45, 7.2 + distanceBoost * 1.3);
-      desiredTarget.current.set(0, 0.55, 0);
+      const spanDist = minDistanceForHorizontalSpan(2.25, aspect, targetFov) + 0.5;
+      const dist = Math.max(7.2, spanDist) + shortBoost;
+      desiredPos.current.set(0, 2.45, dist);
+      desiredTarget.current.set(0, 0.55 + mobileTargetShiftY, 0);
     } else if (activity === 'homes') {
       const baseDist = solved ? animal?.solvedCameraDistance || 5.75 : animal?.cameraDistance || 4.65;
+      const reqSpan = solved ? 1.52 : 1.18;
+      const spanDist = minDistanceForHorizontalSpan(reqSpan, aspect, targetFov) + 0.35;
+      const dist = Math.max(baseDist, spanDist) + shortBoost;
       const baseHeight = solved ? animal?.solvedCameraHeight || 1.8 : animal?.cameraHeight || 1.6;
-      const targetX = solved ? 0.25 : -0.1;
-      const targetY = (animal?.targetY || 0.65) - (solved ? 0.14 : 0.12);
-      desiredPos.current.set(targetX * 0.4, baseHeight, baseDist + distanceBoost);
+      const targetX = solved ? (isPortraitPhone ? 0.18 : 0.25) : -0.1;
+      const targetY = (animal?.targetY || 0.65) - (solved ? 0.14 : 0.12) + mobileTargetShiftY * 0.5;
+      desiredPos.current.set(targetX * 0.4, baseHeight, dist);
       desiredTarget.current.set(targetX, targetY, 0);
     } else {
       const solvedZoomOut = solved && activity === 'habitats' ? 0.55 : solved && activity === 'food' ? 0.25 : 0;
-      const dist = (animal?.cameraDistance || 4.9) + distanceBoost + solvedZoomOut;
+      const baseDist = (animal?.cameraDistance || 4.9) + solvedZoomOut;
+      const reqSpan = solved && activity === 'habitats' ? 1.44 : 1.2;
+      const spanDist = minDistanceForHorizontalSpan(reqSpan, aspect, targetFov) + 0.35;
+      const dist = Math.max(baseDist, spanDist) + shortBoost;
       const height = (animal?.cameraHeight || 1.65) + (solved ? 0.12 : 0);
-      const targetY = (animal?.targetY || 0.72) - (solved ? 0.2 : 0.14);
+      const targetY = (animal?.targetY || 0.72) - (solved ? 0.2 : 0.14) + mobileTargetShiftY * 0.5;
       desiredPos.current.set(0, height, dist);
       desiredTarget.current.set(0, targetY, 0);
     }
     isTransitioning.current = true;
-  }, [mode, activity, animal, solved, size.width, size.height]);
+  }, [mode, activity, animal, solved, size.width, size.height, camera]);
 
   useFrame((_, delta) => {
     if (!isTransitioning.current) return;
@@ -97,7 +142,7 @@ function CameraController({ mode, activity, animal, solved, controlsRef }) {
   return null;
 }
 
-export default function AnimalStage({
+function AnimalStage({
   mode = 'home',
   activity = 'habitats',
   animal = null,
@@ -106,6 +151,10 @@ export default function AnimalStage({
 }) {
   const controlsRef = useRef();
   const isShowcase = SHOWCASE_MODES.has(mode);
+  const perf = useMemo(
+    () => getDevicePerformanceProfile(typeof window !== 'undefined' ? window.innerWidth : 1280),
+    []
+  );
 
   useEffect(() => {
     return () => {
@@ -118,7 +167,7 @@ export default function AnimalStage({
     <div className="stage-canvas-wrap" aria-hidden="true">
       <Canvas
         shadows
-        dpr={[1, 1.5]}
+        dpr={perf.dpr}
         camera={{ position: [0, 2.55, 7.6], fov: 40, near: 0.1, far: 55 }}
         gl={{
           antialias: true,
@@ -128,14 +177,14 @@ export default function AnimalStage({
         }}
       >
         <Suspense fallback={null}>
-          {/* Balanced Storybook 3-Point Lighting + Focused Shadow Frustum */}
+          {/* Balanced Storybook 3-Point Lighting + Device-Aware Shadow Resolution */}
           <hemisphereLight args={['#FFFDF7', '#BAE6FD', 0.98]} />
           <directionalLight
             position={[4.2, 7.2, 5.0]}
             intensity={1.65}
             color="#FFF8EB"
             castShadow
-            shadow-mapSize={[1024, 1024]}
+            shadow-mapSize={[perf.shadowMapSize, perf.shadowMapSize]}
             shadow-camera-near={1}
             shadow-camera-far={18}
             shadow-camera-left={-3.2}
@@ -207,3 +256,5 @@ export default function AnimalStage({
     </div>
   );
 }
+
+export default memo(AnimalStage);

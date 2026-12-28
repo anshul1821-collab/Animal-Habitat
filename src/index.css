@@ -16,6 +16,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -26,10 +27,16 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   font-family: var(--font-body);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   user-select: none;
+}
+
+button:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
 }
 
 .app-shell {
@@ -102,6 +109,11 @@ body,
 
 .stage-canvas-wrap {
   cursor: grab;
+  touch-action: none;
+}
+
+.stage-canvas-wrap canvas {
+  touch-action: none;
 }
 
 .stage-canvas-wrap:active {
@@ -122,8 +134,10 @@ body,
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 14px 20px 18px;
+  padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   pointer-events: none;
+  overflow: hidden;
 }
 
 .stage-spacer {
@@ -147,7 +161,7 @@ body,
 .animal-sticker,
 .discovery-tab,
 .discovery-card,
-.progress-dot.done,
+.progress-dot:not(:disabled),
 .habitat-card,
 .activity-card,
 .unlock-teaser,
@@ -162,6 +176,7 @@ body,
   align-items: center;
   justify-content: center;
   gap: 10px;
+  min-height: 44px;
   border: none;
   border-radius: 999px;
   padding: 14px 28px;
@@ -169,15 +184,18 @@ body,
   font-size: 1.15rem;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
 }
 
-.btn:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
 }
 
-.btn:active {
-  transform: translateY(2px);
+.btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
 }
 
 .btn-primary {
@@ -1277,14 +1295,17 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
 }
 
 .modal-card {
   width: 100%;
   max-width: 470px;
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   background: #ffffff;
   border-radius: 30px;
   padding: 24px 24px 22px;
@@ -1392,7 +1413,6 @@ body,
   font-weight: 800;
   font-size: 0.92rem;
   margin: 0 auto;
-  transform: translateX(22px);
 }
 
 .stars-row {
@@ -1602,6 +1622,8 @@ body,
   justify-content: center;
   align-items: flex-start;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 4px 2px 14px;
   pointer-events: auto;
 }
@@ -2111,10 +2133,71 @@ body,
   }
 }
 
-/* ================= RESPONSIVE MOBILE / TABLET / COMPACT HEIGHT ================= */
+/* ================= TOUCH PRESSED FEEDBACK ================= */
+.btn-home,
+.btn-badge-pill,
+.btn-icon-round,
+.quick-act-chip,
+.discovery-tab,
+.picker-item,
+.animal-sticker,
+.home-progress-strip,
+.habitat-card,
+.hub-mini-link {
+  touch-action: manipulation;
+}
+
+.btn-home:active,
+.btn-badge-pill:active,
+.btn-icon-round:active,
+.quick-act-chip:active:not(:disabled),
+.discovery-tab:active,
+.picker-item:active:not(:disabled),
+.animal-sticker:active,
+.home-progress-strip:active,
+.hub-mini-link:active {
+  transform: scale(0.96);
+}
+
+/* ================= RESPONSIVE TABLET, MOBILE & LANDSCAPE ================= */
+@media (max-width: 1024px) {
+  .activities-panel {
+    max-width: 960px;
+  }
+
+  .dashboard-panel {
+    max-width: 860px;
+  }
+}
+
 @media (max-width: 920px) {
   .activities-grid-6 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-activity-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard-activity-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quick-activities-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    max-width: 660px;
+    gap: 8px;
+  }
+
+  .quick-act-chip {
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 10px;
   }
 }
 
@@ -2123,7 +2206,8 @@ body,
     display: none;
   }
 
-  .activities-grid-6 {
+  .activities-grid-6,
+  .dashboard-activity-list {
     grid-template-columns: 1fr;
   }
 
@@ -2147,61 +2231,95 @@ body,
   }
 
   .ui-screen {
-    padding: 10px 12px 12px;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
 
   .hud-top {
-    gap: 8px;
+    gap: 7px;
   }
 
+  /* 2-row responsive HUD bar prevents horizontal crowding/overflow at 320px-430px */
   .hud-bar {
-    grid-template-columns: auto 1fr auto;
-    gap: 4px;
+    grid-template-columns: auto 1fr;
+    gap: 6px 8px;
+  }
+
+  .progress-box {
+    grid-column: 1 / -1;
+    order: 3;
+    width: 100%;
+    padding: 5px 10px;
+    border-radius: 14px;
+    white-space: normal;
   }
 
   .hud-left,
   .hud-right {
-    gap: 4px;
+    gap: 6px;
   }
 
-  .btn-home,
+  .btn-home {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    gap: 5px;
+  }
+
   .score-pill {
-    padding: 6px 9px;
-    font-size: 0.86rem;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.92rem;
     gap: 4px;
   }
 
-  .btn-icon-round {
-    width: 34px;
-    height: 34px;
-    font-size: 0.98rem;
+  .btn-icon-round,
+  .hub-mini-link {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.08rem;
   }
 
-  .progress-box {
-    padding: 4px 7px;
-    border-radius: 14px;
+  .btn-badge-pill {
+    min-height: 44px;
+    padding: 8px 11px;
+    font-size: 0.82rem;
   }
 
   .progress-label {
-    font-size: 0.76rem;
+    font-size: 0.8rem;
+    text-align: center;
   }
 
   .progress-dots {
-    gap: 3px;
+    gap: 5px;
   }
 
   .progress-dot {
-    width: 7px;
-    height: 7px;
+    width: 9px;
+    height: 9px;
+    position: relative;
+  }
+
+  .progress-dot:not(:disabled)::after {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
   }
 
   .progress-dot.active {
-    width: 14px;
+    width: 18px;
   }
 
   .picker-grid,
   .badges-grid {
     grid-template-columns: 1fr;
+  }
+
+  .picker-item {
+    min-height: 52px;
   }
 
   .activity-hub-grid {
@@ -2221,6 +2339,28 @@ body,
     display: none;
   }
 
+  /* Single-line horizontal touch scroller preserves center 3D animal space */
+  .discovery-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
+    padding: 4px 2px;
+  }
+
+  .discovery-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .discovery-tab {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+  }
+
   .discovery-info-grid {
     grid-template-columns: 1fr;
   }
@@ -2230,39 +2370,46 @@ body,
   }
 
   .discovery-card {
-    max-height: 44dvh;
+    max-height: 43dvh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     padding: 10px 12px;
   }
 
-  .discovery-tab {
-    padding: 4px 8px;
-    font-size: 0.78rem;
+  .btn-nav-sm {
+    min-height: 44px;
+    padding: 8px 13px;
   }
 
   .question-banner {
     padding: 6px 12px;
-    gap: 8px;
-    border-radius: 22px;
+    gap: 6px 10px;
+    border-radius: 20px;
   }
 
   .animal-name-tag {
     padding: 4px 10px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   .feedback-banner {
     flex-wrap: wrap;
-    padding: 10px 12px;
-    gap: 8px;
+    padding: 9px 11px;
+    gap: 6px;
+    max-height: 25dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   .feedback-copy {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
   }
 
   .btn-next {
     width: 100%;
+    min-height: 44px;
     padding: 9px 16px;
   }
 
@@ -2278,12 +2425,31 @@ body,
     flex-direction: column;
     text-align: center;
     padding: 10px 6px;
-    min-height: 76px;
+    min-height: 82px;
     gap: 4px;
   }
 
   .home-option-card .habitat-name {
+    font-size: 0.94rem;
+  }
+
+  .quick-activities-bar {
+    display: none;
+  }
+
+  .home-actions {
+    gap: 8px;
+  }
+
+  .home-actions .btn {
+    padding: 11px 16px;
     font-size: 0.98rem;
+  }
+
+  .home-actions .btn-hero {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 1.12rem;
   }
 
   .activity-grid {
@@ -2305,25 +2471,35 @@ body,
   }
 
   .habitat-card {
-    padding: 12px 10px;
-    min-height: 70px;
+    padding: 11px 10px;
+    min-height: 68px;
     gap: 8px;
     border-radius: 20px;
   }
 
   .completion-card {
-    padding: 20px 16px;
-    border-radius: 26px;
+    padding: 18px 14px;
+    border-radius: 24px;
   }
 
   .completion-badge {
-    transform: translateX(18px);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     padding: 5px 12px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .modal-card {
+    padding: 18px 14px 16px;
+    border-radius: 24px;
+  }
+
+  .modal-title {
+    font-size: 1.45rem;
   }
 
   .star-item {
-    font-size: 2.5rem;
+    font-size: 2.3rem;
   }
 
   .stat-value {
@@ -2332,6 +2508,7 @@ body,
 
   .home-progress-strip {
     padding: 8px 12px;
+    min-height: 44px;
   }
 
   .progress-strip-metrics {
@@ -2339,28 +2516,39 @@ body,
     gap: 4px 8px;
   }
 
-  .quick-act-chip {
-    padding: 4px 8px;
-    font-size: 0.76rem;
-  }
-
-  .btn-badge-pill {
-    padding: 6px 10px;
-    font-size: 0.8rem;
-  }
-
   .champion-trophy-hero {
     font-size: 2.8rem;
   }
 }
 
-@media (max-width: 440px) {
-  .score-label-text {
+@media (max-width: 400px) {
+  .nav-label-compact,
+  .score-label-text,
+  .home-header .class-pill {
     display: none;
   }
 
-  .btn-home span:last-child {
-    font-size: 0.85rem;
+  .btn-badge-pill {
+    padding: 7px 9px;
+    font-size: 0.76rem;
+  }
+
+  .game-title {
+    font-size: 1.78rem;
+  }
+
+  .game-subtitle {
+    font-size: 0.86rem;
+  }
+
+  .class-pill {
+    font-size: 0.76rem;
+    padding: 5px 10px;
+  }
+
+  .btn-home {
+    min-width: 44px;
+    padding: 8px 10px;
   }
 
   .score-summary-grid {
@@ -2368,17 +2556,36 @@ body,
   }
 
   .summary-stat {
-    padding: 9px 5px;
+    padding: 8px 5px;
   }
 
   .stat-label {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
+  }
+
+  .answer-grid-3 {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .home-option-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    min-height: 52px;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .home-option-card .habitat-emoji {
+    font-size: 1.45rem;
   }
 }
 
-@media (max-height: 680px) {
+@media (max-height: 680px) and (min-width: 681px) {
   .ui-screen {
-    padding: 8px 16px 10px;
+    padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 
   .stage-spacer {
@@ -2402,9 +2609,88 @@ body,
   .quick-activities-bar {
     gap: 5px;
   }
+}
 
-  .activity-card {
-    padding: 10px 12px;
-    gap: 4px;
+/* Dedicated compact Phone Landscape mode (e.g. 568x320, 667x375, 812x375) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .ui-screen {
+    padding: 6px max(12px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  .stage-spacer {
+    min-height: 28px;
+  }
+
+  .game-title {
+    font-size: 1.5rem;
+  }
+
+  .game-subtitle {
+    display: none;
+  }
+
+  .home-main-dock {
+    gap: 6px;
+  }
+
+  .quick-activities-bar {
+    display: none;
+  }
+
+  .home-progress-strip {
+    padding: 6px 12px;
+  }
+
+  .home-actions {
+    gap: 8px;
+  }
+
+  .home-actions .btn,
+  .home-actions .btn-hero {
+    width: auto;
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 0.96rem;
+  }
+
+  .hud-top {
+    gap: 5px;
+  }
+
+  .hud-bar {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .progress-box {
+    grid-column: auto;
+    order: 0;
+    width: auto;
+    padding: 4px 10px;
+  }
+
+  .question-banner {
+    padding: 4px 12px;
+    gap: 8px;
+  }
+
+  .question-text {
+    font-size: 0.98rem;
+  }
+
+  .hud-bottom {
+    gap: 6px;
+  }
+
+  .habitat-card,
+  .home-option-card {
+    min-height: 50px;
+    padding: 8px 10px;
+  }
+
+  .discovery-card {
+    max-height: 48dvh;
+    padding: 8px 12px;
+    gap: 6px;
   }
 }

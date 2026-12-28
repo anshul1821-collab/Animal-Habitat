@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { memo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import LionModel from '../animals/LionModel';
 import CamelModel from '../animals/CamelModel';
@@ -13,7 +13,7 @@ import DogModel from '../animals/DogModel';
 /**
  * Cheerful 3D group showcase of the five animals for either Habitats or Animal Homes mode.
  */
-export default function WelcomeShowcase({ activity = 'habitats' }) {
+function WelcomeShowcase({ activity = 'habitats' }) {
   const carouselRef = useRef();
 
   useFrame(({ clock }) => {
@@ -81,3 +81,5 @@ export default function WelcomeShowcase({ activity = 'habitats' }) {
     </group>
   );
 }
+
+export default memo(WelcomeShowcase);

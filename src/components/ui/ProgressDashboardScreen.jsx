@@ -20,13 +20,13 @@ export default function ProgressDashboardScreen({
       <header className="hud-top">
         <div className="hud-bar">
           <div className="hud-left">
-            <button type="button" className="btn-home" onClick={onGoHome}>
+            <button type="button" className="btn-home" onClick={onGoHome} aria-label="Home">
               <span aria-hidden="true">🏠</span>
-              <span>Home</span>
+              <span className="nav-label-compact">Home</span>
             </button>
-            <button type="button" className="btn-home" onClick={onOpenActivities}>
+            <button type="button" className="btn-home" onClick={onOpenActivities} aria-label="Activities">
               <span aria-hidden="true">🎯</span>
-              <span>Activities</span>
+              <span className="nav-label-optional">Activities</span>
             </button>
           </div>
 

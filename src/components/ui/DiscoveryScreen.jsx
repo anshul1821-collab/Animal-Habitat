@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ANIMAL_PROFILES } from '../../data/animalEncyclopedia';
 
 export default function DiscoveryScreen({
@@ -13,6 +13,14 @@ export default function DiscoveryScreen({
 }) {
   const animal = ANIMAL_PROFILES[selectedIndex] || ANIMAL_PROFILES[0];
   const total = ANIMAL_PROFILES.length;
+  const tabRefs = useRef([]);
+
+  useEffect(() => {
+    const activeTab = tabRefs.current[selectedIndex];
+    if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+      activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [selectedIndex]);
 
   useEffect(() => {
     const handleKey = (e) => {
@@ -32,9 +40,9 @@ export default function DiscoveryScreen({
       <header className="hud-top">
         <div className="hud-bar">
           <div className="hud-left">
-            <button type="button" className="btn-home" onClick={onBack}>
+            <button type="button" className="btn-home" onClick={onBack} aria-label="Home">
               <span aria-hidden="true">🏠</span>
-              <span>Home</span>
+              <span className="nav-label-compact">Home</span>
             </button>
             {onOpenActivities && (
               <button type="button" className="btn-home" onClick={onOpenActivities}>
@@ -77,6 +85,9 @@ export default function DiscoveryScreen({
           {ANIMAL_PROFILES.map((item, idx) => (
             <button
               key={item.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
               type="button"
               className={`discovery-tab ${idx === selectedIndex ? 'active' : ''}`}
               onClick={() => onSelectIndex(idx)}
