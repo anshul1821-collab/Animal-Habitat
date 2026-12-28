@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createSculptedLathe, createTaperedLimb, createTeardropTuft } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile, SculptedPaw } from './AnimalParts';
+import { CartoonEye, CartoonSmile, SculptedPaw, WhiskerSet, getFurMatProps } from './AnimalParts';
 
 const FOX_ORANGE = '#EA580C';
 const FOX_CREAM = '#FFF7ED';
@@ -90,15 +90,23 @@ export default function FoxModel({ mood = 'idle', action = 'default' }) {
   const rightEarRef = useRef();
 
   const geometries = getFoxGeometries();
+  const furMat = getFurMatProps(0.8, 0.018);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const smooth = Math.min(1, delta * 10);
     if (!rootRef.current) return;
 
-    const effectiveMood = action === 'walk' ? 'walk' : mood;
+    const effectiveMood = action === 'walk' ? 'walk' : action === 'eat' ? 'eat' : mood;
 
-    if (effectiveMood === 'walk') {
+    if (effectiveMood === 'eat') {
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, 0, smooth);
+      if (headRef.current) {
+        headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, 0.16 + Math.sin(t * 8) * 0.06, smooth);
+        headRef.current.rotation.z = Math.sin(t * 4) * 0.05;
+      }
+      if (tailRef.current) tailRef.current.rotation.y = Math.sin(t * 8) * 0.3;
+    } else if (effectiveMood === 'walk') {
       const stride = Math.sin(t * 10.5);
       rootRef.current.position.y = Math.abs(stride) * 0.05;
       rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, smooth);
@@ -175,59 +183,79 @@ export default function FoxModel({ mood = 'idle', action = 'default' }) {
       {/* Sleek Orange Fox Torso + Fluffy Cream Chest */}
       <group ref={bodyRef} position={[0, 0.49, -0.04]}>
         <mesh geometry={geometries.torso} castShadow receiveShadow>
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.78} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
         <mesh geometry={geometries.belly} position={[0, -0.11, 0.04]} receiveShadow>
-          <meshStandardMaterial color={FOX_CREAM} roughness={0.82} />
+          <meshStandardMaterial color={FOX_CREAM} {...furMat} />
         </mesh>
         <mesh position={[0, 0.02, 0.32]} scale={[0.9, 0.96, 0.72]} castShadow>
           <sphereGeometry args={[0.19, 18, 14]} />
-          <meshStandardMaterial color={FOX_CREAM} roughness={0.82} />
+          <meshStandardMaterial color={FOX_CREAM} {...furMat} />
         </mesh>
       </group>
 
-      {/* Four Slender Legs with Dark Stockings & Paws */}
+      {/* Four Slender Legs with True Dark Tapered Fox Stockings */}
       <group ref={flRef} position={[-0.145, 0.46, 0.24]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.78} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
-        <SculptedPaw position={[0, -0.41, 0.02]} color={FOX_DARK} padColor={FOX_DARK} scale={0.84} />
+        <mesh position={[0, -0.32, 0]} castShadow>
+          <cylinderGeometry args={[0.068, 0.06, 0.18, 14]} />
+          <meshStandardMaterial color={FOX_DARK} {...furMat} />
+        </mesh>
+        <SculptedPaw position={[0, -0.41, 0.02]} color={FOX_DARK} padColor={FOX_DARK} scale={0.84} showClaws clawColor="#57534E" />
       </group>
       <group ref={frRef} position={[0.145, 0.46, 0.24]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.78} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
-        <SculptedPaw position={[0, -0.41, 0.02]} color={FOX_DARK} padColor={FOX_DARK} scale={0.84} />
+        <mesh position={[0, -0.32, 0]} castShadow>
+          <cylinderGeometry args={[0.068, 0.06, 0.18, 14]} />
+          <meshStandardMaterial color={FOX_DARK} {...furMat} />
+        </mesh>
+        <SculptedPaw position={[0, -0.41, 0.02]} color={FOX_DARK} padColor={FOX_DARK} scale={0.84} showClaws clawColor="#57534E" />
       </group>
       <group ref={blRef} position={[-0.15, 0.46, -0.28]}>
         <mesh position={[0, -0.03, 0]} scale={[0.9, 1.05, 1.08]} castShadow>
           <sphereGeometry args={[0.115, 14, 12]} />
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.78} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.78} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
-        <SculptedPaw position={[0, -0.41, 0.02]} color={FOX_DARK} padColor={FOX_DARK} scale={0.84} />
+        <mesh position={[0, -0.32, 0]} castShadow>
+          <cylinderGeometry args={[0.068, 0.06, 0.18, 14]} />
+          <meshStandardMaterial color={FOX_DARK} {...furMat} />
+        </mesh>
+        <SculptedPaw position={[0, -0.41, 0.02]} color={FOX_DARK} padColor={FOX_DARK} scale={0.84} showClaws clawColor="#57534E" />
       </group>
       <group ref={brRef} position={[0.15, 0.46, -0.28]}>
         <mesh position={[0, -0.03, 0]} scale={[0.9, 1.05, 1.08]} castShadow>
           <sphereGeometry args={[0.115, 14, 12]} />
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.78} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.78} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
-        <SculptedPaw position={[0, -0.41, 0.02]} color={FOX_DARK} padColor={FOX_DARK} scale={0.84} />
+        <mesh position={[0, -0.32, 0]} castShadow>
+          <cylinderGeometry args={[0.068, 0.06, 0.18, 14]} />
+          <meshStandardMaterial color={FOX_DARK} {...furMat} />
+        </mesh>
+        <SculptedPaw position={[0, -0.41, 0.02]} color={FOX_DARK} padColor={FOX_DARK} scale={0.84} showClaws clawColor="#57534E" />
       </group>
 
-      {/* Big Bushy Fox Tail with Creamy Tip Aligned to Tail End */}
+      {/* Big Layered Bushy Fox Tail with Creamy Feathered Tip */}
       <group ref={tailRef} position={[0, 0.52, -0.42]}>
         <mesh geometry={geometries.bushyTail} castShadow receiveShadow>
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.8} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
-        <mesh position={[0, 0.36, -0.63]} rotation={[-Math.PI / 3, 0, 0]} scale={[0.88, 1.15, 0.88]} castShadow>
-          <sphereGeometry args={[0.095, 16, 12]} />
-          <meshStandardMaterial color={FOX_CREAM} roughness={0.84} />
+        <mesh position={[0, 0.28, -0.49]} rotation={[-Math.PI / 3, 0, 0]} scale={[0.96, 1.0, 0.96]} castShadow>
+          <sphereGeometry args={[0.115, 14, 10]} />
+          <meshStandardMaterial color="#FB923C" {...furMat} />
+        </mesh>
+        <mesh position={[0, 0.36, -0.63]} rotation={[-Math.PI / 3, 0, 0]} scale={[0.9, 1.2, 0.9]} castShadow>
+          <sphereGeometry args={[0.1, 16, 12]} />
+          <meshStandardMaterial color={FOX_CREAM} {...furMat} />
         </mesh>
       </group>
 
@@ -284,11 +312,18 @@ export default function FoxModel({ mood = 'idle', action = 'default' }) {
           <meshStandardMaterial color={FOX_CREAM} roughness={0.82} />
         </mesh>
 
-        {/* Shiny Dark Nose Tip & Friendly Smile */}
+        {/* Shiny Dark Nose Tip, Delicate Whiskers & Friendly Smile */}
         <mesh position={[0, -0.015, 0.43]} scale={[1.1, 0.9, 0.9]} castShadow>
           <sphereGeometry args={[0.038, 12, 10]} />
-          <meshStandardMaterial color={FOX_DARK} roughness={0.2} />
+          <meshStandardMaterial color={FOX_DARK} roughness={0.18} metalness={0.05} />
         </mesh>
+        <WhiskerSet
+          position={[0, -0.048, 0.34]}
+          spread={0.072}
+          length={0.135}
+          thickness={0.004}
+          color={FOX_DARK}
+        />
         <CartoonSmile
           position={[0, -0.072, 0.37]}
           width={0.115}

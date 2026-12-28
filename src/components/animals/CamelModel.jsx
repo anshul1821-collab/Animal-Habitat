@@ -7,7 +7,7 @@ import {
   createTaperedTube,
   createTeardropTuft,
 } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile, SculptedPaw } from './AnimalParts';
+import { CartoonEye, CartoonSmile, SculptedPaw, getFurMatProps } from './AnimalParts';
 
 const CAMEL_SAND = '#E8A85C';
 const CAMEL_WARM = '#D68D3E';
@@ -89,7 +89,7 @@ function getCamelGeometries() {
   return cachedCamelGeos;
 }
 
-export default function CamelModel({ mood = 'idle' }) {
+export default function CamelModel({ mood = 'idle', action = 'default' }) {
   const rootRef = useRef();
   const neckGroupRef = useRef();
   const headRef = useRef();
@@ -101,13 +101,31 @@ export default function CamelModel({ mood = 'idle' }) {
   const backRightRef = useRef();
 
   const geometries = getCamelGeometries();
+  const fleeceMat = getFurMatProps(0.86, 0.022);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const smooth = Math.min(1, delta * 9);
     if (!rootRef.current) return;
 
-    if (mood === 'happy') {
+    const effectiveMood = action === 'eat' ? 'eat' : mood;
+    if (effectiveMood === 'eat') {
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, 0, smooth);
+      rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, smooth);
+      if (neckGroupRef.current) {
+        neckGroupRef.current.rotation.x = THREE.MathUtils.lerp(neckGroupRef.current.rotation.x, 0.22, smooth);
+        neckGroupRef.current.rotation.y = Math.sin(t * 2.2) * 0.06;
+      }
+      if (headRef.current) {
+        headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, 0.14 + Math.sin(t * 7.5) * 0.06, smooth);
+      }
+      if (jawRef.current) {
+        jawRef.current.position.y = -0.095 + Math.sin(t * 8.5) * 0.018;
+      }
+      if (tailRef.current) {
+        tailRef.current.rotation.z = Math.sin(t * 4.2) * 0.2;
+      }
+    } else if (effectiveMood === 'happy') {
       const hop = Math.abs(Math.sin(t * 6.5));
       const stride = Math.sin(t * 6.5);
       rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, hop * 0.26, smooth);
@@ -223,29 +241,37 @@ export default function CamelModel({ mood = 'idle' }) {
 
   return (
     <group ref={rootRef}>
-      {/* Torso + Iconic Camel Hump */}
+      {/* Torso + Iconic Camel Hump with Woolly Fleece Coat */}
       <group position={[0, 0.78, -0.08]}>
         <mesh geometry={geometries.torso} castShadow receiveShadow>
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         {/* Warm cream belly */}
         <mesh position={[0, -0.17, 0]} scale={[0.72, 0.56, 1.35]} receiveShadow>
           <sphereGeometry args={[0.31, 20, 16]} />
-          <meshStandardMaterial color={CAMEL_CREAM} roughness={0.84} />
+          <meshStandardMaterial color={CAMEL_CREAM} {...fleeceMat} />
         </mesh>
         {/* Prominent Sculpted Hump */}
         <mesh geometry={geometries.hump} position={[0, 0.15, -0.04]} castShadow receiveShadow>
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
-        {/* Fluffy Fur Crest on Top of Hump */}
+        {/* Layered Woolly Fur Crest on Top of Hump */}
         <mesh
           geometry={geometries.tuft}
           position={[0, 0.65, -0.06]}
           rotation={[-0.2, 0, 0]}
-          scale={[1.4, 0.85, 1.4]}
+          scale={[1.45, 0.9, 1.4]}
           castShadow
         >
-          <meshStandardMaterial color={CAMEL_TUFT} roughness={0.88} />
+          <meshStandardMaterial color={CAMEL_TUFT} {...fleeceMat} />
+        </mesh>
+        <mesh position={[-0.08, 0.58, -0.14]} scale={[0.9, 0.65, 1.05]} castShadow>
+          <sphereGeometry args={[0.14, 14, 10]} />
+          <meshStandardMaterial color={CAMEL_TUFT} {...fleeceMat} />
+        </mesh>
+        <mesh position={[0.08, 0.58, 0.04]} scale={[0.9, 0.65, 1.05]} castShadow>
+          <sphereGeometry args={[0.13, 14, 10]} />
+          <meshStandardMaterial color={CAMEL_TUFT} {...fleeceMat} />
         </mesh>
       </group>
 
@@ -256,13 +282,19 @@ export default function CamelModel({ mood = 'idle' }) {
         </mesh>
         <mesh position={[0, -0.32, 0.015]} castShadow>
           <sphereGeometry args={[0.084, 14, 12]} />
-          <meshStandardMaterial color={CAMEL_WARM} roughness={0.82} />
+          <meshStandardMaterial color="#8B5E3C" roughness={0.78} />
+        </mesh>
+        <mesh position={[0, -0.32, 0.082]} scale={[0.92, 1.1, 0.4]}>
+          <sphereGeometry args={[0.048, 10, 8]} />
+          <meshStandardMaterial color="#5C3A21" roughness={0.72} />
         </mesh>
         <SculptedPaw
           position={[0, -0.66, 0.03]}
           color={CAMEL_SAND}
           padColor={CAMEL_CREAM}
           toeCount={2}
+          showClaws
+          clawColor="#6B4F35"
           scale={1.08}
         />
       </group>
@@ -273,13 +305,19 @@ export default function CamelModel({ mood = 'idle' }) {
         </mesh>
         <mesh position={[0, -0.32, 0.015]} castShadow>
           <sphereGeometry args={[0.084, 14, 12]} />
-          <meshStandardMaterial color={CAMEL_WARM} roughness={0.82} />
+          <meshStandardMaterial color="#8B5E3C" roughness={0.78} />
+        </mesh>
+        <mesh position={[0, -0.32, 0.082]} scale={[0.92, 1.1, 0.4]}>
+          <sphereGeometry args={[0.048, 10, 8]} />
+          <meshStandardMaterial color="#5C3A21" roughness={0.72} />
         </mesh>
         <SculptedPaw
           position={[0, -0.66, 0.03]}
           color={CAMEL_SAND}
           padColor={CAMEL_CREAM}
           toeCount={2}
+          showClaws
+          clawColor="#6B4F35"
           scale={1.08}
         />
       </group>
@@ -444,6 +482,16 @@ export default function CamelModel({ mood = 'idle' }) {
               <meshStandardMaterial color={CAMEL_CREAM} roughness={0.84} />
             </mesh>
           </group>
+
+          {/* Protective Sun-Shading Brow Ridges */}
+          <mesh position={[-0.125, 0.138, 0.145]} rotation={[0.1, -0.4, 0.1]} scale={[1.2, 0.45, 0.65]}>
+            <sphereGeometry args={[0.052, 10, 8]} />
+            <meshStandardMaterial color={CAMEL_WARM} {...fleeceMat} />
+          </mesh>
+          <mesh position={[0.125, 0.138, 0.145]} rotation={[0.1, 0.4, -0.1]} scale={[1.2, 0.45, 0.65]}>
+            <sphereGeometry args={[0.052, 10, 8]} />
+            <meshStandardMaterial color={CAMEL_WARM} {...fleeceMat} />
+          </mesh>
 
           {/* Expressive Eyes with Iconic Long Camel Eyelashes */}
           <CartoonEye

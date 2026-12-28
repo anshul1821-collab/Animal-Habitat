@@ -7,7 +7,7 @@ import {
   createTaperedTube,
   createTeardropTuft,
 } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile } from './AnimalParts';
+import { CartoonEye, CartoonSmile, getFurMatProps } from './AnimalParts';
 
 const COW_WHITE = '#FFFDF9';
 const COW_SPOT = '#1E293B';
@@ -84,15 +84,28 @@ export default function CowModel({ mood = 'idle', action = 'default' }) {
   const brRef = useRef();
 
   const geometries = getCowGeometries();
+  const coatMat = getFurMatProps(0.8, 0.015);
+  const bellRef = useRef();
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const smooth = Math.min(1, delta * 9);
     if (!rootRef.current) return;
 
-    const effectiveMood = action === 'walk' ? 'walk' : mood;
+    const effectiveMood = action === 'walk' ? 'walk' : action === 'eat' ? 'eat' : mood;
+    if (bellRef.current) {
+      bellRef.current.rotation.z = Math.sin(t * (effectiveMood === 'happy' ? 12 : effectiveMood === 'eat' ? 7 : 2.6)) * (effectiveMood === 'happy' ? 0.35 : 0.12);
+    }
 
-    if (effectiveMood === 'walk') {
+    if (effectiveMood === 'eat') {
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, 0, smooth);
+      if (headRef.current) {
+        headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, 0.2, smooth);
+        headRef.current.rotation.z = Math.sin(t * 2.5) * 0.04;
+      }
+      if (jawRef.current) jawRef.current.position.y = -0.105 + Math.sin(t * 8.2) * 0.018;
+      if (tailRef.current) tailRef.current.rotation.z = Math.sin(t * 4.5) * 0.22;
+    } else if (effectiveMood === 'walk') {
       const stride = Math.sin(t * 7.8);
       rootRef.current.position.y = Math.abs(stride) * 0.035;
       rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, smooth);
@@ -160,24 +173,46 @@ export default function CowModel({ mood = 'idle', action = 'default' }) {
 
   return (
     <group ref={rootRef}>
-      {/* Plump Cow Torso with Recognizable Black Spots & Pink Udder */}
+      {/* Plump Cow Torso with Multi-Lobe Organic Holstein Spots & Farm Collar */}
       <group ref={bodyRef} position={[0, 0.64, -0.06]}>
         <mesh geometry={geometries.torso} castShadow receiveShadow>
-          <meshStandardMaterial color={COW_WHITE} roughness={0.8} />
+          <meshStandardMaterial color={COW_WHITE} {...coatMat} />
         </mesh>
 
-        {/* Smooth Dark Cow Spots Proud of Torso Surface */}
+        {/* Red Leather Collar & Swaying Golden Farm Bell */}
+        <group position={[0, 0.1, 0.38]} rotation={[0.52, 0, 0]}>
+          <mesh castShadow>
+            <torusGeometry args={[0.27, 0.032, 10, 26]} />
+            <meshStandardMaterial color="#DC2626" roughness={0.55} />
+          </mesh>
+          <group ref={bellRef} position={[0, -0.29, 0.03]} rotation={[-0.45, 0, 0]}>
+            <mesh castShadow>
+              <cylinderGeometry args={[0.038, 0.056, 0.078, 14]} />
+              <meshStandardMaterial color="#F59E0B" roughness={0.28} metalness={0.78} />
+            </mesh>
+            <mesh position={[0, -0.045, 0]}>
+              <sphereGeometry args={[0.018, 10, 8]} />
+              <meshStandardMaterial color="#B45309" roughness={0.35} metalness={0.7} />
+            </mesh>
+          </group>
+        </group>
+
+        {/* Smooth Dark Multi-Lobe Cow Spots Proud of Torso Surface */}
         <mesh position={[-0.312, 0.1, 0.12]} rotation={[0, -0.2, 0.25]} scale={[0.42, 0.9, 1.1]}>
           <sphereGeometry args={[0.17, 14, 12]} />
-          <meshStandardMaterial color={COW_SPOT} roughness={0.82} />
+          <meshStandardMaterial color={COW_SPOT} {...coatMat} />
+        </mesh>
+        <mesh position={[-0.33, -0.03, 0.04]} rotation={[0.1, -0.15, 0.18]} scale={[0.38, 0.55, 0.72]}>
+          <sphereGeometry args={[0.11, 12, 10]} />
+          <meshStandardMaterial color={COW_SPOT} {...coatMat} />
         </mesh>
         <mesh position={[0.305, 0.14, -0.12]} rotation={[0.1, 0.2, -0.3]} scale={[0.42, 0.85, 1.15]}>
           <sphereGeometry args={[0.18, 14, 12]} />
-          <meshStandardMaterial color={COW_SPOT} roughness={0.82} />
+          <meshStandardMaterial color={COW_SPOT} {...coatMat} />
         </mesh>
         <mesh position={[-0.255, 0.16, -0.28]} rotation={[0.2, -0.3, 0.35]} scale={[0.4, 0.72, 0.95]}>
           <sphereGeometry args={[0.14, 12, 10]} />
-          <meshStandardMaterial color={COW_SPOT} roughness={0.82} />
+          <meshStandardMaterial color={COW_SPOT} {...coatMat} />
         </mesh>
 
         {/* Soft Pink Udder */}

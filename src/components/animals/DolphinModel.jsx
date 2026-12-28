@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createBeveledShapeGeometry, createSculptedLathe, createTaperedTube } from '../../utils/geometryHelpers';
 import { CartoonEye } from './AnimalParts';
+import { getDolphinSkinTexture, getWaterTexture } from '../../utils/proceduralTextures';
 
 const DOLPHIN_BLUE = '#339AF0';
 const DOLPHIN_LIGHT = '#5DB5F7';
@@ -124,7 +125,7 @@ const SPLASH_DROPLETS = [
   [0.52, 0.07, -0.5, 0.06],
 ];
 
-export default function DolphinModel({ mood = 'idle' }) {
+export default function DolphinModel({ mood = 'idle', action = 'default' }) {
   const swimGroupRef = useRef();
   const tailGroupRef = useRef();
   const leftFlipperRef = useRef();
@@ -133,13 +134,15 @@ export default function DolphinModel({ mood = 'idle' }) {
   const happyTimerRef = useRef(0);
 
   const geometries = getDolphinGeometries();
+  const skinMap = getDolphinSkinTexture();
+  const waterMap = getWaterTexture();
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const smooth = Math.min(1, delta * 8);
     if (!swimGroupRef.current) return;
 
-    if (mood === 'happy') {
+    if (mood === 'happy' || action === 'eat') {
       happyTimerRef.current += delta;
       const ht = happyTimerRef.current;
       const leapCycle = (ht * 1.45) % 1;
@@ -231,49 +234,81 @@ export default function DolphinModel({ mood = 'idle' }) {
 
   return (
     <group>
-      {/* Clean Stylized Water Ripple Surface Ring */}
+      {/* Clean Stylized Water Ripple Surface Ring with Caustics */}
       <group ref={splashRef} position={[0, 0.035, 0]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <circleGeometry args={[1.05, 36]} />
           <meshStandardMaterial
-            color="#7DD3FC"
+            color="#38BDF8"
+            map={waterMap}
             transparent
-            opacity={0.78}
-            roughness={0.18}
-            metalness={0.05}
+            opacity={0.82}
+            roughness={0.14}
+            metalness={0.08}
           />
         </mesh>
         <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.72, 0.82, 36]} />
-          <meshStandardMaterial color="#E0F2FE" transparent opacity={0.85} roughness={0.2} />
+          <meshStandardMaterial color="#E0F2FE" transparent opacity={0.88} roughness={0.16} />
+        </mesh>
+        <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.42, 0.48, 32]} />
+          <meshStandardMaterial color="#FFFFFF" transparent opacity={0.62} roughness={0.18} />
         </mesh>
         {SPLASH_DROPLETS.map(([x, y, z, r], i) => (
           <mesh key={i} position={[x, y, z]}>
             <sphereGeometry args={[r, 12, 10]} />
-            <meshStandardMaterial color="#BAE6FD" roughness={0.12} transparent opacity={0.9} />
+            <meshPhysicalMaterial color="#E0F2FE" roughness={0.08} clearcoat={1} transparent opacity={0.9} />
           </mesh>
         ))}
       </group>
 
-      {/* Main Swimming Dolphin */}
+      {/* Main Swimming Dolphin with Glossy Wet Clearcoat Skin */}
       <group ref={swimGroupRef} position={[0, 0.72, 0.04]}>
         {/* Sculpted Hydrodynamic Torso */}
         <mesh geometry={geometries.body} castShadow receiveShadow>
-          <meshStandardMaterial color={DOLPHIN_BLUE} roughness={0.24} metalness={0.06} />
+          <meshPhysicalMaterial
+            color={DOLPHIN_BLUE}
+            map={skinMap}
+            roughness={0.22}
+            metalness={0.06}
+            clearcoat={0.88}
+            clearcoatRoughness={0.14}
+          />
+        </mesh>
+        {/* Subtle Melon Forehead Contour */}
+        <mesh position={[0, 0.14, 0.42]} scale={[0.92, 0.78, 0.96]}>
+          <sphereGeometry args={[0.19, 18, 14]} />
+          <meshPhysicalMaterial
+            color={DOLPHIN_BLUE}
+            map={skinMap}
+            roughness={0.22}
+            clearcoat={0.88}
+            clearcoatRoughness={0.14}
+          />
         </mesh>
         {/* Soft Pearl Belly */}
         <mesh geometry={geometries.belly} position={[0, -0.145, 0.05]} receiveShadow>
-          <meshStandardMaterial color={DOLPHIN_BELLY} roughness={0.26} />
+          <meshPhysicalMaterial color={DOLPHIN_BELLY} roughness={0.22} clearcoat={0.65} clearcoatRoughness={0.18} />
+        </mesh>
+        {/* Sleek Dorsal Side Accent Stripes */}
+        <mesh position={[-0.22, 0.07, -0.1]} rotation={[0.08, -0.12, 0]} scale={[0.18, 0.25, 1.35]}>
+          <sphereGeometry args={[0.26, 14, 10]} />
+          <meshStandardMaterial color="#74C0FC" roughness={0.24} />
+        </mesh>
+        <mesh position={[0.22, 0.07, -0.1]} rotation={[0.08, 0.12, 0]} scale={[0.18, 0.25, 1.35]}>
+          <sphereGeometry args={[0.26, 14, 10]} />
+          <meshStandardMaterial color="#74C0FC" roughness={0.24} />
         </mesh>
 
         {/* Crescent Dorsal Fin */}
         <mesh geometry={geometries.dorsalFin} position={[0, 0.25, -0.02]} castShadow>
-          <meshStandardMaterial color={DOLPHIN_LIGHT} roughness={0.25} />
+          <meshPhysicalMaterial color={DOLPHIN_LIGHT} roughness={0.22} clearcoat={0.8} clearcoatRoughness={0.15} />
         </mesh>
 
         {/* Bottlenose Rostrum (Beak) */}
         <mesh geometry={geometries.snout} position={[0, -0.055, 0.52]} castShadow receiveShadow>
-          <meshStandardMaterial color={DOLPHIN_BLUE} roughness={0.24} />
+          <meshPhysicalMaterial color={DOLPHIN_BLUE} map={skinMap} roughness={0.22} clearcoat={0.85} clearcoatRoughness={0.14} />
         </mesh>
         <mesh position={[0, -0.085, 0.65]} scale={[0.85, 0.45, 1.3]}>
           <sphereGeometry args={[0.075, 16, 12]} />

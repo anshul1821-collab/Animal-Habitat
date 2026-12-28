@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createSculptedLathe, createTaperedLimb } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile, SculptedPaw } from './AnimalParts';
+import { CartoonEye, CartoonSmile, SculptedPaw, getFurMatProps } from './AnimalParts';
 
 const BEAR_SNOW = '#F6FAFF';
 const BEAR_ICE = '#DCEBFF';
@@ -69,7 +69,7 @@ function getBearGeometries() {
   return cachedBearGeos;
 }
 
-export default function PolarBearModel({ mood = 'idle' }) {
+export default function PolarBearModel({ mood = 'idle', action = 'default' }) {
   const rootRef = useRef();
   const bodyGroupRef = useRef();
   const headRef = useRef();
@@ -79,13 +79,14 @@ export default function PolarBearModel({ mood = 'idle' }) {
   const rightEarRef = useRef();
 
   const geometries = getBearGeometries();
+  const plushMat = getFurMatProps(0.88, 0.025);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const smooth = Math.min(1, delta * 9);
     if (!rootRef.current) return;
 
-    if (mood === 'happy') {
+    if (mood === 'happy' || action === 'eat') {
       const bounce = Math.abs(Math.sin(t * 6.5));
       rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, bounce * 0.26, smooth);
       rootRef.current.rotation.y = THREE.MathUtils.lerp(
@@ -192,18 +193,23 @@ export default function PolarBearModel({ mood = 'idle' }) {
     <group ref={rootRef}>
       {/* Raised +0.022 so padded paws rest cleanly on y=0 instead of sinking */}
       <group ref={bodyGroupRef} position={[0, 0.662, -0.05]}>
-        {/* Chunky Huggable Torso */}
+        {/* Chunky Huggable Torso with Thick Plush Arctic Coat */}
         <mesh geometry={geometries.torso} castShadow receiveShadow>
-          <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+          <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
         </mesh>
         {/* Cool Glacier-Shaded Belly */}
         <mesh geometry={geometries.belly} position={[0, -0.19, 0.04]} receiveShadow>
-          <meshStandardMaterial color={BEAR_ICE} roughness={0.86} />
+          <meshStandardMaterial color={BEAR_ICE} {...plushMat} />
+        </mesh>
+        {/* Heavy Polar Bear Shoulder Hump */}
+        <mesh position={[0, 0.24, 0.22]} scale={[1.15, 0.72, 0.95]} castShadow>
+          <sphereGeometry args={[0.26, 20, 16]} />
+          <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
         </mesh>
         {/* Soft Shoulder Neck Collar */}
         <mesh position={[0, 0.14, 0.36]} scale={[1.08, 0.92, 0.85]} castShadow>
           <sphereGeometry args={[0.29, 20, 16]} />
-          <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+          <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
         </mesh>
         {/* Tiny Cute Pom-Pom Tail */}
         <mesh position={[0, 0.08, -0.58]} scale={[1.0, 0.95, 1.0]} castShadow>
@@ -220,6 +226,8 @@ export default function PolarBearModel({ mood = 'idle' }) {
             position={[0, -0.49, 0.04]}
             color={BEAR_SNOW}
             padColor={BEAR_ICE}
+            showClaws
+            clawColor="#334155"
             scale={1.16}
           />
         </group>
@@ -232,6 +240,8 @@ export default function PolarBearModel({ mood = 'idle' }) {
             position={[0, -0.49, 0.04]}
             color={BEAR_SNOW}
             padColor={BEAR_ICE}
+            showClaws
+            clawColor="#334155"
             scale={1.16}
           />
         </group>
@@ -269,6 +279,16 @@ export default function PolarBearModel({ mood = 'idle' }) {
           {/* Protruding Bear Muzzle */}
           <mesh geometry={geometries.snout} position={[0, -0.06, 0.16]} castShadow receiveShadow>
             <meshStandardMaterial color={BEAR_MUZZLE} roughness={0.82} />
+          </mesh>
+
+          {/* Fluffy Cheek Fur Ruffs */}
+          <mesh position={[-0.22, -0.06, 0.14]} scale={[0.92, 0.72, 0.78]} castShadow>
+            <sphereGeometry args={[0.125, 14, 10]} />
+            <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
+          </mesh>
+          <mesh position={[0.22, -0.06, 0.14]} scale={[0.92, 0.72, 0.78]} castShadow>
+            <sphereGeometry args={[0.125, 14, 10]} />
+            <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
           </mesh>
 
           {/* Shiny Dark Button Nose proud of muzzle tip */}

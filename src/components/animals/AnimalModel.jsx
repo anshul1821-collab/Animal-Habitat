@@ -354,9 +354,11 @@ export default function AnimalModel({
   const SpecificAnimal = MODEL_COMPONENTS[animalId];
   if (!SpecificAnimal) return null;
 
+  const effectiveAction = activity === 'food' && solved ? 'eat' : actionState;
+
   return (
     <group ref={entranceRef} rotation={[0, baseRotationY, 0]}>
-      <SpecificAnimal mood={mood} action={actionState} />
+      <SpecificAnimal mood={mood} action={effectiveAction} />
     </group>
   );
 }

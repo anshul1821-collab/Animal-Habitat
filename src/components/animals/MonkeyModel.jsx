@@ -7,7 +7,7 @@ import {
   createTaperedTube,
   createTeardropTuft,
 } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile, SculptedPaw } from './AnimalParts';
+import { CartoonEye, CartoonSmile, SculptedPaw, getFurMatProps } from './AnimalParts';
 
 const MONKEY_FUR = '#9C5624';
 const MONKEY_FUR_DARK = '#7D4219';
@@ -74,7 +74,7 @@ function getMonkeyGeometries() {
   return cachedMonkeyGeos;
 }
 
-export default function MonkeyModel({ mood = 'idle' }) {
+export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
   const rootRef = useRef();
   const torsoGroupRef = useRef();
   const headRef = useRef();
@@ -83,13 +83,14 @@ export default function MonkeyModel({ mood = 'idle' }) {
   const tailRef = useRef();
 
   const geometries = getMonkeyGeometries();
+  const furMat = getFurMatProps(0.8, 0.018);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const smooth = Math.min(1, delta * 9);
     if (!rootRef.current) return;
 
-    if (mood === 'happy') {
+    if (mood === 'happy' || action === 'eat') {
       const jump = Math.abs(Math.sin(t * 7.8));
       rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, jump * 0.36, smooth);
       rootRef.current.rotation.y = THREE.MathUtils.lerp(
@@ -221,11 +222,11 @@ export default function MonkeyModel({ mood = 'idle' }) {
       {/* Upright Playful Body Group */}
       <group ref={torsoGroupRef} position={[0, 0.68, 0]}>
         <mesh geometry={geometries.torso} castShadow receiveShadow>
-          <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+          <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
         </mesh>
         {/* Warm Peach Belly */}
         <mesh geometry={geometries.belly} position={[0, -0.02, 0.14]} receiveShadow>
-          <meshStandardMaterial color={MONKEY_PEACH} roughness={0.82} />
+          <meshStandardMaterial color={MONKEY_PEACH} {...furMat} />
         </mesh>
 
         {/* Spiraling Prehensile Tail */}
@@ -273,7 +274,21 @@ export default function MonkeyModel({ mood = 'idle' }) {
           {/* Brown Cranium */}
           <mesh scale={[1.04, 0.98, 0.96]} castShadow receiveShadow>
             <sphereGeometry args={[0.31, 26, 22]} />
-            <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+            <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
+          </mesh>
+
+          {/* Expressive Soft Brow Ridge & Cheek Fur Tufts */}
+          <mesh position={[0, 0.145, 0.24]} scale={[1.38, 0.34, 0.55]}>
+            <sphereGeometry args={[0.125, 16, 10]} />
+            <meshStandardMaterial color={MONKEY_FUR_DARK} {...furMat} />
+          </mesh>
+          <mesh position={[-0.25, -0.06, 0.06]} scale={[0.85, 0.72, 0.7]} castShadow>
+            <sphereGeometry args={[0.095, 12, 10]} />
+            <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
+          </mesh>
+          <mesh position={[0.25, -0.06, 0.06]} scale={[0.85, 0.72, 0.7]} castShadow>
+            <sphereGeometry args={[0.095, 12, 10]} />
+            <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
           </mesh>
 
           {/* Cheeky Crown Hair Tufts */}

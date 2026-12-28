@@ -8,7 +8,7 @@ import {
   createTaperedTube,
   createTeardropTuft,
 } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile, SculptedPaw } from './AnimalParts';
+import { CartoonEye, CartoonSmile, SculptedPaw, WhiskerSet, getFurMatProps } from './AnimalParts';
 
 const FUR_GOLD = '#F5A623';
 const FUR_CREAM = '#FFF0C9';
@@ -132,15 +132,39 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
   const rightEarRef = useRef();
 
   const geometries = getLionGeometries();
+  const furMat = getFurMatProps(0.8, 0.018);
+  const maneMat = getFurMatProps(0.86, 0.024);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const smooth = Math.min(1, delta * 9);
     if (!rootRef.current) return;
 
-    const effectiveMood = action === 'walk' ? 'walk' : mood;
+    const effectiveMood = action === 'walk' ? 'walk' : action === 'eat' ? 'eat' : mood;
 
-    if (effectiveMood === 'walk') {
+    if (effectiveMood === 'eat') {
+      const chew = Math.sin(t * 7.5);
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, 0, smooth);
+      rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, smooth);
+      if (bodyRef.current) {
+        bodyRef.current.scale.set(1, 1 + Math.sin(t * 3.0) * 0.015, 1);
+        bodyRef.current.rotation.x = THREE.MathUtils.lerp(bodyRef.current.rotation.x, 0.05, smooth);
+      }
+      if (headRef.current) {
+        headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, 0.14 + chew * 0.06, smooth);
+        headRef.current.rotation.y = Math.sin(t * 2.5) * 0.06;
+        headRef.current.rotation.z = Math.sin(t * 3.5) * 0.04;
+      }
+      if (tailRef.current) {
+        tailRef.current.rotation.y = Math.sin(t * 6.5) * 0.35;
+      }
+      if (frontLeftLegRef.current && frontRightLegRef.current && backLeftLegRef.current && backRightLegRef.current) {
+        frontLeftLegRef.current.rotation.x = THREE.MathUtils.lerp(frontLeftLegRef.current.rotation.x, 0, smooth);
+        frontRightLegRef.current.rotation.x = THREE.MathUtils.lerp(frontRightLegRef.current.rotation.x, 0, smooth);
+        backLeftLegRef.current.rotation.x = THREE.MathUtils.lerp(backLeftLegRef.current.rotation.x, 0, smooth);
+        backRightLegRef.current.rotation.x = THREE.MathUtils.lerp(backRightLegRef.current.rotation.x, 0, smooth);
+      }
+    } else if (effectiveMood === 'walk') {
       const stride = Math.sin(t * 9.5);
       rootRef.current.position.y = Math.abs(stride) * 0.04;
       rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, smooth);
@@ -312,59 +336,68 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
       {/* Torso + Chest Bib */}
       <group ref={bodyRef} position={[0, 0.64, -0.04]}>
         <mesh geometry={geometries.torso} castShadow receiveShadow>
-          <meshStandardMaterial color={FUR_GOLD} roughness={0.78} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
         <mesh geometry={geometries.belly} position={[0, -0.17, 0.03]} receiveShadow>
-          <meshStandardMaterial color={FUR_CREAM} roughness={0.82} />
+          <meshStandardMaterial color={FUR_CREAM} {...furMat} />
+        </mesh>
+        {/* Fluffy muscular shoulder ridge */}
+        <mesh position={[0, 0.19, 0.24]} scale={[1.05, 0.72, 0.9]} castShadow>
+          <sphereGeometry args={[0.25, 20, 16]} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
         {/* Fluffy chest mane bib */}
         <mesh position={[0, 0.04, 0.44]} scale={[0.92, 0.98, 0.72]} castShadow>
           <sphereGeometry args={[0.29, 22, 18]} />
-          <meshStandardMaterial color={MANE_DARK} roughness={0.84} />
+          <meshStandardMaterial color={MANE_DARK} {...maneMat} />
+        </mesh>
+        <mesh position={[0, -0.11, 0.47]} scale={[0.68, 0.62, 0.56]} castShadow>
+          <sphereGeometry args={[0.21, 16, 12]} />
+          <meshStandardMaterial color={MANE_WARM} {...maneMat} />
         </mesh>
       </group>
 
-      {/* Four sculpted legs + paws */}
+      {/* Four sculpted legs + paws with subtle lion claws */}
       <group ref={frontLeftLegRef} position={[-0.2, 0.56, 0.28]}>
         <mesh geometry={geometries.legFront} castShadow receiveShadow>
-          <meshStandardMaterial color={FUR_GOLD} roughness={0.78} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
-        <SculptedPaw position={[0, -0.5, 0.03]} color={FUR_GOLD} padColor={FUR_CREAM} />
+        <SculptedPaw position={[0, -0.5, 0.03]} color={FUR_GOLD} padColor={FUR_CREAM} showClaws clawColor="#451A03" />
       </group>
 
       <group ref={frontRightLegRef} position={[0.2, 0.56, 0.28]}>
         <mesh geometry={geometries.legFront} castShadow receiveShadow>
-          <meshStandardMaterial color={FUR_GOLD} roughness={0.78} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
-        <SculptedPaw position={[0, -0.5, 0.03]} color={FUR_GOLD} padColor={FUR_CREAM} />
+        <SculptedPaw position={[0, -0.5, 0.03]} color={FUR_GOLD} padColor={FUR_CREAM} showClaws clawColor="#451A03" />
       </group>
 
       <group ref={backLeftLegRef} position={[-0.21, 0.57, -0.34]}>
         <mesh position={[0, -0.04, 0]} scale={[0.9, 1.05, 1.05]} castShadow>
           <sphereGeometry args={[0.16, 16, 14]} />
-          <meshStandardMaterial color={FUR_GOLD} roughness={0.78} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
         <mesh geometry={geometries.legBack} castShadow receiveShadow>
-          <meshStandardMaterial color={FUR_GOLD} roughness={0.78} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
-        <SculptedPaw position={[0, -0.51, 0.03]} color={FUR_GOLD} padColor={FUR_CREAM} />
+        <SculptedPaw position={[0, -0.51, 0.03]} color={FUR_GOLD} padColor={FUR_CREAM} showClaws clawColor="#451A03" />
       </group>
 
       <group ref={backRightLegRef} position={[0.21, 0.57, -0.34]}>
         <mesh position={[0, -0.04, 0]} scale={[0.9, 1.05, 1.05]} castShadow>
           <sphereGeometry args={[0.16, 16, 14]} />
-          <meshStandardMaterial color={FUR_GOLD} roughness={0.78} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
         <mesh geometry={geometries.legBack} castShadow receiveShadow>
-          <meshStandardMaterial color={FUR_GOLD} roughness={0.78} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
-        <SculptedPaw position={[0, -0.51, 0.03]} color={FUR_GOLD} padColor={FUR_CREAM} />
+        <SculptedPaw position={[0, -0.51, 0.03]} color={FUR_GOLD} padColor={FUR_CREAM} showClaws clawColor="#451A03" />
       </group>
 
-      {/* Curved Tail + Chestnut Tuft aligned cleanly to tip */}
+      {/* Curved Tail + Layered Chestnut Tuft aligned cleanly to tip */}
       <group ref={tailRef} position={[0, 0.68, -0.51]}>
         <mesh geometry={geometries.tailCurve} castShadow>
-          <meshStandardMaterial color={FUR_GOLD} roughness={0.76} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
         <mesh
           geometry={geometries.tailTuft}
@@ -372,7 +405,16 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
           rotation={[-0.18, 0, -0.15]}
           castShadow
         >
-          <meshStandardMaterial color={MANE_DARK} roughness={0.82} />
+          <meshStandardMaterial color={MANE_DARK} {...maneMat} />
+        </mesh>
+        <mesh
+          geometry={geometries.tailTuft}
+          position={[0.165, 0.42, -0.435]}
+          rotation={[-0.22, 0.4, -0.12]}
+          scale={0.76}
+          castShadow
+        >
+          <meshStandardMaterial color="#7C2D12" {...maneMat} />
         </mesh>
       </group>
 
@@ -471,10 +513,18 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
           <meshStandardMaterial color="#FB923C" roughness={0.85} />
         </mesh>
 
-        {/* Glossy Lion Nose */}
+        {/* Glossy Lion Nose + Whiskers with Muzzle Follicle Dots */}
         <mesh geometry={geometries.nose} position={[0, -0.012, 0.478]} castShadow>
-          <meshStandardMaterial color={NOSE_COLOR} roughness={0.28} />
+          <meshStandardMaterial color={NOSE_COLOR} roughness={0.22} metalness={0.05} />
         </mesh>
+        <WhiskerSet
+          position={[0, -0.068, 0.455]}
+          spread={0.115}
+          length={0.17}
+          thickness={0.005}
+          color="#451A03"
+          showDots
+        />
 
         {/* Double-curved Friendly Lion Smile flush outside muzzle cheeks */}
         <CartoonSmile

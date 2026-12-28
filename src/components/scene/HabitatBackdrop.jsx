@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { getGroundTexture } from '../../utils/proceduralTextures';
+import { getGroundTexture, getStoneTexture } from '../../utils/proceduralTextures';
 import {
   AfricanSavannaHabitat,
   ArcticHabitat,
@@ -30,12 +30,12 @@ const CLOUD_GEO_MAIN = new THREE.SphereGeometry(0.62, 14, 10);
 const CLOUD_GEO_LEFT = new THREE.SphereGeometry(0.45, 12, 10);
 const CLOUD_GEO_RIGHT = new THREE.SphereGeometry(0.48, 12, 10);
 const CLOUD_GEO_TOP = new THREE.SphereGeometry(0.42, 12, 10);
-const CLOUD_MAT = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.95 });
+const CLOUD_MAT = new THREE.MeshStandardMaterial({ color: '#FFFDF9', roughness: 0.96 });
 
 // Unit-radius pedestal cylinders scaled smoothly across modes without reallocating geometry
-const PEDESTAL_GEO_TOP = new THREE.CylinderGeometry(1, 1.03, 0.14, 40);
-const PEDESTAL_GEO_TRIM = new THREE.CylinderGeometry(1.03, 1.01, 0.07, 40);
-const PEDESTAL_GEO_BASE = new THREE.CylinderGeometry(0.99, 0.84, 0.26, 40);
+const PEDESTAL_GEO_TOP = new THREE.CylinderGeometry(1, 1.04, 0.14, 42);
+const PEDESTAL_GEO_TRIM = new THREE.CylinderGeometry(1.04, 1.01, 0.075, 42);
+const PEDESTAL_GEO_BASE = new THREE.CylinderGeometry(0.99, 0.84, 0.28, 42);
 const NEUTRAL_PEBBLE_GEO = new THREE.SphereGeometry(0.12, 10, 8);
 
 const PEDESTAL_THEMES = {
@@ -98,9 +98,12 @@ function FluffyCloud({ position = [0, 3, -8], scale = 1, speed = 0.15 }) {
 
 /**
  * Renders the 3D stage pedestal, natural environment, and solved habitat / animal home structures.
+ * When `fullLandscape` is enabled (homepage / showcase screens), omits the small circular floating
+ * pedestal so `WelcomeShowcase` fills the frame with a continuous Wildlife Sanctuary landscape.
  */
 function HabitatBackdrop({
   isWelcome = false,
+  fullLandscape = false,
   solved = false,
   activity = 'habitats',
   habitatId = null,
@@ -130,6 +133,7 @@ function HabitatBackdrop({
   const radius = isWelcome ? 3.25 : isHomesPlay ? 2.08 : 1.78;
   const activeKey = activeHabitat || activeHome || null;
   const groundMap = getGroundTexture();
+  const stoneMap = getStoneTexture();
 
   useEffect(() => {
     popScaleRef.current = activeKey ? 0.08 : 0.01;
@@ -161,23 +165,25 @@ function HabitatBackdrop({
 
   return (
     <group>
-      {/* Main Pedestal Top Surface with Subtle Organic Texture */}
-      <mesh geometry={PEDESTAL_GEO_TOP} position={[0, -0.07, 0]} scale={[radius, 1, radius]} receiveShadow>
-        <meshStandardMaterial color={theme.top} map={groundMap} roughness={0.86} />
-      </mesh>
+      {/* Hide small floating disc when panoramic sanctuary landscape is active */}
+      {!fullLandscape && (
+        <>
+          <mesh geometry={PEDESTAL_GEO_TOP} position={[0, -0.07, 0]} scale={[radius, 1, radius]} receiveShadow>
+            <meshStandardMaterial color={theme.top} map={groundMap} roughness={0.86} />
+          </mesh>
 
-      {/* Soft Trim Ring */}
-      <mesh geometry={PEDESTAL_GEO_TRIM} position={[0, -0.145, 0]} scale={[radius, 1, radius]} receiveShadow>
-        <meshStandardMaterial color={theme.trim} roughness={0.82} />
-      </mesh>
+          <mesh geometry={PEDESTAL_GEO_TRIM} position={[0, -0.145, 0]} scale={[radius, 1, radius]} receiveShadow>
+            <meshStandardMaterial color={theme.trim} map={groundMap} roughness={0.82} />
+          </mesh>
 
-      {/* Storybook Diorama Base */}
-      <mesh geometry={PEDESTAL_GEO_BASE} position={[0, -0.29, 0]} scale={[radius, 1, radius]} receiveShadow>
-        <meshStandardMaterial color={theme.base} roughness={0.84} />
-      </mesh>
+          <mesh geometry={PEDESTAL_GEO_BASE} position={[0, -0.3, 0]} scale={[radius, 1, radius]} receiveShadow>
+            <meshStandardMaterial color={theme.base} map={stoneMap} roughness={0.88} />
+          </mesh>
+        </>
+      )}
 
-      {/* Welcome Island Subtle Ground Accents */}
-      {isWelcome && <WelcomeIslandAccents />}
+      {/* Fallback welcome accents only if a non-landscape showcase renders */}
+      {isWelcome && !fullLandscape && <WelcomeIslandAccents />}
 
       {/* Activity 2 Natural Environment */}
       {isHomesPlay && <HomeActivityEnvironment envType={environment} />}
@@ -186,13 +192,13 @@ function HabitatBackdrop({
       {!isWelcome && !isHomesPlay && !activeHabitat && (
         <group>
           <mesh geometry={NEUTRAL_PEBBLE_GEO} position={[-1.12, 0.02, -0.95]} scale={[1.2, 0.65, 1.0]} castShadow receiveShadow>
-            <meshStandardMaterial color="#CBD5E1" roughness={0.85} />
+            <meshStandardMaterial color="#CBD5E1" map={stoneMap} roughness={0.85} />
           </mesh>
           <mesh geometry={NEUTRAL_PEBBLE_GEO} position={[-0.92, 0.015, -1.12]} scale={[0.67, 0.4, 0.6]} castShadow receiveShadow>
-            <meshStandardMaterial color="#94A3B8" roughness={0.85} />
+            <meshStandardMaterial color="#94A3B8" map={stoneMap} roughness={0.85} />
           </mesh>
           <mesh geometry={NEUTRAL_PEBBLE_GEO} position={[1.1, 0.02, -0.92]} scale={[0.92, 0.54, 0.79]} castShadow receiveShadow>
-            <meshStandardMaterial color="#CBD5E1" roughness={0.85} />
+            <meshStandardMaterial color="#CBD5E1" map={stoneMap} roughness={0.85} />
           </mesh>
         </group>
       )}
@@ -213,9 +219,9 @@ function HabitatBackdrop({
       )}
 
       {/* Soft Sunlit Clouds High in Background */}
-      <FluffyCloud position={[-4.6, 3.6, -8.5]} scale={1.15} speed={0.22} />
-      <FluffyCloud position={[4.8, 3.9, -9.2]} scale={1.25} speed={0.18} />
-      <FluffyCloud position={[0.4, 4.7, -10.5]} scale={0.95} speed={0.14} />
+      <FluffyCloud position={[-5.2, 3.8, -11.2]} scale={1.32} speed={0.2} />
+      <FluffyCloud position={[5.4, 4.1, -11.8]} scale={1.4} speed={0.16} />
+      <FluffyCloud position={[0.4, 4.85, -12.6]} scale={1.08} speed={0.12} />
     </group>
   );
 }

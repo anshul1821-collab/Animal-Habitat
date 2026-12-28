@@ -7,7 +7,7 @@ import {
   createTaperedTube,
   createTeardropTuft,
 } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile } from './AnimalParts';
+import { CartoonEye, CartoonSmile, getFurMatProps } from './AnimalParts';
 
 const HORSE_COAT = '#A1552B';
 const HORSE_MANE = '#451A03';
@@ -88,15 +88,26 @@ export default function HorseModel({ mood = 'idle', action = 'default' }) {
   const brRef = useRef();
 
   const geometries = getHorseGeometries();
+  const coatMat = getFurMatProps(0.56, 0.012);
+  const maneMat = getFurMatProps(0.84, 0.02);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const smooth = Math.min(1, delta * 9.5);
     if (!rootRef.current) return;
 
-    const effectiveMood = action === 'walk' ? 'walk' : mood;
+    const effectiveMood = action === 'walk' ? 'walk' : action === 'eat' ? 'eat' : mood;
 
-    if (effectiveMood === 'walk') {
+    if (effectiveMood === 'eat') {
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, 0, smooth);
+      if (neckGroupRef.current) {
+        neckGroupRef.current.rotation.x = THREE.MathUtils.lerp(neckGroupRef.current.rotation.x, 0.28, smooth);
+      }
+      if (headRef.current) {
+        headRef.current.rotation.x = 0.14 + Math.sin(t * 7.8) * 0.06;
+      }
+      if (tailRef.current) tailRef.current.rotation.z = Math.sin(t * 4.5) * 0.22;
+    } else if (effectiveMood === 'walk') {
       const stride = Math.sin(t * 9.2);
       rootRef.current.position.y = Math.abs(stride) * 0.05;
       rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, smooth);
@@ -181,59 +192,79 @@ export default function HorseModel({ mood = 'idle', action = 'default' }) {
 
   return (
     <group ref={rootRef}>
-      {/* Horse Torso */}
+      {/* Horse Torso with Rich Bay Coat Sheen */}
       <group position={[0, 0.78, -0.08]}>
         <mesh geometry={geometries.torso} castShadow receiveShadow>
-          <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
+          <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
+        </mesh>
+        <mesh position={[0, 0.14, 0.34]} scale={[1.05, 0.78, 0.85]} castShadow>
+          <sphereGeometry args={[0.22, 16, 12]} />
+          <meshStandardMaterial color="#8F4620" {...coatMat} />
         </mesh>
       </group>
 
-      {/* Four Slender Legs + Dark Hooves Flush on y=0 */}
+      {/* Four Slender Legs + Fetlock Tufts & Glossy Dark Hooves Flush on y=0 */}
       <group ref={flRef} position={[-0.16, 0.7, 0.3]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
+          <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
+        </mesh>
+        <mesh position={[0, -0.58, -0.015]} scale={[0.92, 0.82, 1.05]}>
+          <sphereGeometry args={[0.078, 12, 10]} />
+          <meshStandardMaterial color={HORSE_MANE} {...maneMat} />
         </mesh>
         <mesh position={[0, -0.655, 0.01]} castShadow>
-          <cylinderGeometry args={[0.072, 0.082, 0.1, 16]} />
-          <meshStandardMaterial color={HORSE_HOOF} roughness={0.55} />
+          <cylinderGeometry args={[0.072, 0.084, 0.1, 16]} />
+          <meshStandardMaterial color={HORSE_HOOF} roughness={0.3} metalness={0.08} />
         </mesh>
       </group>
 
       <group ref={frRef} position={[0.16, 0.7, 0.3]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
+          <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
+        </mesh>
+        <mesh position={[0, -0.58, -0.015]} scale={[0.92, 0.82, 1.05]}>
+          <sphereGeometry args={[0.078, 12, 10]} />
+          <meshStandardMaterial color={HORSE_MANE} {...maneMat} />
         </mesh>
         <mesh position={[0, -0.655, 0.01]} castShadow>
-          <cylinderGeometry args={[0.072, 0.082, 0.1, 16]} />
-          <meshStandardMaterial color={HORSE_HOOF} roughness={0.55} />
+          <cylinderGeometry args={[0.072, 0.084, 0.1, 16]} />
+          <meshStandardMaterial color={HORSE_HOOF} roughness={0.3} metalness={0.08} />
         </mesh>
       </group>
 
       <group ref={blRef} position={[-0.165, 0.7, -0.42]}>
         <mesh position={[0, -0.04, 0]} scale={[0.92, 1.1, 1.12]} castShadow>
           <sphereGeometry args={[0.145, 16, 14]} />
-          <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
+          <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
+          <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
+        </mesh>
+        <mesh position={[0, -0.58, -0.015]} scale={[0.92, 0.82, 1.05]}>
+          <sphereGeometry args={[0.078, 12, 10]} />
+          <meshStandardMaterial color={HORSE_MANE} {...maneMat} />
         </mesh>
         <mesh position={[0, -0.655, 0.01]} castShadow>
-          <cylinderGeometry args={[0.072, 0.082, 0.1, 16]} />
-          <meshStandardMaterial color={HORSE_HOOF} roughness={0.55} />
+          <cylinderGeometry args={[0.072, 0.084, 0.1, 16]} />
+          <meshStandardMaterial color={HORSE_HOOF} roughness={0.3} metalness={0.08} />
         </mesh>
       </group>
 
       <group ref={brRef} position={[0.165, 0.7, -0.42]}>
         <mesh position={[0, -0.04, 0]} scale={[0.92, 1.1, 1.12]} castShadow>
           <sphereGeometry args={[0.145, 16, 14]} />
-          <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
+          <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
+          <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
+        </mesh>
+        <mesh position={[0, -0.58, -0.015]} scale={[0.92, 0.82, 1.05]}>
+          <sphereGeometry args={[0.078, 12, 10]} />
+          <meshStandardMaterial color={HORSE_MANE} {...maneMat} />
         </mesh>
         <mesh position={[0, -0.655, 0.01]} castShadow>
-          <cylinderGeometry args={[0.072, 0.082, 0.1, 16]} />
-          <meshStandardMaterial color={HORSE_HOOF} roughness={0.55} />
+          <cylinderGeometry args={[0.072, 0.084, 0.1, 16]} />
+          <meshStandardMaterial color={HORSE_HOOF} roughness={0.3} metalness={0.08} />
         </mesh>
       </group>
 
@@ -249,15 +280,17 @@ export default function HorseModel({ mood = 'idle', action = 'default' }) {
         <mesh geometry={geometries.neck} castShadow receiveShadow>
           <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
         </mesh>
-        {/* Sculpted Dark Mane Row Along Neck Crest */}
+        {/* Dense Multi-Strand Flowing Dark Mane Along Neck Crest */}
         {[
-          [0, 0.14, -0.03, -0.55],
-          [0, 0.28, 0.05, -0.62],
-          [0, 0.42, 0.14, -0.68],
-          [0, 0.54, 0.22, -0.72],
-        ].map(([x, y, z, rx], idx) => (
-          <mesh key={idx} geometry={geometries.tuft} position={[x, y, z]} rotation={[rx, 0, 0]} scale={1.05} castShadow>
-            <meshStandardMaterial color={HORSE_MANE} roughness={0.86} />
+          [0, 0.1, -0.05, -0.52, 0.95],
+          [0, 0.2, 0.0, -0.56, 1.05],
+          [0, 0.3, 0.06, -0.6, 1.1],
+          [0, 0.4, 0.12, -0.64, 1.1],
+          [0, 0.48, 0.18, -0.68, 1.05],
+          [0, 0.56, 0.24, -0.74, 0.98],
+        ].map(([x, y, z, rx, sc], idx) => (
+          <mesh key={idx} geometry={geometries.tuft} position={[x, y, z]} rotation={[rx, 0, idx % 2 === 0 ? 0.08 : -0.08]} scale={sc} castShadow>
+            <meshStandardMaterial color={idx % 2 === 0 ? HORSE_MANE : '#5C250B'} {...maneMat} />
           </mesh>
         ))}
 

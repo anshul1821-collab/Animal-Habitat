@@ -12,6 +12,18 @@ import FoodProp3D from './FoodProp3D';
 
 const SHOWCASE_MODES = new Set(['home', 'homes-intro', 'activities', 'progress', 'complete', 'champion']);
 
+const FOG_COLORS = {
+  showcase: '#DCF0FA',
+  grassland: '#E5F7CA',
+  'grassland-farm': '#DCFCE7',
+  'african-savanna': '#FEF3C7',
+  forest: '#DCFCE7',
+  desert: '#FDE8C4',
+  ocean: '#7DD3FC',
+  arctic: '#E0F2FE',
+  'tropical-forest': '#CCF5E1',
+};
+
 function getDevicePerformanceProfile(viewportWidth) {
   if (typeof window === 'undefined') {
     return { dpr: [1, 1.5], shadowMapSize: 1024 };
@@ -76,8 +88,8 @@ function CameraController({ mode, activity, animal, solved, controlsRef }) {
     if (mode === 'home' || mode === 'homes-intro' || mode === 'activities' || mode === 'progress') {
       const spanDist = minDistanceForHorizontalSpan(2.35, aspect, targetFov) + 0.55;
       const dist = Math.max(7.6, spanDist) + shortBoost;
-      desiredPos.current.set(0, 2.55, dist);
-      desiredTarget.current.set(0, 0.52 + mobileTargetShiftY, 0);
+      desiredPos.current.set(0, 2.32, dist);
+      desiredTarget.current.set(0, 0.68 + mobileTargetShiftY, 0);
     } else if (mode === 'discover') {
       const baseDist = (animal?.cameraDistance || 4.9) + 0.55;
       const spanDist = minDistanceForHorizontalSpan(1.4, aspect, targetFov) + 0.35;
@@ -89,8 +101,8 @@ function CameraController({ mode, activity, animal, solved, controlsRef }) {
     } else if (mode === 'complete' || mode === 'champion') {
       const spanDist = minDistanceForHorizontalSpan(2.25, aspect, targetFov) + 0.5;
       const dist = Math.max(7.2, spanDist) + shortBoost;
-      desiredPos.current.set(0, 2.45, dist);
-      desiredTarget.current.set(0, 0.55 + mobileTargetShiftY, 0);
+      desiredPos.current.set(0, 2.28, dist);
+      desiredTarget.current.set(0, 0.66 + mobileTargetShiftY, 0);
     } else if (activity === 'homes') {
       const baseDist = solved ? animal?.solvedCameraDistance || 5.75 : animal?.cameraDistance || 4.65;
       const reqSpan = solved ? 1.52 : 1.18;
@@ -156,6 +168,12 @@ function AnimalStage({
     []
   );
 
+  const fogColor = isShowcase
+    ? FOG_COLORS.showcase
+    : solved && activity === 'habitats' && animal?.correctHabitat
+    ? FOG_COLORS[animal.correctHabitat] || FOG_COLORS.showcase
+    : FOG_COLORS.showcase;
+
   useEffect(() => {
     return () => {
       disposeCachedTextures();
@@ -168,33 +186,36 @@ function AnimalStage({
       <Canvas
         shadows
         dpr={perf.dpr}
-        camera={{ position: [0, 2.55, 7.6], fov: 40, near: 0.1, far: 55 }}
+        camera={{ position: [0, 2.32, 7.6], fov: 40, near: 0.1, far: 60 }}
         gl={{
           antialias: true,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.05,
+          toneMappingExposure: 1.07,
         }}
       >
         <Suspense fallback={null}>
-          {/* Balanced Storybook 3-Point Lighting + Device-Aware Shadow Resolution */}
-          <hemisphereLight args={['#FFFDF7', '#BAE6FD', 0.98]} />
+          {/* Gentle aerial-perspective haze for landscape depth */}
+          <fog attach="fog" args={[fogColor, isShowcase ? 12.5 : 10.5, isShowcase ? 30 : 25]} />
+
+          {/* Balanced Storybook 3-Point Lighting + Warm Rim Fill */}
+          <hemisphereLight args={['#FFFDF7', '#BAE6FD', 1.02]} />
           <directionalLight
-            position={[4.2, 7.2, 5.0]}
-            intensity={1.65}
-            color="#FFF8EB"
+            position={[4.6, 7.4, 5.2]}
+            intensity={1.72}
+            color="#FFF7E6"
             castShadow
             shadow-mapSize={[perf.shadowMapSize, perf.shadowMapSize]}
             shadow-camera-near={1}
-            shadow-camera-far={18}
-            shadow-camera-left={-3.2}
-            shadow-camera-right={3.2}
-            shadow-camera-top={3.2}
-            shadow-camera-bottom={-3.2}
+            shadow-camera-far={22}
+            shadow-camera-left={-4.0}
+            shadow-camera-right={4.0}
+            shadow-camera-top={4.0}
+            shadow-camera-bottom={-4.0}
             shadow-bias={-0.0004}
           />
-          <directionalLight position={[-4.5, 3.5, 2.5]} intensity={0.68} color="#DCEEFF" />
-          <pointLight position={[0, 3.4, -4]} intensity={0.75} color="#FDE68A" />
+          <directionalLight position={[-4.8, 3.8, 2.8]} intensity={0.74} color="#DCEEFF" />
+          <pointLight position={[0, 3.6, -4.5]} intensity={0.85} color="#FDE68A" />
 
           <CameraController
             mode={mode}
@@ -211,13 +232,14 @@ function AnimalStage({
             enableDamping
             dampingFactor={0.08}
             minPolarAngle={Math.PI / 3.4}
-            maxPolarAngle={Math.PI / 2.18}
-            minAzimuthAngle={mode === 'play' || mode === 'discover' ? -Math.PI / 2.4 : -Math.PI / 5}
-            maxAzimuthAngle={mode === 'play' || mode === 'discover' ? Math.PI / 2.4 : Math.PI / 5}
+            maxPolarAngle={Math.PI / 2.2}
+            minAzimuthAngle={mode === 'play' || mode === 'discover' ? -Math.PI / 2.4 : -Math.PI / 7}
+            maxAzimuthAngle={mode === 'play' || mode === 'discover' ? Math.PI / 2.4 : Math.PI / 7}
           />
 
           <HabitatBackdrop
             isWelcome={isShowcase}
+            fullLandscape={isShowcase}
             solved={solved}
             activity={activity}
             habitatId={animal?.correctHabitat || null}

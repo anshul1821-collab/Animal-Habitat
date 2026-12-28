@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createSculptedLathe, createTaperedLimb, createTaperedTube, createTeardropTuft } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile, SculptedPaw } from './AnimalParts';
+import { CartoonEye, CartoonSmile, SculptedPaw, WhiskerSet, getFurMatProps } from './AnimalParts';
 
 const SQUIRREL_FUR = '#C2591D';
 const SQUIRREL_TAIL = '#9A3412';
@@ -72,15 +72,26 @@ export default function SquirrelModel({ mood = 'idle', action = 'default' }) {
   const rightArmRef = useRef();
 
   const geometries = getSquirrelGeometries();
+  const furMat = getFurMatProps(0.8, 0.018);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const smooth = Math.min(1, delta * 10);
     if (!rootRef.current) return;
 
-    const effectiveMood = action === 'walk' ? 'walk' : mood;
+    const effectiveMood = action === 'walk' ? 'walk' : action === 'eat' ? 'eat' : mood;
 
-    if (effectiveMood === 'walk') {
+    if (effectiveMood === 'eat') {
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, 0, smooth);
+      if (headRef.current) {
+        headRef.current.rotation.x = Math.sin(t * 11) * 0.08 + 0.1;
+      }
+      if (tailRef.current) tailRef.current.rotation.x = Math.sin(t * 5.5) * 0.14;
+      if (leftArmRef.current && rightArmRef.current) {
+        leftArmRef.current.rotation.z = -0.22 + Math.sin(t * 11) * 0.08;
+        rightArmRef.current.rotation.z = 0.22 - Math.sin(t * 11) * 0.08;
+      }
+    } else if (effectiveMood === 'walk') {
       const hop = Math.abs(Math.sin(t * 11));
       rootRef.current.position.y = hop * 0.22;
       rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, smooth);
@@ -132,13 +143,17 @@ export default function SquirrelModel({ mood = 'idle', action = 'default' }) {
   return (
     <group ref={rootRef}>
       <group ref={bodyRef}>
-        {/* Upright Squirrel Torso + Cream Belly */}
+        {/* Upright Squirrel Torso + Cream Belly + Distinct Back Fur Stripe */}
         <group position={[0, 0.32, 0.02]}>
           <mesh geometry={geometries.torso} castShadow receiveShadow>
-            <meshStandardMaterial color={SQUIRREL_FUR} roughness={0.78} />
+            <meshStandardMaterial color={SQUIRREL_FUR} {...furMat} />
           </mesh>
           <mesh geometry={geometries.belly} position={[0, -0.01, 0.1]} receiveShadow>
-            <meshStandardMaterial color={SQUIRREL_CREAM} roughness={0.84} />
+            <meshStandardMaterial color={SQUIRREL_CREAM} {...furMat} />
+          </mesh>
+          <mesh position={[0, 0.02, -0.14]} scale={[0.45, 0.96, 0.55]}>
+            <sphereGeometry args={[0.16, 12, 10]} />
+            <meshStandardMaterial color="#7C2D12" {...furMat} />
           </mesh>
         </group>
 
@@ -168,14 +183,22 @@ export default function SquirrelModel({ mood = 'idle', action = 'default' }) {
           />
         </group>
 
-        {/* Big Fluffy S-Curved Squirrel Tail */}
+        {/* Big Layered 3-Lobe Fluffy S-Curved Squirrel Tail */}
         <group ref={tailRef} position={[0, 0.18, -0.18]}>
           <mesh geometry={geometries.tailSpine} castShadow receiveShadow>
-            <meshStandardMaterial color={SQUIRREL_TAIL} roughness={0.82} />
+            <meshStandardMaterial color={SQUIRREL_TAIL} {...furMat} />
           </mesh>
-          <mesh position={[0, 0.62, -0.24]} scale={[0.95, 1.15, 0.95]} castShadow>
-            <sphereGeometry args={[0.175, 18, 14]} />
-            <meshStandardMaterial color={SQUIRREL_FUR} roughness={0.82} />
+          <mesh position={[0, 0.36, -0.26]} scale={[0.88, 0.98, 0.88]} castShadow>
+            <sphereGeometry args={[0.14, 14, 12]} />
+            <meshStandardMaterial color={SQUIRREL_TAIL} {...furMat} />
+          </mesh>
+          <mesh position={[0, 0.62, -0.24]} scale={[0.98, 1.18, 0.98]} castShadow>
+            <sphereGeometry args={[0.18, 18, 14]} />
+            <meshStandardMaterial color={SQUIRREL_FUR} {...furMat} />
+          </mesh>
+          <mesh position={[0, 0.72, -0.18]} scale={[0.68, 0.72, 0.68]} castShadow>
+            <sphereGeometry args={[0.12, 12, 10]} />
+            <meshStandardMaterial color="#FDBA74" {...furMat} />
           </mesh>
         </group>
 
@@ -252,11 +275,26 @@ export default function SquirrelModel({ mood = 'idle', action = 'default' }) {
             <meshStandardMaterial color="#FDA4AF" roughness={0.8} />
           </mesh>
 
-          {/* Nose & Cheerful Smile seated cleanly on cream snout */}
+          {/* Nose, Cute Buck Teeth, Delicate Whiskers & Cheerful Smile */}
           <mesh position={[0, -0.015, 0.24]} scale={[1.15, 0.85, 0.85]}>
             <sphereGeometry args={[0.028, 12, 10]} />
-            <meshStandardMaterial color="#5C2D12" roughness={0.35} />
+            <meshStandardMaterial color="#5C2D12" roughness={0.3} />
           </mesh>
+          <mesh position={[-0.012, -0.068, 0.236]}>
+            <boxGeometry args={[0.018, 0.026, 0.01]} />
+            <meshStandardMaterial color="#FFFFFF" roughness={0.22} />
+          </mesh>
+          <mesh position={[0.012, -0.068, 0.236]}>
+            <boxGeometry args={[0.018, 0.026, 0.01]} />
+            <meshStandardMaterial color="#FFFFFF" roughness={0.22} />
+          </mesh>
+          <WhiskerSet
+            position={[0, -0.036, 0.215]}
+            spread={0.056}
+            length={0.1}
+            thickness={0.0036}
+            color="#451A03"
+          />
           <CartoonSmile
             position={[0, -0.056, 0.232]}
             width={0.095}

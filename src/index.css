@@ -2694,3 +2694,373 @@ button:focus-visible {
     gap: 6px;
   }
 }
+
+/* ================= PHASE 9 POLISHED HOMEPAGE DESIGN SYSTEM ================= */
+.home-header {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-nav-shell {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+  pointer-events: auto;
+}
+
+.home-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px 2px 2px;
+}
+
+.brand-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.32);
+}
+
+.home-brand-text {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: #065f46;
+  letter-spacing: 0.01em;
+}
+
+.home-nav-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.home-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 14px;
+}
+
+.home-hero-copy .game-title {
+  margin: 0;
+  font-size: clamp(2.15rem, 4.9vw, 3.55rem);
+  letter-spacing: -0.015em;
+  color: #0f172a;
+  text-shadow:
+    0 3px 0 rgba(255, 255, 255, 0.98),
+    0 8px 24px rgba(14, 116, 144, 0.18);
+}
+
+.home-hero-copy .game-subtitle {
+  max-width: 660px;
+  font-size: clamp(0.92rem, 1.85vw, 1.12rem);
+  line-height: 1.32;
+  color: #0f3b56;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.home-main-dock {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  gap: 10px;
+}
+
+.home-progress-dashboard-link {
+  max-width: 780px;
+  padding: 8px 14px;
+  border-radius: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+}
+
+.home-stat-cards-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.home-stat-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+}
+
+.home-stat-card.stat-emerald {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.home-stat-card.stat-amber {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.home-stat-card.stat-sky {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+  color: #075985;
+}
+
+.home-stat-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.home-stat-body {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.86rem;
+}
+
+.home-stat-body strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.home-stat-body small {
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.btn-hero-glow {
+  animation: heroPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes heroPulse {
+  0%,
+  100% {
+    box-shadow: 0 6px 0 #047857, 0 14px 28px rgba(16, 185, 129, 0.36);
+  }
+  50% {
+    box-shadow: 0 6px 0 #047857, 0 16px 36px rgba(52, 211, 153, 0.56);
+  }
+}
+
+.home-shortcut-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  width: 100%;
+  max-width: 1020px;
+}
+
+.home-shortcut-card {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  min-height: 54px;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  text-align: left;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+@media (hover: hover) {
+  .home-shortcut-card:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+  }
+}
+
+.shortcut-emoji-tile {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  box-shadow: inset 0 -2px 0 rgba(15, 23, 42, 0.08);
+}
+
+.card-theme-emerald .shortcut-emoji-tile {
+  background: linear-gradient(135deg, #d1fae5, #6ee7b7);
+}
+.card-theme-amber .shortcut-emoji-tile {
+  background: linear-gradient(135deg, #fef3c7, #fcd34d);
+}
+.card-theme-rose .shortcut-emoji-tile {
+  background: linear-gradient(135deg, #ffe4e6, #fda4af);
+}
+.card-theme-sky .shortcut-emoji-tile {
+  background: linear-gradient(135deg, #e0f2fe, #7dd3fc);
+}
+.card-theme-violet .shortcut-emoji-tile {
+  background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+}
+.card-theme-gold .shortcut-emoji-tile {
+  background: linear-gradient(135deg, #fef9c3, #fbbf24);
+}
+
+.shortcut-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.shortcut-title {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortcut-status {
+  font-size: 0.69rem;
+  font-weight: 800;
+  color: #475569;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-shortcut-card.done {
+  border-color: #34d399;
+  background: rgba(236, 253, 245, 0.94);
+}
+
+.home-shortcut-card.locked {
+  opacity: 0.78;
+}
+
+@media (max-width: 1024px) {
+  .home-shortcut-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 720px;
+  }
+}
+
+@media (max-width: 920px) {
+  .home-nav-shell {
+    border-radius: 24px;
+    justify-content: center;
+    padding: 6px 10px;
+  }
+  .home-nav-controls {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 680px) {
+  .home-shortcut-cards {
+    display: none;
+  }
+  .home-nav-shell {
+    gap: 5px 8px;
+    padding: 5px 8px;
+  }
+  .home-brand-pill {
+    padding: 0;
+  }
+  .home-brand-text {
+    font-size: 0.92rem;
+  }
+  .home-stat-cards-row {
+    justify-content: center;
+    gap: 6px;
+  }
+  .home-stat-card {
+    padding: 3px 9px 3px 5px;
+    gap: 5px;
+  }
+  .home-stat-body {
+    font-size: 0.76rem;
+  }
+  .home-stat-body strong {
+    font-size: 0.84rem;
+  }
+  .strip-cta-hint {
+    width: 100%;
+    text-align: center;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .home-brand-pill,
+  .home-header .class-pill {
+    display: none;
+  }
+  .home-hero-copy .game-title {
+    font-size: 1.78rem;
+  }
+  .home-hero-copy .game-subtitle {
+    font-size: 0.84rem;
+  }
+  .home-stat-body small {
+    display: none;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .home-shortcut-cards,
+  .home-hero-copy .game-subtitle,
+  .home-header .class-pill {
+    display: none;
+  }
+  .home-nav-shell {
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .home-hero-copy .game-title {
+    font-size: 1.48rem;
+  }
+  .home-progress-dashboard-link {
+    padding: 5px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-hero-glow {
+    animation: none;
+  }
+}
