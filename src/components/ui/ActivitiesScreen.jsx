@@ -3,11 +3,11 @@ import { ACTIVITY_CATALOG } from '../../data/animalEncyclopedia';
 import { AdventureIslandArt } from './AdventureIslandArt';
 
 const KID_DESTINATIONS = {
-  habitats: { shortLabel: 'Explore Habitats', theme: 'island-savanna', step: 1, slot: 'pos-1' },
-  homes: { shortLabel: 'Find Homes', theme: 'island-forest', step: 2, slot: 'pos-2' },
-  food: { shortLabel: 'Feed Animals', theme: 'island-orchard', step: 3, slot: 'pos-3' },
-  classification: { shortLabel: 'Wild or Domestic', theme: 'island-crossroads', step: 4, slot: 'pos-4' },
-  discover: { shortLabel: 'Meet Animals', theme: 'island-camp', step: 5, slot: 'pos-5' },
+  discover: { shortLabel: 'Meet Animals', theme: 'island-camp', step: 1, slot: 'pos-1' },
+  habitats: { shortLabel: 'Explore Habitats', theme: 'island-savanna', step: 2, slot: 'pos-2' },
+  homes: { shortLabel: 'Find Homes', theme: 'island-forest', step: 3, slot: 'pos-3' },
+  food: { shortLabel: 'Feed Animals', theme: 'island-orchard', step: 4, slot: 'pos-4' },
+  classification: { shortLabel: 'Wild or Domestic', theme: 'island-crossroads', step: 5, slot: 'pos-5' },
   quiz: { shortLabel: 'Animal Quiz', theme: 'island-summit', step: 6, slot: 'pos-6' },
 };
 
@@ -120,7 +120,11 @@ export default function ActivitiesScreen({
           </svg>
 
           <div className="adventure-islands-grid">
-            {ACTIVITY_CATALOG.map((item, idx) => {
+            {[...ACTIVITY_CATALOG]
+              .sort(
+                (a, b) => (KID_DESTINATIONS[a.id]?.step ?? 99) - (KID_DESTINATIONS[b.id]?.step ?? 99)
+              )
+              .map((item, idx) => {
               const entry = stats.perActivity[item.id];
               const meta = KID_DESTINATIONS[item.id] || {
                 shortLabel: item.shortTitle,
