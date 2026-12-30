@@ -39,19 +39,21 @@ const PEDESTAL_GEO_BASE = new THREE.CylinderGeometry(0.99, 0.84, 0.28, 42);
 const NEUTRAL_PEBBLE_GEO = new THREE.SphereGeometry(0.12, 10, 8);
 
 const PEDESTAL_THEMES = {
-  welcome: { top: '#A7F3D0', trim: '#FDE68A', base: '#D97736' },
-  neutral: { top: '#F5EFE6', trim: '#FDE68A', base: '#D97736' },
-  homes: { top: '#A3E635', trim: '#FDE68A', base: '#B45309' },
-  'homes-rocks': { top: '#BEF264', trim: '#FDE68A', base: '#C26D2D' },
-  'homes-forest': { top: '#86EFAC', trim: '#FDE68A', base: '#78350F' },
-  grassland: { top: '#BEF264', trim: '#FDE047', base: '#C26D2D' },
-  'african-savanna': { top: '#D9F99D', trim: '#FDE047', base: '#B45309' },
-  forest: { top: '#4ADE80', trim: '#BBF7D0', base: '#78350F' },
-  'grassland-farm': { top: '#86EFAC', trim: '#FDE68A', base: '#92400E' },
-  desert: { top: '#FCD34D', trim: '#FDBA74', base: '#B45309' },
-  ocean: { top: '#38BDF8', trim: '#7DD3FC', base: '#0369A1' },
-  arctic: { top: '#F0F9FF', trim: '#BAE6FD', base: '#38BDF8' },
-  'tropical-forest': { top: '#4ADE80', trim: '#A7F3D0', base: '#854D0E' },
+  welcome: { top: '#8DD67A', trim: '#E5CFA0', base: '#B56E3E' },
+  neutral: { top: '#EFE8DA', trim: '#E8CFA0', base: '#B9723C' },
+  homes: { top: '#8BC95E', trim: '#E5CFA0', base: '#9B5A24' },
+  'homes-rocks': { top: '#B5BE71', trim: '#E5CFA0', base: '#A86730' },
+  'homes-forest': { top: '#6EAA67', trim: '#C9B387', base: '#6E3E1D' },
+  grassland: { top: '#C4C268', trim: '#C9A860', base: '#9E6A3B' },
+  'grassland-horse': { top: '#7EC462', trim: '#C9B882', base: '#8B6538' },
+  'african-savanna': { top: '#CCC16E', trim: '#C4A15A', base: '#9E6A3B' },
+  forest: { top: '#5D8C52', trim: '#987E56', base: '#623B1F' },
+  'forest-squirrel': { top: '#8F9150', trim: '#B57F47', base: '#6D3F1E' },
+  'grassland-farm': { top: '#7AB85C', trim: '#D6B87A', base: '#8A5A2F' },
+  desert: { top: '#E9C37A', trim: '#D49A5A', base: '#A65F2D' },
+  ocean: { top: '#2489BF', trim: '#4CAFD6', base: '#0C4A6E' },
+  arctic: { top: '#DCEBF5', trim: '#9CC7E3', base: '#3B7EA8' },
+  'tropical-forest': { top: '#438F4D', trim: '#84A874', base: '#634124' },
 };
 
 const HABITAT_COMPONENTS = {
@@ -106,6 +108,7 @@ function HabitatBackdrop({
   fullLandscape = false,
   solved = false,
   activity = 'habitats',
+  animalId = null,
   habitatId = null,
   homeId = null,
   environment = 'grassy-meadow',
@@ -126,7 +129,13 @@ function HabitatBackdrop({
     else if (environment === 'forest-woods') themeKey = 'homes-forest';
     else themeKey = 'homes';
   } else if (activeHabitat) {
-    themeKey = activeHabitat;
+    if (activeHabitat === 'grassland' && animalId === 'horse') {
+      themeKey = 'grassland-horse';
+    } else if (activeHabitat === 'forest' && animalId === 'squirrel') {
+      themeKey = 'forest-squirrel';
+    } else {
+      themeKey = activeHabitat;
+    }
   }
 
   const theme = PEDESTAL_THEMES[themeKey] || PEDESTAL_THEMES.neutral;
@@ -206,7 +215,7 @@ function HabitatBackdrop({
       {/* Full 3D Habitat (Activity 1) or 3D Animal Home (Activity 2) Revealed Upon Solving */}
       {(SpecificHabitat || SpecificHome) && (
         <group ref={habitatPopRef} scale={[0.65, 0.08, 0.65]}>
-          {SpecificHabitat && <SpecificHabitat />}
+          {SpecificHabitat && <SpecificHabitat animalId={animalId} />}
           {SpecificHome &&
             (activeHome === 'burrow' ? (
               <BurrowHome revealInterior={burrowRevealed} />

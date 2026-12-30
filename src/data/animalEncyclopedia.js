@@ -455,7 +455,8 @@ export function computeUnifiedProgressStats(rawProgress = {}) {
   const unlockedAchievementIds = computeUnlockedAchievements(progress);
   const isChampion = unlockedAchievementIds.includes('animal-champion');
 
-  const homesUnlocked = Boolean(progress.homesUnlocked || progress.habitatsCompleted);
+  // All 6 activity levels are unlocked from the start.
+  const homesUnlocked = true;
 
   const buildScoredEntry = (id, completed, locked, doneIds, bestScore, stars) => {
     const doneCount = completed ? 10 : doneIds.length;

@@ -257,7 +257,6 @@ function SparklingPond() {
  */
 function WelcomeShowcase({ activity = 'habitats' }) {
   const heroesRef = useRef();
-  const swayGrassRef = useRef();
   const geos = getSanctuaryGeos();
   const groundMap = getGroundTexture();
   const stoneMap = getStoneTexture();
@@ -282,9 +281,6 @@ function WelcomeShowcase({ activity = 'habitats' }) {
     const t = clock.getElapsedTime();
     if (heroesRef.current) {
       heroesRef.current.rotation.y = Math.sin(t * 0.28) * 0.06;
-    }
-    if (swayGrassRef.current) {
-      swayGrassRef.current.rotation.z = Math.sin(t * 1.15) * 0.018;
     }
   });
 
@@ -376,29 +372,26 @@ function WelcomeShowcase({ activity = 'habitats' }) {
       {/* Sparkling pond positioned seamlessly beneath Dolphin on front-right */}
       <SparklingPond />
 
-      {/* Rolling sunlit green foothills spanning the entire background horizon */}
-      <mesh geometry={geos.hill} position={[-5.2, -0.58, -6.4]} scale={[5.4, 2.3, 2.9]}>
+      {/* Rolling sunlit green foothills pushed further back for crisp horizon perspective */}
+      <mesh geometry={geos.hill} position={[-6.2, -0.58, -8.2]} scale={[5.6, 1.9, 2.4]}>
         <meshStandardMaterial color="#5E9423" map={groundMap} roughness={0.94} />
       </mesh>
-      <mesh geometry={geos.hill} position={[5.0, -0.58, -6.6]} scale={[5.6, 2.5, 3.1]}>
+      <mesh geometry={geos.hill} position={[6.0, -0.58, -8.6]} scale={[5.8, 2.1, 2.5]}>
         <meshStandardMaterial color="#3A984B" map={groundMap} roughness={0.94} />
       </mesh>
-      <mesh geometry={geos.hill} position={[-0.4, -0.68, -8.8]} scale={[7.2, 2.8, 3.4]}>
+      <mesh geometry={geos.hill} position={[0.0, -0.68, -11.0]} scale={[7.2, 2.2, 2.8]}>
         <meshStandardMaterial color="#4FAD52" map={groundMap} roughness={0.94} />
-      </mesh>
-      <mesh geometry={geos.hill} position={[2.8, -0.65, -9.8]} scale={[5.8, 2.6, 3.0]}>
-        <meshStandardMaterial color="#75A834" map={groundMap} roughness={0.94} />
       </mesh>
 
       <SunAndMountains variant="habitats" />
 
-      {/* Framing Sanctuary Trees (positioned wide so hero animals & title remain crystal clear) */}
-      <AcaciaTree position={[-2.58, 0, -1.78]} scale={1.18} />
-      <WoodlandTree position={[-3.72, 0, -2.55]} scale={1.12} isPine />
-      <WoodlandTree position={[-1.62, 0, -3.15]} scale={1.06} leafTone="#22C55E" />
-      <TropicalTree position={[2.72, 0, -1.68]} scale={1.12} flip={-1} />
-      <WoodlandTree position={[3.68, 0, -2.65]} scale={1.18} leafTone="#16A34A" />
-      <WoodlandTree position={[1.82, 0, -3.22]} scale={1.02} isPine />
+      {/* Framing Individual Branched Trees (positioned wide so center sky behind Lion stays completely open!) */}
+      <AcaciaTree position={[-2.95, 0, -2.18]} scale={1.12} />
+      <WoodlandTree position={[-4.05, 0, -3.05]} scale={1.16} isPine />
+      <WoodlandTree position={[-2.05, 0, -3.95]} scale={1.0} leafTone="#3C8D47" accentTone="#5EB363" darkTone="#296633" />
+      <TropicalTree position={[2.95, 0, -2.12]} scale={1.08} flip={-1} />
+      <WoodlandTree position={[4.1, 0, -3.1]} scale={1.18} leafTone="#2E7D3F" accentTone="#489A54" darkTone="#215F2F" />
+      <WoodlandTree position={[2.15, 0, -4.0]} scale={0.98} isPine />
 
       {/* Natural Shrub Clusters, Trail Signpost & Split-Rail Fence */}
       <BushCluster position={[-2.14, 0, -1.16]} scale={1.0} tint="#4D7C0F" highlight="#84CC16" />
@@ -409,14 +402,12 @@ function WelcomeShowcase({ activity = 'habitats' }) {
       <SplitRailFence position={[-1.48, 0, -2.3]} rotationY={0.18} />
       <TrailSignpost position={[2.16, 0, -0.58]} rotationY={-0.38} />
 
-      {/* Swaying meadow grass & 5-petal wildflowers */}
-      <group ref={swayGrassRef}>
-        <GrassCluster position={[-2.35, 0, 0.25]} scale={1.08} color="#4D7C0F" tipColor="#84CC16" />
-        <GrassCluster position={[-1.92, 0, 0.72]} scale={0.92} color="#22C55E" tipColor="#86EFAC" />
-        <GrassCluster position={[-0.45, 0, 1.05]} scale={0.88} color="#65A30D" tipColor="#A3E635" />
-        <GrassCluster position={[0.16, 0, -1.62]} scale={1.05} color="#4D7C0F" tipColor="#84CC16" />
-        <GrassCluster position={[2.22, 0, -0.35]} scale={0.98} color="#22C55E" tipColor="#86EFAC" />
-      </group>
+      {/* Individual ground-anchored swaying meadow grass & 5-petal wildflowers */}
+      <GrassCluster position={[-2.35, 0, 0.25]} scale={1.08} color="#4D7C0F" tipColor="#84CC16" swayPhase={0.3} />
+      <GrassCluster position={[-1.92, 0, 0.72]} scale={0.92} color="#22C55E" tipColor="#86EFAC" swayPhase={1.4} />
+      <GrassCluster position={[-0.45, 0, 1.05]} scale={0.88} color="#65A30D" tipColor="#A3E635" swayPhase={2.5} />
+      <GrassCluster position={[0.16, 0, -1.62]} scale={1.05} color="#4D7C0F" tipColor="#84CC16" swayPhase={3.4} />
+      <GrassCluster position={[2.22, 0, -0.35]} scale={0.98} color="#22C55E" tipColor="#86EFAC" swayPhase={4.2} />
       {flowers.map(([x, y, z, col, h], i) => (
         <FlowerBlossom key={i} position={[x, y, z]} height={h} color={col} />
       ))}

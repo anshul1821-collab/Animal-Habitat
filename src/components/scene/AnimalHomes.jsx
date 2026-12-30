@@ -12,6 +12,7 @@ import {
   getWovenTexture,
 } from '../../utils/proceduralTextures';
 import ElephantModel from '../animals/ElephantModel';
+import { AcaciaTree } from './HabitatEnvironments';
 
 let cachedHomeGeos = null;
 function getHomeGeometries() {
@@ -771,25 +772,8 @@ export function NoFixedHomeScene() {
 
   return (
     <group>
-      {/* Bark-Textured Acacia Shade Tree on Right-Back (NO permanent shelter!) */}
-      <group position={[1.18, 0, -0.88]} scale={0.98}>
-        <mesh geometry={rootFlare} position={[0, 0.09, 0]} castShadow>
-          <meshStandardMaterial color="#5C3116" map={barkMap} roughness={0.92} />
-        </mesh>
-        <mesh position={[0, 0.62, 0]} castShadow>
-          <cylinderGeometry args={[0.058, 0.095, 1.24, 14]} />
-          <meshStandardMaterial color="#854D0E" map={barkMap} roughness={0.9} />
-        </mesh>
-        <mesh geometry={sphere} position={[0, 1.26, 0]} scale={[0.74, 0.22, 0.6]} castShadow>
-          <meshStandardMaterial color="#4D7C0F" roughness={0.85} />
-        </mesh>
-        <mesh geometry={sphere} position={[0.26, 1.34, 0.06]} scale={[0.45, 0.17, 0.4]} castShadow>
-          <meshStandardMaterial color="#65A30D" roughness={0.85} />
-        </mesh>
-        <mesh geometry={sphere} position={[-0.24, 1.22, -0.08]} scale={[0.42, 0.16, 0.36]} castShadow>
-          <meshStandardMaterial color="#84CC16" roughness={0.85} />
-        </mesh>
-      </group>
+      {/* Branched Acacia Shade Tree on Right-Back (NO permanent shelter!) */}
+      <AcaciaTree position={[1.28, 0, -0.94]} scale={0.92} />
 
       {/* Friendly Companion Elephants Showing Herd Travel (clear of watering hole) */}
       <group ref={herdRef}>

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createSculptedLathe, createTaperedTube, createTeardropTuft } from '../../utils/geometryHelpers';
@@ -9,98 +9,183 @@ import {
   getStoneTexture,
   getWaterTexture,
   getWoodTexture,
+  getWovenTexture,
 } from '../../utils/proceduralTextures';
 
 let cachedEnvGeos = null;
 function getEnvironmentGeometries() {
   if (cachedEnvGeos) return cachedEnvGeos;
 
-  const grassBlade = createTeardropTuft(0.055, 0.24, 0.45);
-  const fernLeaf = createTeardropTuft(0.11, 0.36, 0.32);
+  const grassBlade = createTeardropTuft(0.052, 0.23, 0.42);
+  const fernLeaf = createTeardropTuft(0.105, 0.34, 0.28);
+  const palmFrond = createTaperedTube(
+    [
+      [0, 0, 0],
+      [0.16, 0.14, 0],
+      [0.42, 0.12, 0],
+      [0.64, -0.04, 0],
+    ],
+    { startRadius: 0.055, endRadius: 0.012, tubularSegments: 12, radialSegments: 6 }
+  );
+  palmFrond.scale(1, 0.28, 2.1);
 
   const duneMound = createSculptedLathe(
     [
-      [0.0, 0.22],
-      [0.24, 0.19],
-      [0.48, 0.1],
-      [0.68, 0.0],
+      [0.0, 0.24],
+      [0.26, 0.2],
+      [0.54, 0.1],
+      [0.74, 0.0],
     ],
-    { radialSegments: 24, curveSamples: 14, scaleX: 1.35, scaleZ: 0.78 }
+    { radialSegments: 22, curveSamples: 14, scaleX: 1.38, scaleZ: 0.72 }
   );
 
-  const hillDome = createSculptedLathe(
+  // Subtle elongated rolling ridge (NOT an oversized round dome behind animals!)
+  const ridgeHill = createSculptedLathe(
     [
-      [0.0, 1.35],
-      [0.85, 1.15],
-      [1.75, 0.58],
-      [2.4, 0.0],
+      [0.0, 0.92],
+      [0.75, 0.78],
+      [1.65, 0.38],
+      [2.35, 0.0],
     ],
-    { radialSegments: 24, curveSamples: 14, scaleX: 1.4, scaleZ: 0.72 }
+    { radialSegments: 20, curveSamples: 12, scaleX: 1.65, scaleZ: 0.52 }
   );
+
+  const mountainPeak = new THREE.ConeGeometry(1.15, 1.9, 6);
+  const snowCap = new THREE.ConeGeometry(0.49, 0.78, 6);
+  const mesaButte = new THREE.CylinderGeometry(0.88, 1.38, 1.05, 7);
 
   const kelpRibbon = createTaperedTube(
     [
       [0, 0, 0],
       [0.05, 0.22, 0.03],
-      [-0.04, 0.48, -0.02],
-      [0.04, 0.74, 0.02],
-      [0.0, 0.96, 0],
+      [-0.04, 0.46, -0.02],
+      [0.04, 0.7, 0.02],
+      [0.0, 0.92, 0],
     ],
-    { startRadius: 0.048, endRadius: 0.012, tubularSegments: 18, radialSegments: 8 }
+    { startRadius: 0.044, endRadius: 0.012, tubularSegments: 16, radialSegments: 7 }
   );
 
   const vineStrand = createTaperedTube(
     [
       [0, 0, 0],
-      [0.04, -0.22, 0.04],
-      [-0.03, -0.45, 0.02],
-      [0.02, -0.68, -0.02],
+      [0.04, -0.2, 0.03],
+      [-0.03, -0.4, 0.02],
+      [0.02, -0.58, -0.02],
     ],
-    { startRadius: 0.02, endRadius: 0.012, tubularSegments: 16, radialSegments: 6 }
+    { startRadius: 0.017, endRadius: 0.009, tubularSegments: 12, radialSegments: 6 }
   );
 
+  // Naturally curved bark trunk + angled forked branch arms
   const treeTrunk = createTaperedTube(
     [
       [0, 0, 0],
-      [0.04, 0.42, 0.02],
-      [-0.03, 0.88, -0.02],
+      [0.03, 0.38, 0.02],
+      [-0.02, 0.82, -0.01],
       [0.0, 1.24, 0.0],
     ],
-    { startRadius: 0.1, endRadius: 0.056, tubularSegments: 16, radialSegments: 12 }
+    { startRadius: 0.095, endRadius: 0.05, tubularSegments: 14, radialSegments: 10 }
   );
+  const acaciaTrunk = createTaperedTube(
+    [
+      [0, 0, 0],
+      [0.05, 0.38, 0.02],
+      [0.02, 0.78, -0.02],
+      [-0.04, 1.12, 0.0],
+    ],
+    { startRadius: 0.09, endRadius: 0.048, tubularSegments: 14, radialSegments: 10 }
+  );
+  const palmTrunk = createTaperedTube(
+    [
+      [0, 0, 0],
+      [0.08, 0.42, 0.03],
+      [0.18, 0.88, -0.02],
+      [0.12, 1.38, -0.04],
+    ],
+    { startRadius: 0.082, endRadius: 0.048, tubularSegments: 16, radialSegments: 9 }
+  );
+  const branchArm = createTaperedTube(
+    [
+      [0, 0, 0],
+      [0.16, 0.14, 0.04],
+      [0.34, 0.24, 0.08],
+    ],
+    { startRadius: 0.038, endRadius: 0.018, tubularSegments: 10, radialSegments: 7 }
+  );
+  const tallNestBranch = createTaperedTube(
+    [
+      [0, 0, 0],
+      [0.18, 0.08, 0.06],
+      [0.38, 0.12, 0.12],
+      [0.52, 0.14, 0.12],
+    ],
+    { startRadius: 0.046, endRadius: 0.022, tubularSegments: 12, radialSegments: 7 }
+  );
+  const dreyBowl = createSculptedLathe(
+    [
+      [0.0, 0.0],
+      [0.12, 0.02],
+      [0.18, 0.08],
+      [0.2, 0.15],
+      [0.14, 0.17],
+      [0.0, 0.15],
+    ],
+    { radialSegments: 16, curveSamples: 12 }
+  );
+  const fallenLog = new THREE.CylinderGeometry(0.11, 0.125, 0.72, 12);
+  fallenLog.rotateZ(Math.PI / 2);
+  fallenLog.rotateY(0.28);
 
-  const rootFlare = new THREE.ConeGeometry(0.16, 0.22, 8);
-  const pebble = new THREE.SphereGeometry(0.14, 12, 10);
-  const cylinder = new THREE.CylinderGeometry(1, 1, 1, 18);
-  const sphere = new THREE.SphereGeometry(1, 14, 12);
-  const capsule = new THREE.CapsuleGeometry(0.068, 0.42, 6, 12);
-  const icePrism = new THREE.ConeGeometry(0.32, 0.95, 5);
-  const pineCone = new THREE.ConeGeometry(0.38, 0.72, 12);
-  const coralBranch = new THREE.CapsuleGeometry(0.045, 0.22, 5, 10);
-  const fenceBeam = new THREE.BoxGeometry(0.68, 0.05, 0.042);
-  const fencePost = new THREE.CylinderGeometry(0.04, 0.046, 0.4, 10);
-  const twineBand = new THREE.TorusGeometry(0.185, 0.012, 8, 22);
+  const rootFlare = new THREE.ConeGeometry(0.14, 0.18, 8);
+  const boulder = new THREE.DodecahedronGeometry(0.16, 1);
+  const cylinder = new THREE.CylinderGeometry(1, 1, 1, 16);
+  const sphere = new THREE.SphereGeometry(1, 12, 10);
+  const leafCluster = new THREE.IcosahedronGeometry(1, 1);
+  const capsule = new THREE.CapsuleGeometry(0.064, 0.38, 6, 10);
+  const icePrism = new THREE.ConeGeometry(0.32, 0.92, 5);
+  const pineTier = new THREE.ConeGeometry(0.42, 0.56, 8);
+  const coralBranch = new THREE.CapsuleGeometry(0.04, 0.2, 5, 8);
+  const fenceBeam = new THREE.BoxGeometry(0.68, 0.046, 0.04);
+  const fencePost = new THREE.CylinderGeometry(0.036, 0.042, 0.38, 9);
+  const twineBand = new THREE.TorusGeometry(0.185, 0.012, 8, 20);
   twineBand.rotateY(Math.PI / 2);
 
-  const flowerStem = new THREE.CylinderGeometry(0.01, 0.013, 0.13, 8);
-  const flowerPetal = new THREE.SphereGeometry(0.038, 10, 8);
-  const starArm = new THREE.ConeGeometry(0.032, 0.12, 8);
+  const flowerStem = new THREE.CylinderGeometry(0.01, 0.013, 0.13, 7);
+  const flowerPetal = new THREE.SphereGeometry(0.036, 9, 7);
+  const starArm = new THREE.ConeGeometry(0.03, 0.11, 7);
+  const pebbleTiny = new THREE.DodecahedronGeometry(0.042, 0);
+  const fallenLeaf = new THREE.SphereGeometry(0.045, 7, 5);
+  fallenLeaf.scale(1.4, 0.16, 0.85);
+  const mushroomCap = new THREE.SphereGeometry(0.055, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  const mushroomStem = new THREE.CylinderGeometry(0.018, 0.024, 0.07, 8);
+  const rayPlane = new THREE.PlaneGeometry(0.95, 3.2);
+  const bushTuft = new THREE.IcosahedronGeometry(0.22, 1);
 
   cachedEnvGeos = {
     grassBlade,
     fernLeaf,
+    palmFrond,
     duneMound,
-    hillDome,
+    ridgeHill,
+    mountainPeak,
+    snowCap,
+    mesaButte,
     kelpRibbon,
     vineStrand,
     treeTrunk,
+    acaciaTrunk,
+    palmTrunk,
+    branchArm,
+    tallNestBranch,
+    dreyBowl,
+    fallenLog,
     rootFlare,
-    pebble,
+    boulder,
     cylinder,
     sphere,
+    leafCluster,
     capsule,
     icePrism,
-    pineCone,
+    pineTier,
     coralBranch,
     fenceBeam,
     fencePost,
@@ -108,8 +193,47 @@ function getEnvironmentGeometries() {
     flowerStem,
     flowerPetal,
     starArm,
+    pebbleTiny,
+    fallenLeaf,
+    mushroomCap,
+    mushroomStem,
+    rayPlane,
+    bushTuft,
   };
   return cachedEnvGeos;
+}
+
+/**
+ * Instanced scatter for ground pebbles or fallen autumn leaves (1 draw call!).
+ */
+function InstancedGroundScatter({ items, geometry, color = '#D97706', roughness = 0.84, castShadow = false }) {
+  const meshRef = useRef();
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness }), [color, roughness]);
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    items.forEach(([x, y, z, rx, ry, rz, sx, sy, sz], idx) => {
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(rx, ry, rz);
+      dummy.scale.set(sx, sy, sz);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(idx, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [items]);
+
+  useEffect(() => () => mat.dispose(), [mat]);
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[geometry, mat, items.length]}
+      receiveShadow
+      castShadow={castShadow}
+    />
+  );
 }
 
 /**
@@ -151,103 +275,174 @@ export function FlowerBlossom({ position = [0, 0, 0], height = 0.14, color = '#F
 }
 
 /**
- * Shared lush multi-puff garden/forest bush cluster grounded cleanly at y=0.
+ * Shared lush multi-puff organic shrub cluster grounded cleanly at y=0.
  */
-export function BushCluster({ position = [0, 0, 0], scale = 1, tint = '#16A34A', highlight = '#22C55E' }) {
-  const { sphere } = getEnvironmentGeometries();
+export function BushCluster({ position = [0, 0, 0], scale = 1, tint = '#2F6F38', highlight = '#4A8B45' }) {
+  const { bushTuft } = getEnvironmentGeometries();
   return (
     <group position={position} scale={scale}>
-      <mesh geometry={sphere} position={[0, 0.17, 0]} scale={[0.26, 0.19, 0.23]} castShadow receiveShadow>
-        <meshStandardMaterial color={tint} roughness={0.84} />
+      <mesh geometry={bushTuft} position={[0, 0.14, 0]} scale={[1.0, 0.72, 0.9]} castShadow receiveShadow flatShading>
+        <meshStandardMaterial color={tint} roughness={0.88} />
       </mesh>
-      <mesh geometry={sphere} position={[-0.17, 0.13, 0.07]} scale={[0.18, 0.14, 0.17]} castShadow receiveShadow>
-        <meshStandardMaterial color={highlight} roughness={0.84} />
+      <mesh geometry={bushTuft} position={[-0.14, 0.11, 0.06]} scale={[0.72, 0.58, 0.7]} castShadow receiveShadow flatShading>
+        <meshStandardMaterial color={highlight} roughness={0.88} />
       </mesh>
-      <mesh geometry={sphere} position={[0.18, 0.14, 0.05]} scale={[0.19, 0.15, 0.17]} castShadow receiveShadow>
-        <meshStandardMaterial color={highlight} roughness={0.84} />
+      <mesh geometry={bushTuft} position={[0.15, 0.11, 0.04]} scale={[0.76, 0.6, 0.72]} castShadow receiveShadow flatShading>
+        <meshStandardMaterial color={highlight} roughness={0.88} />
       </mesh>
     </group>
   );
 }
 
-export function GrassCluster({ position, scale = 1, color = '#65A30D', tipColor = '#84CC16' }) {
+/**
+ * Ground-anchored swaying grass cluster (rotates around its OWN root, never world origin!).
+ */
+export function GrassCluster({ position, scale = 1, color = '#5D8F29', tipColor = '#8AB045', swayPhase = 0 }) {
   const { grassBlade } = getEnvironmentGeometries();
+  const ref = useRef();
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    ref.current.rotation.z = Math.sin(clock.getElapsedTime() * 1.6 + swayPhase) * 0.045;
+  });
   return (
-    <group position={position} scale={scale}>
-      <mesh geometry={grassBlade} position={[0, 0, 0]} rotation={[0.08, 0, 0.14]} castShadow>
-        <meshStandardMaterial color={color} roughness={0.82} />
+    <group ref={ref} position={position} scale={scale}>
+      <mesh geometry={grassBlade} position={[0, 0, 0]} rotation={[0.08, 0, 0.12]} castShadow>
+        <meshStandardMaterial color={color} roughness={0.86} />
       </mesh>
-      <mesh geometry={grassBlade} position={[-0.05, 0, 0.02]} rotation={[-0.12, 0.4, 0.32]} scale={0.85} castShadow>
-        <meshStandardMaterial color={tipColor} roughness={0.82} />
+      <mesh geometry={grassBlade} position={[-0.045, 0, 0.02]} rotation={[-0.12, 0.4, 0.28]} scale={0.82} castShadow>
+        <meshStandardMaterial color={tipColor} roughness={0.86} />
       </mesh>
-      <mesh geometry={grassBlade} position={[0.05, 0, -0.02]} rotation={[0.14, -0.3, -0.3]} scale={0.9} castShadow>
-        <meshStandardMaterial color={color} roughness={0.82} />
+      <mesh geometry={grassBlade} position={[0.048, 0, -0.02]} rotation={[0.12, -0.32, -0.26]} scale={0.88} castShadow>
+        <meshStandardMaterial color={color} roughness={0.86} />
       </mesh>
     </group>
   );
 }
 
+function FernCluster({ position, scale = 1, tintA = '#2D7B46', tintB = '#3F9656', swayPhase = 0 }) {
+  const { fernLeaf } = getEnvironmentGeometries();
+  const ref = useRef();
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    ref.current.rotation.z = Math.sin(clock.getElapsedTime() * 1.3 + swayPhase) * 0.032;
+  });
+  const angles = [-0.85, -0.25, 0.32, 0.88];
+  return (
+    <group ref={ref} position={position} scale={scale}>
+      {angles.map((a, idx) => (
+        <mesh key={idx} geometry={fernLeaf} rotation={[0.88, a, 0]} scale={[0.82, 0.9, 0.82]} castShadow>
+          <meshStandardMaterial color={idx % 2 === 0 ? tintA : tintB} roughness={0.82} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/**
+ * Individually proportioned African Umbrella Acacia Tree:
+ * Curved bark trunk + 3 forked tapering branches + 6 airy small foliage tufts
+ * (replaces the old giant flat green pancake!).
+ */
 export function AcaciaTree({ position, scale = 1, flip = 1 }) {
-  const { treeTrunk, rootFlare, sphere } = getEnvironmentGeometries();
+  const { acaciaTrunk, rootFlare, branchArm, leafCluster } = getEnvironmentGeometries();
   const barkMap = getBarkTexture();
   return (
     <group position={position} scale={[scale * flip, scale, scale]}>
-      <mesh geometry={rootFlare} position={[0, 0.09, 0]} castShadow>
-        <meshStandardMaterial color="#5C3116" map={barkMap} roughness={0.92} />
+      <mesh geometry={rootFlare} position={[0, 0.08, 0]} castShadow>
+        <meshStandardMaterial color="#5C3A21" map={barkMap} roughness={0.92} />
       </mesh>
-      <mesh geometry={treeTrunk} castShadow>
-        <meshStandardMaterial color="#854D0E" map={barkMap} roughness={0.9} />
+      <mesh geometry={acaciaTrunk} castShadow>
+        <meshStandardMaterial color="#7C4E28" map={barkMap} roughness={0.9} />
       </mesh>
-      {/* Flat-topped layered savanna canopy */}
-      <mesh geometry={sphere} position={[0, 1.26, 0]} scale={[0.66, 0.22, 0.56]} castShadow>
-        <meshStandardMaterial color="#4D7C0F" roughness={0.85} />
+      {/* 3 Visible Forked Branches reaching outward into umbrella crown */}
+      <mesh geometry={branchArm} position={[0.01, 0.86, 0]} rotation={[0.08, 0.2, 0.28]} castShadow>
+        <meshStandardMaterial color="#7C4E28" map={barkMap} roughness={0.9} />
       </mesh>
-      <mesh geometry={sphere} position={[0.26, 1.34, 0.06]} scale={[0.44, 0.18, 0.38]} castShadow>
-        <meshStandardMaterial color="#65A30D" roughness={0.85} />
+      <mesh geometry={branchArm} position={[-0.02, 0.94, 0.01]} rotation={[-0.1, 2.5, 0.36]} scale={0.95} castShadow>
+        <meshStandardMaterial color="#7C4E28" map={barkMap} roughness={0.9} />
       </mesh>
-      <mesh geometry={sphere} position={[-0.24, 1.22, -0.08]} scale={[0.4, 0.16, 0.36]} castShadow>
-        <meshStandardMaterial color="#84CC16" roughness={0.85} />
+      <mesh geometry={branchArm} position={[-0.03, 0.98, -0.02]} rotation={[0.16, -1.6, 0.22]} scale={0.8} castShadow>
+        <meshStandardMaterial color="#6D4422" map={barkMap} roughness={0.9} />
+      </mesh>
+      {/* Airy layered umbrella foliage sub-clusters (sky peeks cleanly underneath & around!) */}
+      <mesh geometry={leafCluster} position={[-0.04, 1.24, 0.0]} scale={[0.36, 0.12, 0.28]} castShadow flatShading>
+        <meshStandardMaterial color="#4D7524" roughness={0.88} />
+      </mesh>
+      <mesh geometry={leafCluster} position={[0.32, 1.18, 0.06]} scale={[0.26, 0.1, 0.22]} castShadow flatShading>
+        <meshStandardMaterial color="#668C2E" roughness={0.88} />
+      </mesh>
+      <mesh geometry={leafCluster} position={[-0.3, 1.22, 0.02]} scale={[0.27, 0.1, 0.23]} castShadow flatShading>
+        <meshStandardMaterial color="#5E852A" roughness={0.88} />
+      </mesh>
+      <mesh geometry={leafCluster} position={[0.08, 1.32, -0.14]} scale={[0.25, 0.09, 0.21]} castShadow flatShading>
+        <meshStandardMaterial color="#789D36" roughness={0.86} />
+      </mesh>
+      <mesh geometry={leafCluster} position={[-0.14, 1.31, 0.12]} scale={[0.22, 0.08, 0.19]} castShadow flatShading>
+        <meshStandardMaterial color="#789D36" roughness={0.86} />
       </mesh>
     </group>
   );
 }
 
-export function WoodlandTree({ position, scale = 1, isPine = false, leafTone = '#16A34A' }) {
-  const { treeTrunk, rootFlare, pineCone, sphere } = getEnvironmentGeometries();
+/**
+ * Individual Woodland Oak (with visible forked branches + asymmetric leafy crown) or Layered Pine.
+ */
+export function WoodlandTree({
+  position,
+  scale = 1,
+  isPine = false,
+  leafTone = '#2E7D3F',
+  accentTone = '#489A54',
+  darkTone = '#215F2F',
+}) {
+  const { treeTrunk, rootFlare, branchArm, pineTier, leafCluster } = getEnvironmentGeometries();
   const barkMap = getBarkTexture();
   return (
     <group position={position} scale={scale}>
-      <mesh geometry={rootFlare} position={[0, 0.09, 0]} castShadow>
-        <meshStandardMaterial color="#5C3116" map={barkMap} roughness={0.92} />
+      <mesh geometry={rootFlare} position={[0, 0.08, 0]} castShadow>
+        <meshStandardMaterial color="#543219" map={barkMap} roughness={0.92} />
       </mesh>
       <mesh geometry={treeTrunk} castShadow>
-        <meshStandardMaterial color="#7C4520" map={barkMap} roughness={0.9} />
+        <meshStandardMaterial color="#704422" map={barkMap} roughness={0.9} />
       </mesh>
       {isPine ? (
         <>
-          <mesh geometry={pineCone} position={[0, 0.92, 0]} castShadow>
-            <meshStandardMaterial color="#15803D" roughness={0.84} />
+          <mesh geometry={pineTier} position={[0, 0.68, 0]} rotation={[0, 0.2, 0]} scale={[1.05, 0.92, 1.05]} castShadow flatShading>
+            <meshStandardMaterial color={darkTone} roughness={0.88} />
           </mesh>
-          <mesh geometry={pineCone} position={[0, 1.26, 0]} scale={[0.8, 0.85, 0.8]} castShadow>
-            <meshStandardMaterial color={leafTone} roughness={0.84} />
+          <mesh geometry={pineTier} position={[0, 0.96, 0]} rotation={[0, 0.85, 0]} scale={[0.84, 0.88, 0.84]} castShadow flatShading>
+            <meshStandardMaterial color={leafTone} roughness={0.86} />
           </mesh>
-          <mesh geometry={pineCone} position={[0, 1.54, 0]} scale={[0.56, 0.65, 0.56]} castShadow>
-            <meshStandardMaterial color="#22C55E" roughness={0.82} />
+          <mesh geometry={pineTier} position={[0, 1.24, 0]} rotation={[0, 1.4, 0]} scale={[0.64, 0.85, 0.64]} castShadow flatShading>
+            <meshStandardMaterial color={accentTone} roughness={0.86} />
+          </mesh>
+          <mesh geometry={pineTier} position={[0, 1.48, 0]} rotation={[0, 0.5, 0]} scale={[0.42, 0.8, 0.42]} castShadow flatShading>
+            <meshStandardMaterial color={accentTone} roughness={0.84} />
           </mesh>
         </>
       ) : (
         <>
-          <mesh geometry={sphere} position={[0, 1.24, 0]} scale={[0.48, 0.36, 0.46]} castShadow>
-            <meshStandardMaterial color={leafTone} roughness={0.82} />
+          <mesh geometry={branchArm} position={[0, 0.86, 0]} rotation={[0.05, 0.3, 0.42]} scale={0.76} castShadow>
+            <meshStandardMaterial color="#704422" map={barkMap} roughness={0.9} />
           </mesh>
-          <mesh geometry={sphere} position={[-0.24, 1.14, 0.08]} scale={[0.32, 0.26, 0.32]} castShadow>
-            <meshStandardMaterial color="#22C55E" roughness={0.82} />
+          <mesh geometry={branchArm} position={[0, 0.92, 0]} rotation={[0.08, 2.8, 0.48]} scale={0.7} castShadow>
+            <meshStandardMaterial color="#704422" map={barkMap} roughness={0.9} />
           </mesh>
-          <mesh geometry={sphere} position={[0.22, 1.16, -0.06]} scale={[0.3, 0.24, 0.3]} castShadow>
-            <meshStandardMaterial color="#15803D" roughness={0.82} />
+          {/* Multi-cluster rounded oak crown */}
+          <mesh geometry={leafCluster} position={[0, 1.24, 0]} scale={[0.31, 0.25, 0.29]} castShadow flatShading>
+            <meshStandardMaterial color={leafTone} roughness={0.86} />
           </mesh>
-          <mesh geometry={sphere} position={[0.02, 1.46, 0.02]} scale={[0.28, 0.22, 0.26]} castShadow>
-            <meshStandardMaterial color="#4ADE80" roughness={0.8} />
+          <mesh geometry={leafCluster} position={[0.24, 1.15, 0.06]} scale={[0.22, 0.19, 0.21]} castShadow flatShading>
+            <meshStandardMaterial color={accentTone} roughness={0.86} />
+          </mesh>
+          <mesh geometry={leafCluster} position={[-0.23, 1.16, -0.05]} scale={[0.23, 0.2, 0.21]} castShadow flatShading>
+            <meshStandardMaterial color={darkTone} roughness={0.86} />
+          </mesh>
+          <mesh geometry={leafCluster} position={[0.06, 1.42, 0.04]} scale={[0.22, 0.18, 0.2]} castShadow flatShading>
+            <meshStandardMaterial color={accentTone} roughness={0.84} />
+          </mesh>
+          <mesh geometry={leafCluster} position={[-0.1, 1.38, -0.08]} scale={[0.19, 0.16, 0.18]} castShadow flatShading>
+            <meshStandardMaterial color={leafTone} roughness={0.86} />
           </mesh>
         </>
       )}
@@ -255,113 +450,188 @@ export function WoodlandTree({ position, scale = 1, isPine = false, leafTone = '
   );
 }
 
+/**
+ * Individual Slender Tropical Palm with naturally drooping curved fronds.
+ */
 export function TropicalTree({ position, scale = 1, flip = 1 }) {
-  const { treeTrunk, rootFlare, fernLeaf, sphere } = getEnvironmentGeometries();
+  const { palmTrunk, rootFlare, palmFrond, leafCluster } = getEnvironmentGeometries();
   const barkMap = getBarkTexture();
-  const frondAngles = [0, 1.05, 2.1, 3.14, 4.2, 5.25];
+  const frondAngles = [0, 0.9, 1.85, 2.8, 3.75, 4.7, 5.55];
   return (
     <group position={position} scale={[scale * flip, scale, scale]}>
-      <mesh geometry={rootFlare} position={[0, 0.09, 0]} castShadow>
-        <meshStandardMaterial color="#5C3116" map={barkMap} roughness={0.92} />
+      <mesh geometry={rootFlare} position={[0, 0.08, 0]} castShadow>
+        <meshStandardMaterial color="#5C3A21" map={barkMap} roughness={0.92} />
       </mesh>
-      <mesh geometry={treeTrunk} castShadow>
-        <meshStandardMaterial color="#7C4520" map={barkMap} roughness={0.88} />
+      <mesh geometry={palmTrunk} castShadow>
+        <meshStandardMaterial color="#8A5A32" map={barkMap} roughness={0.88} />
       </mesh>
-      <mesh geometry={sphere} position={[0, 1.24, 0]} scale={[0.42, 0.24, 0.42]} castShadow>
-        <meshStandardMaterial color="#16A34A" roughness={0.78} />
-      </mesh>
-      {frondAngles.map((a, idx) => (
-        <mesh
-          key={idx}
-          geometry={fernLeaf}
-          position={[0, 1.25, 0]}
-          rotation={[1.15, a, 0]}
-          scale={[1.2, 1.34, 1.0]}
-          castShadow
-        >
-          <meshStandardMaterial color={idx % 2 === 0 ? '#22C55E' : '#15803D'} roughness={0.74} />
+      <group position={[0.12, 1.36, -0.04]}>
+        <mesh geometry={leafCluster} scale={[0.11, 0.09, 0.11]}>
+          <meshStandardMaterial color="#5C3A21" roughness={0.85} />
         </mesh>
+        {frondAngles.map((a, idx) => (
+          <mesh
+            key={idx}
+            geometry={palmFrond}
+            rotation={[0.06, a, -0.14 - (idx % 2) * 0.12]}
+            scale={idx % 2 === 0 ? 0.88 : 0.74}
+            castShadow
+          >
+            <meshStandardMaterial color={idx % 2 === 0 ? '#2D8A4E' : '#3CA35E'} roughness={0.78} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
+/* ================= 1 & 8. GRASSLAND: LION (SAVANNA) vs HORSE (GREEN MEADOW) ================= */
+
+function LionSavannaHabitat() {
+  const { ridgeHill, mesaButte, boulder, pebbleTiny } = getEnvironmentGeometries();
+  const stoneMap = getStoneTexture();
+  const groundMap = getGroundTexture();
+
+  const pebbleItems = useMemo(
+    () => [
+      [-1.12, 0.015, -0.68, 0.2, 0.6, 0.1, 1.1, 0.55, 0.9],
+      [-0.75, 0.012, -1.2, 0.1, 1.3, 0.2, 0.9, 0.5, 0.8],
+      [0.84, 0.014, -1.06, 0.2, 2.2, 0.1, 1.0, 0.52, 0.85],
+      [1.24, 0.012, -0.45, 0.3, 0.9, 0.1, 0.8, 0.45, 0.75],
+      [0.42, 0.01, -1.32, 0.1, 0.3, 0.2, 0.7, 0.42, 0.68],
+      [-0.38, 0.01, -1.26, 0.2, 1.8, 0.1, 0.8, 0.48, 0.7],
+    ],
+    []
+  );
+
+  return (
+    <group>
+      {/* Background: Low golden savanna horizon ridges & distant flat mesa (open sky behind Lion!) */}
+      <mesh geometry={ridgeHill} position={[-4.6, -0.32, -8.8]} scale={[1.35, 0.78, 1.0]}>
+        <meshStandardMaterial color="#B5A456" map={groundMap} roughness={0.94} />
+      </mesh>
+      <mesh geometry={ridgeHill} position={[4.8, -0.36, -9.6]} scale={[1.45, 0.82, 1.0]}>
+        <meshStandardMaterial color="#9C9B48" map={groundMap} roughness={0.94} />
+      </mesh>
+      <mesh geometry={mesaButte} position={[-0.6, 0.28, -11.8]} scale={[1.55, 0.82, 0.95]}>
+        <meshStandardMaterial color="#B89B6A" map={stoneMap} roughness={0.94} flatShading />
+      </mesh>
+
+      {/* Midground: Wide-spaced branched umbrella Acacia trees (never overlapping behind Lion's face!) */}
+      <AcaciaTree position={[-1.44, 0, -0.92]} scale={0.86} />
+      <AcaciaTree position={[1.42, 0, -0.96]} scale={0.78} flip={-1} />
+      <AcaciaTree position={[-3.3, -0.04, -5.8]} scale={0.9} />
+      <AcaciaTree position={[3.2, -0.04, -6.2]} scale={0.82} flip={-1} />
+
+      {/* Warm Sandstone Kopje Boulders & Savanna Shrubs */}
+      <mesh geometry={boulder} position={[-1.08, 0.055, -1.06]} scale={[1.55, 0.72, 1.15]} castShadow receiveShadow>
+        <meshStandardMaterial color="#9E8F7B" map={stoneMap} roughness={0.9} flatShading />
+      </mesh>
+      <mesh geometry={boulder} position={[1.08, 0.045, -1.1]} scale={[1.3, 0.62, 1.0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#8A7C6A" map={stoneMap} roughness={0.9} flatShading />
+      </mesh>
+      <BushCluster position={[-1.32, 0, -0.68]} scale={0.7} tint="#6B7E2D" highlight="#8A9C3F" />
+      <BushCluster position={[1.32, 0, -0.76]} scale={0.62} tint="#6B7E2D" highlight="#8A9C3F" />
+
+      {/* Foreground: Swaying golden-olive savanna grass tufts & pebbles */}
+      <GrassCluster position={[-1.46, 0, -0.25]} scale={0.95} color="#7A8F2A" tipColor="#C4A63B" swayPhase={0.2} />
+      <GrassCluster position={[-0.78, 0, -1.24]} scale={1.08} color="#8B9E34" tipColor="#D1AE41" swayPhase={1.1} />
+      <GrassCluster position={[0.04, 0, -1.38]} scale={0.9} color="#7A8F2A" tipColor="#B79E38" swayPhase={2.2} />
+      <GrassCluster position={[0.78, 0, -1.22]} scale={1.02} color="#8B9E34" tipColor="#C4A63B" swayPhase={3.1} />
+      <GrassCluster position={[1.42, 0, -0.26]} scale={0.96} color="#7A8F2A" tipColor="#D1AE41" swayPhase={4.0} />
+      <InstancedGroundScatter items={pebbleItems} geometry={pebbleTiny} color="#9E8F7B" roughness={0.9} />
+    </group>
+  );
+}
+
+function HorseMeadowHabitat() {
+  const { ridgeHill, boulder, fenceBeam, fencePost } = getEnvironmentGeometries();
+  const stoneMap = getStoneTexture();
+  const groundMap = getGroundTexture();
+  const woodMap = getWoodTexture();
+
+  return (
+    <group>
+      {/* Background: Soft rolling sunlit green meadow hills */}
+      <mesh geometry={ridgeHill} position={[-4.2, -0.32, -8.4]} scale={[1.3, 0.9, 1.0]}>
+        <meshStandardMaterial color="#67AE5C" map={groundMap} roughness={0.92} />
+      </mesh>
+      <mesh geometry={ridgeHill} position={[4.0, -0.34, -8.8]} scale={[1.42, 0.96, 1.0]}>
+        <meshStandardMaterial color="#559C4D" map={groundMap} roughness={0.92} />
+      </mesh>
+      <mesh geometry={ridgeHill} position={[0.2, -0.38, -11.2]} scale={[1.7, 1.02, 1.0]}>
+        <meshStandardMaterial color="#7CBC70" map={groundMap} roughness={0.92} />
+      </mesh>
+
+      {/* Midground: Individual branched meadow oaks + delicate back paddock fence */}
+      <WoodlandTree position={[-1.4, 0, -0.92]} scale={0.88} leafTone="#3C8D47" accentTone="#5EB363" darkTone="#296633" />
+      <WoodlandTree position={[1.42, 0, -0.96]} scale={0.8} leafTone="#3C8D47" accentTone="#5EB363" darkTone="#296633" />
+      <group position={[-0.45, 0.19, -1.36]} rotation={[0, 0.12, 0]}>
+        <mesh geometry={fencePost} position={[-0.32, 0, 0]} castShadow>
+          <meshStandardMaterial color="#8A5A32" map={woodMap} roughness={0.88} />
+        </mesh>
+        <mesh geometry={fencePost} position={[0.32, 0, 0]} castShadow>
+          <meshStandardMaterial color="#8A5A32" map={woodMap} roughness={0.88} />
+        </mesh>
+        <mesh geometry={fenceBeam} position={[0, 0.08, 0]} castShadow>
+          <meshStandardMaterial color="#A87446" map={woodMap} roughness={0.86} />
+        </mesh>
+        <mesh geometry={fenceBeam} position={[0, -0.05, 0]} castShadow>
+          <meshStandardMaterial color="#A87446" map={woodMap} roughness={0.86} />
+        </mesh>
+      </group>
+      <BushCluster position={[1.18, 0, -0.96]} scale={0.68} tint="#357F41" highlight="#55AA5A" />
+      <mesh geometry={boulder} position={[-1.08, 0.045, -1.14]} scale={[1.1, 0.56, 0.9]} castShadow receiveShadow>
+        <meshStandardMaterial color="#9CA3AF" map={stoneMap} roughness={0.88} flatShading />
+      </mesh>
+
+      {/* Foreground: Lush green grass tufts & colorful wildflower drifts */}
+      <GrassCluster position={[-1.36, 0, -0.25]} scale={0.96} color="#4B9B4A" tipColor="#7ED06D" swayPhase={0.5} />
+      <GrassCluster position={[0.35, 0, -1.34]} scale={1.0} color="#4B9B4A" tipColor="#7ED06D" swayPhase={1.8} />
+      <GrassCluster position={[1.38, 0, -0.22]} scale={0.94} color="#3D8A3E" tipColor="#6EBE5F" swayPhase={2.9} />
+      {[
+        [-0.95, 0, -0.82, '#FACC15', 0.13],
+        [-0.62, 0, -1.24, '#FB7185', 0.14],
+        [0.72, 0, -1.18, '#F8FAFC', 0.13],
+        [1.06, 0, -0.58, '#FACC15', 0.14],
+      ].map(([x, y, z, col, h], i) => (
+        <FlowerBlossom key={i} position={[x, y, z]} height={h} color={col} />
       ))}
     </group>
   );
 }
 
-export function GrasslandHabitat() {
-  const breezeRef = useRef();
-  const { hillDome, pebble } = getEnvironmentGeometries();
-  const stoneMap = getStoneTexture();
-  const groundMap = getGroundTexture();
-
-  useFrame(({ clock }) => {
-    if (!breezeRef.current) return;
-    breezeRef.current.rotation.z = Math.sin(clock.getElapsedTime() * 1.4) * 0.025;
-  });
-
-  return (
-    <group>
-      {/* Distant Rolling Savanna Hills */}
-      <mesh geometry={hillDome} position={[-2.9, -0.45, -5.6]} scale={[1.25, 1.0, 1.0]}>
-        <meshStandardMaterial color="#84CC16" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={hillDome} position={[2.6, -0.48, -6.1]} scale={[1.38, 1.15, 1.0]}>
-        <meshStandardMaterial color="#65A30D" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={hillDome} position={[-0.1, -0.55, -6.9]} scale={[1.55, 1.25, 1.0]}>
-        <meshStandardMaterial color="#A3E635" map={groundMap} roughness={0.92} />
-      </mesh>
-
-      {/* Savanna Acacia Trees planted at y=0 & Gently Swaying Grass */}
-      <AcaciaTree position={[-1.24, 0, -0.92]} scale={0.95} />
-      <AcaciaTree position={[1.22, 0, -0.98]} scale={0.84} flip={-1} />
-      <BushCluster position={[-1.08, 0, -1.12]} scale={0.75} tint="#65A30D" highlight="#84CC16" />
-      <group ref={breezeRef}>
-        <GrassCluster position={[-1.42, 0, -0.35]} scale={1.05} color="#65A30D" tipColor="#CA8A04" />
-        <GrassCluster position={[-0.74, 0, -1.28]} scale={1.15} color="#84CC16" tipColor="#EAB308" />
-        <GrassCluster position={[-0.22, 0, -1.42]} scale={0.95} color="#65A30D" tipColor="#84CC16" />
-        <GrassCluster position={[0.38, 0, -1.36]} scale={1.1} color="#84CC16" tipColor="#CA8A04" />
-        <GrassCluster position={[0.82, 0, -1.2]} scale={0.92} color="#65A30D" tipColor="#84CC16" />
-        <GrassCluster position={[1.4, 0, -0.22]} scale={1.0} color="#84CC16" tipColor="#EAB308" />
-      </group>
-
-      {/* Warm Savanna Boulders */}
-      <mesh geometry={pebble} position={[-0.94, 0.05, -1.08]} scale={[1.38, 0.72, 1.05]} castShadow receiveShadow>
-        <meshStandardMaterial color="#A8A29E" map={stoneMap} roughness={0.88} />
-      </mesh>
-      <mesh geometry={pebble} position={[0.98, 0.04, -1.1]} scale={[1.18, 0.65, 0.95]} castShadow receiveShadow>
-        <meshStandardMaterial color="#78716C" map={stoneMap} roughness={0.88} />
-      </mesh>
-      <mesh geometry={pebble} position={[1.38, 0.03, -0.42]} scale={[0.85, 0.52, 0.75]} castShadow receiveShadow>
-        <meshStandardMaterial color="#A8A29E" map={stoneMap} roughness={0.88} />
-      </mesh>
-    </group>
-  );
+export function GrasslandHabitat({ animalId = 'lion' }) {
+  if (animalId === 'horse') return <HorseMeadowHabitat />;
+  return <LionSavannaHabitat />;
 }
+
+/* ================= 2. DESERT (CAMEL) ================= */
 
 function SaguaroCactus({ position, scale = 1, rotationY = 0 }) {
   const { capsule, sphere } = getEnvironmentGeometries();
   return (
     <group position={position} scale={scale} rotation={[0, rotationY, 0]}>
-      <mesh geometry={capsule} position={[0, 0.28, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#22C55E" roughness={0.76} />
+      <mesh geometry={capsule} position={[0, 0.25, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#3B7D44" roughness={0.82} />
       </mesh>
-      <mesh geometry={capsule} position={[-0.12, 0.34, 0]} scale={[0.72, 0.55, 0.72]} rotation={[0, 0, 0.55]} castShadow>
-        <meshStandardMaterial color="#16A34A" roughness={0.76} />
+      <mesh geometry={capsule} position={[-0.11, 0.3, 0]} scale={[0.7, 0.52, 0.7]} rotation={[0, 0, 0.55]} castShadow>
+        <meshStandardMaterial color="#316A39" roughness={0.82} />
       </mesh>
-      <mesh geometry={capsule} position={[-0.19, 0.46, 0]} scale={[0.7, 0.45, 0.7]} castShadow>
-        <meshStandardMaterial color="#22C55E" roughness={0.76} />
+      <mesh geometry={capsule} position={[-0.17, 0.42, 0]} scale={[0.68, 0.42, 0.68]} castShadow>
+        <meshStandardMaterial color="#3B7D44" roughness={0.82} />
       </mesh>
-      <mesh geometry={capsule} position={[0.12, 0.26, 0]} scale={[0.72, 0.5, 0.72]} rotation={[0, 0, -0.55]} castShadow>
-        <meshStandardMaterial color="#16A34A" roughness={0.76} />
+      <mesh geometry={capsule} position={[0.11, 0.23, 0]} scale={[0.7, 0.48, 0.7]} rotation={[0, 0, -0.55]} castShadow>
+        <meshStandardMaterial color="#316A39" roughness={0.82} />
       </mesh>
-      <mesh geometry={capsule} position={[0.18, 0.37, 0]} scale={[0.68, 0.42, 0.68]} castShadow>
-        <meshStandardMaterial color="#22C55E" roughness={0.76} />
+      <mesh geometry={capsule} position={[0.17, 0.34, 0]} scale={[0.65, 0.4, 0.65]} castShadow>
+        <meshStandardMaterial color="#3B7D44" roughness={0.82} />
       </mesh>
-      {/* Blooming desert blossom */}
-      <mesh geometry={sphere} position={[0, 0.58, 0]} scale={0.052}>
-        <meshStandardMaterial color="#FB7185" roughness={0.5} />
+      <mesh geometry={sphere} position={[0, 0.52, 0]} scale={0.044}>
+        <meshStandardMaterial color="#E06D7E" roughness={0.55} />
       </mesh>
-      <mesh geometry={sphere} position={[0, 0.6, 0]} scale={0.025}>
-        <meshStandardMaterial color="#FDE047" roughness={0.4} />
+      <mesh geometry={sphere} position={[0, 0.54, 0]} scale={0.02}>
+        <meshStandardMaterial color="#FACC15" roughness={0.45} />
       </mesh>
     </group>
   );
@@ -373,8 +643,8 @@ function DesertAgave({ position, scale = 1 }) {
   return (
     <group position={position} scale={scale}>
       {angles.map((a, idx) => (
-        <mesh key={idx} geometry={fernLeaf} rotation={[0.75, a, 0]} scale={0.62} castShadow>
-          <meshStandardMaterial color={idx % 2 === 0 ? '#4D7C0F' : '#65A30D'} roughness={0.76} />
+        <mesh key={idx} geometry={fernLeaf} rotation={[0.78, a, 0]} scale={0.56} castShadow>
+          <meshStandardMaterial color={idx % 2 === 0 ? '#5F7E3D' : '#739149'} roughness={0.8} />
         </mesh>
       ))}
     </group>
@@ -390,9 +660,20 @@ const DESERT_MOTES = [
 
 export function DesertHabitat() {
   const motesRef = useRef();
-  const { duneMound, hillDome, pebble, sphere } = getEnvironmentGeometries();
+  const { duneMound, ridgeHill, mesaButte, boulder, sphere, pebbleTiny } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
   const groundMap = getGroundTexture();
+
+  const desertPebbles = useMemo(
+    () => [
+      [-1.08, 0.015, -0.42, 0.2, 0.5, 0.1, 1.2, 0.55, 0.9],
+      [-0.48, 0.012, -1.2, 0.1, 1.7, 0.2, 0.9, 0.5, 0.8],
+      [0.45, 0.014, -1.16, 0.3, 0.8, 0.1, 1.0, 0.52, 0.88],
+      [1.15, 0.012, -0.35, 0.1, 2.4, 0.2, 0.85, 0.45, 0.75],
+      [0.05, 0.01, -1.36, 0.2, 0.2, 0.1, 0.75, 0.42, 0.7],
+    ],
+    []
+  );
 
   useFrame(({ clock }) => {
     if (!motesRef.current) return;
@@ -406,47 +687,46 @@ export function DesertHabitat() {
 
   return (
     <group>
-      {/* Distant Warm Desert Sand Dunes */}
-      <mesh geometry={hillDome} position={[-2.8, -0.46, -5.8]} scale={[1.38, 0.94, 1.0]}>
-        <meshStandardMaterial color="#FBBF24" map={groundMap} roughness={0.92} />
+      {/* Background: Sweeping sand dunes + distant terracotta desert mountains/mesas */}
+      <mesh geometry={ridgeHill} position={[-4.8, -0.35, -8.8]} scale={[1.45, 0.85, 1.0]}>
+        <meshStandardMaterial color="#DDA955" map={groundMap} roughness={0.92} />
       </mesh>
-      <mesh geometry={hillDome} position={[2.4, -0.44, -6.2]} scale={[1.42, 1.06, 1.0]}>
-        <meshStandardMaterial color="#F59E0B" map={groundMap} roughness={0.92} />
+      <mesh geometry={ridgeHill} position={[4.6, -0.35, -9.2]} scale={[1.48, 0.92, 1.0]}>
+        <meshStandardMaterial color="#D19544" map={groundMap} roughness={0.92} />
       </mesh>
-      <mesh geometry={hillDome} position={[0.0, -0.52, -7.0]} scale={[1.65, 1.12, 1.0]}>
-        <meshStandardMaterial color="#FCD34D" map={groundMap} roughness={0.92} />
+      <mesh geometry={mesaButte} position={[-2.2, 0.48, -11.4]} scale={[1.85, 1.25, 1.05]}>
+        <meshStandardMaterial color="#C87E49" map={stoneMap} roughness={0.92} flatShading />
       </mesh>
-
-      {/* Sculpted Textured Sand Dunes along Pedestal Back */}
-      <mesh geometry={duneMound} position={[-0.78, -0.02, -0.95]} rotation={[0, 0.35, 0]} receiveShadow>
-        <meshStandardMaterial color="#FDE68A" map={groundMap} roughness={0.9} />
-      </mesh>
-      <mesh geometry={duneMound} position={[0.72, -0.02, -1.02]} rotation={[0, -0.42, 0]} scale={[0.94, 0.86, 0.94]} receiveShadow>
-        <meshStandardMaterial color="#FCD34D" map={groundMap} roughness={0.9} />
+      <mesh geometry={mesaButte} position={[2.6, 0.36, -12.0]} scale={[1.5, 0.96, 0.92]}>
+        <meshStandardMaterial color="#B56E3E" map={stoneMap} roughness={0.92} flatShading />
       </mesh>
 
-      {/* Desert Sandstone Rocks */}
-      <mesh geometry={pebble} position={[-1.08, 0.05, -0.98]} scale={[1.45, 0.85, 1.05]} castShadow receiveShadow>
-        <meshStandardMaterial color="#D97736" map={stoneMap} roughness={0.88} />
+      {/* Midground: Sculpted sand dunes + sandstone outcrops + cacti */}
+      <mesh geometry={duneMound} position={[-0.82, -0.02, -0.96]} rotation={[0, 0.32, 0]} receiveShadow>
+        <meshStandardMaterial color="#EFC97D" map={groundMap} roughness={0.92} />
       </mesh>
-      <mesh geometry={pebble} position={[0.95, 0.05, -1.16]} scale={[1.25, 0.72, 0.9]} castShadow receiveShadow>
-        <meshStandardMaterial color="#C26D2D" map={stoneMap} roughness={0.88} />
+      <mesh geometry={duneMound} position={[0.78, -0.02, -1.04]} rotation={[0, -0.38, 0]} scale={[0.92, 0.84, 0.9]} receiveShadow>
+        <meshStandardMaterial color="#E5BA69" map={groundMap} roughness={0.92} />
       </mesh>
-      <mesh geometry={pebble} position={[1.38, 0.03, -0.42]} scale={[0.8, 0.55, 0.75]} castShadow receiveShadow>
-        <meshStandardMaterial color="#EA8C42" map={stoneMap} roughness={0.88} />
+      <mesh geometry={boulder} position={[-1.12, 0.06, -0.98]} scale={[1.65, 0.88, 1.15]} castShadow receiveShadow>
+        <meshStandardMaterial color="#C2743D" map={stoneMap} roughness={0.9} flatShading />
+      </mesh>
+      <mesh geometry={boulder} position={[1.05, 0.05, -1.12]} scale={[1.38, 0.72, 0.96]} castShadow receiveShadow>
+        <meshStandardMaterial color="#AD6333" map={stoneMap} roughness={0.9} flatShading />
       </mesh>
 
-      {/* Saguaro Cacti & Desert Agave Plants */}
-      <SaguaroCactus position={[-1.24, 0, -0.78]} scale={1.18} rotationY={0.25} />
-      <SaguaroCactus position={[1.22, 0, -0.84]} scale={0.96} rotationY={-0.3} />
-      <DesertAgave position={[-0.36, 0, -1.36]} scale={0.85} />
-      <DesertAgave position={[0.45, 0, -1.3]} scale={0.78} />
+      <SaguaroCactus position={[-1.36, 0, -0.78]} scale={1.12} rotationY={0.25} />
+      <SaguaroCactus position={[1.34, 0, -0.84]} scale={0.92} rotationY={-0.3} />
 
-      {/* Warm Sunlit Sand Sparkles */}
+      {/* Foreground: Desert agave plants, pebbles & warm dust motes */}
+      <DesertAgave position={[-0.48, 0, -1.32]} scale={0.82} />
+      <DesertAgave position={[0.56, 0, -1.26]} scale={0.74} />
+      <InstancedGroundScatter items={desertPebbles} geometry={pebbleTiny} color="#B56E3E" roughness={0.9} />
+
       <group ref={motesRef}>
         {DESERT_MOTES.map(([x, y, z], idx) => (
-          <mesh key={idx} geometry={sphere} position={[x, y, z]} scale={0.025}>
-            <meshStandardMaterial color="#FEF3C7" emissive="#FDE047" emissiveIntensity={0.45} transparent opacity={0.78} />
+          <mesh key={idx} geometry={sphere} position={[x, y, z]} scale={0.022}>
+            <meshStandardMaterial color="#FEF3C7" emissive="#FDE047" emissiveIntensity={0.42} transparent opacity={0.72} />
           </mesh>
         ))}
       </group>
@@ -454,18 +734,20 @@ export function DesertHabitat() {
   );
 }
 
+/* ================= 3. OCEAN (DOLPHIN) ================= */
+
 const OCEAN_BUBBLES = [
-  [-0.95, 0.45, -0.45, 0.055, 1.3, 0.2],
-  [0.92, 0.65, -0.35, 0.048, 1.5, 1.1],
-  [-0.55, 0.95, -0.78, 0.062, 1.1, 2.0],
-  [0.62, 1.05, -0.72, 0.042, 1.4, 2.8],
-  [-1.12, 0.85, 0.08, 0.038, 1.6, 3.6],
-  [1.08, 0.55, 0.14, 0.05, 1.25, 4.2],
-  [0.12, 1.32, -0.92, 0.055, 1.35, 5.0],
-  [-0.25, 1.18, -0.85, 0.04, 1.55, 0.7],
+  [-0.95, 0.45, -0.45, 0.052, 1.3, 0.2],
+  [0.92, 0.65, -0.35, 0.044, 1.5, 1.1],
+  [-0.55, 0.95, -0.78, 0.058, 1.1, 2.0],
+  [0.62, 1.05, -0.72, 0.04, 1.4, 2.8],
+  [-1.12, 0.85, 0.08, 0.036, 1.6, 3.6],
+  [1.08, 0.55, 0.14, 0.048, 1.25, 4.2],
+  [0.12, 1.32, -0.92, 0.05, 1.35, 5.0],
+  [-0.25, 1.18, -0.85, 0.038, 1.55, 0.7],
 ];
 
-function SeabedStarfish({ position, color = '#FB7185', scale = 1 }) {
+function SeabedStarfish({ position, color = '#E96A7E', scale = 1 }) {
   const { starArm } = getEnvironmentGeometries();
   return (
     <group position={position} scale={scale}>
@@ -475,7 +757,7 @@ function SeabedStarfish({ position, color = '#FB7185', scale = 1 }) {
           <mesh
             key={i}
             geometry={starArm}
-            position={[Math.cos(ang) * 0.045, 0.015, Math.sin(ang) * 0.045]}
+            position={[Math.cos(ang) * 0.042, 0.015, Math.sin(ang) * 0.042]}
             rotation={[Math.PI / 2, 0, -ang + Math.PI / 2]}
           >
             <meshStandardMaterial color={color} roughness={0.62} />
@@ -489,114 +771,124 @@ function SeabedStarfish({ position, color = '#FB7185', scale = 1 }) {
 export function OceanHabitat() {
   const kelpGroupRef = useRef();
   const bubblesGroupRef = useRef();
-  const { kelpRibbon, coralBranch, pebble, duneMound, hillDome, sphere } = getEnvironmentGeometries();
+  const { kelpRibbon, coralBranch, boulder, duneMound, ridgeHill, sphere, rayPlane, pebbleTiny } =
+    getEnvironmentGeometries();
   const waterMap = getWaterTexture();
   const stoneMap = getStoneTexture();
+
+  const seaPebbles = useMemo(
+    () => [
+      [-0.85, 0.012, -0.58, 0.2, 0.4, 0.1, 1.1, 0.5, 0.9],
+      [-0.18, 0.012, -1.24, 0.1, 1.2, 0.2, 0.9, 0.52, 0.8],
+      [0.32, 0.012, -1.16, 0.2, 2.0, 0.1, 1.1, 0.5, 0.85],
+      [0.95, 0.012, -0.62, 0.3, 0.9, 0.1, 0.8, 0.45, 0.78],
+    ],
+    []
+  );
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (kelpGroupRef.current) {
       kelpGroupRef.current.children.forEach((child, idx) => {
-        child.rotation.z = Math.sin(t * 1.8 + idx * 0.9) * 0.12;
-        child.rotation.x = Math.cos(t * 1.4 + idx * 0.7) * 0.06;
+        child.rotation.z = Math.sin(t * 1.7 + idx * 0.9) * 0.1;
       });
     }
     if (bubblesGroupRef.current) {
       bubblesGroupRef.current.children.forEach((child, idx) => {
         const b = OCEAN_BUBBLES[idx];
         const rise = (t * 0.28 * b[4] + b[5]) % 1.15;
-        child.position.y = 0.25 + rise * 1.25;
-        child.position.x = b[0] + Math.sin(t * 2.2 + b[5]) * 0.06;
+        child.position.y = 0.22 + rise * 1.25;
+        child.position.x = b[0] + Math.sin(t * 2.1 + b[5]) * 0.06;
       });
     }
   });
 
   return (
     <group>
-      {/* Distant Underwater Reef Ridges */}
-      <mesh geometry={hillDome} position={[-2.6, -0.5, -5.8]} scale={[1.3, 0.9, 1.0]}>
-        <meshStandardMaterial color="#0284C7" map={waterMap} roughness={0.82} />
+      {/* Background: Deep blue underwater canyon ridges + subtle diagonal sunbeam rays */}
+      <mesh geometry={ridgeHill} position={[-4.0, -0.45, -8.5]} scale={[1.4, 1.1, 1.0]}>
+        <meshStandardMaterial color="#0369A1" map={waterMap} roughness={0.86} />
       </mesh>
-      <mesh geometry={hillDome} position={[2.4, -0.48, -6.2]} scale={[1.4, 1.0, 1.0]}>
-        <meshStandardMaterial color="#0369A1" map={waterMap} roughness={0.82} />
+      <mesh geometry={ridgeHill} position={[3.8, -0.48, -9.2]} scale={[1.5, 1.2, 1.0]}>
+        <meshStandardMaterial color="#075985" map={waterMap} roughness={0.86} />
+      </mesh>
+      {[-1.6, 0.2, 1.8].map((rx, idx) => (
+        <mesh
+          key={idx}
+          geometry={rayPlane}
+          position={[rx, 1.9, -4.6]}
+          rotation={[0, 0, -0.24]}
+        >
+          <meshBasicMaterial color="#BAE6FD" transparent opacity={0.14} depthWrite={false} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+
+      {/* Midground: Sandy seabed drifts, coral reefs, kelp forests & rocks */}
+      <mesh geometry={duneMound} position={[-0.86, -0.02, -0.98]} rotation={[0, 0.3, 0]} receiveShadow>
+        <meshStandardMaterial color="#60A5FA" map={waterMap} roughness={0.88} />
+      </mesh>
+      <mesh geometry={duneMound} position={[0.84, -0.02, -1.0]} rotation={[0, -0.34, 0]} scale={[0.92, 0.8, 0.88]} receiveShadow>
+        <meshStandardMaterial color="#38BDF8" map={waterMap} roughness={0.88} />
+      </mesh>
+      <mesh geometry={boulder} position={[-1.12, 0.055, -0.9]} scale={[1.45, 0.72, 1.05]} castShadow receiveShadow>
+        <meshStandardMaterial color="#475569" map={stoneMap} roughness={0.86} flatShading />
+      </mesh>
+      <mesh geometry={boulder} position={[1.08, 0.055, -0.96]} scale={[1.35, 0.66, 0.98]} castShadow receiveShadow>
+        <meshStandardMaterial color="#334155" map={stoneMap} roughness={0.86} flatShading />
       </mesh>
 
-      {/* Sandy Underwater Seabed Rim Mounds */}
-      <mesh geometry={duneMound} position={[-0.85, -0.02, -0.96]} rotation={[0, 0.3, 0]} receiveShadow>
-        <meshStandardMaterial color="#93C5FD" map={waterMap} roughness={0.86} />
-      </mesh>
-      <mesh geometry={duneMound} position={[0.82, -0.02, -0.98]} rotation={[0, -0.35, 0]} scale={[0.92, 0.8, 0.9]} receiveShadow>
-        <meshStandardMaterial color="#7DD3FC" map={waterMap} roughness={0.86} />
-      </mesh>
-
-      {/* Textured Seabed Rocks & Starfish */}
-      <mesh geometry={pebble} position={[-1.08, 0.05, -0.9]} scale={[1.25, 0.68, 0.95]} castShadow receiveShadow>
-        <meshStandardMaterial color="#64748B" map={stoneMap} roughness={0.85} />
-      </mesh>
-      <mesh geometry={pebble} position={[1.05, 0.05, -0.96]} scale={[1.15, 0.62, 0.9]} castShadow receiveShadow>
-        <meshStandardMaterial color="#475569" map={stoneMap} roughness={0.85} />
-      </mesh>
-      <SeabedStarfish position={[-0.46, 0.015, -1.04]} color="#FB7185" scale={1.15} />
-      <SeabedStarfish position={[0.58, 0.015, -1.16]} color="#FBBF24" scale={0.9} />
-
-      {/* Colorful Coral Formations */}
-      <group position={[-0.95, 0.08, -0.78]}>
+      <group position={[-0.98, 0.08, -0.78]}>
         <mesh geometry={coralBranch} position={[0, 0.12, 0]} rotation={[0, 0, 0.15]} castShadow>
-          <meshStandardMaterial color="#FB7185" roughness={0.62} />
+          <meshStandardMaterial color="#E96A7E" roughness={0.66} />
         </mesh>
         <mesh geometry={coralBranch} position={[-0.08, 0.09, 0.04]} rotation={[0.2, 0, 0.55]} scale={0.78} castShadow>
-          <meshStandardMaterial color="#FDA4AF" roughness={0.62} />
+          <meshStandardMaterial color="#F7A1AF" roughness={0.66} />
         </mesh>
         <mesh geometry={coralBranch} position={[0.08, 0.1, -0.02]} rotation={[-0.1, 0, -0.48]} scale={0.82} castShadow>
-          <meshStandardMaterial color="#F43F5E" roughness={0.62} />
+          <meshStandardMaterial color="#D94660" roughness={0.66} />
         </mesh>
       </group>
-
-      <group position={[0.96, 0.08, -0.82]}>
+      <group position={[0.98, 0.08, -0.82]}>
         <mesh geometry={coralBranch} position={[0, 0.11, 0]} rotation={[0, 0, -0.15]} castShadow>
-          <meshStandardMaterial color="#FDBA74" roughness={0.62} />
+          <meshStandardMaterial color="#F59E6B" roughness={0.66} />
         </mesh>
         <mesh geometry={coralBranch} position={[0.08, 0.08, 0.04]} rotation={[0.15, 0, -0.52]} scale={0.75} castShadow>
-          <meshStandardMaterial color="#FB923C" roughness={0.62} />
+          <meshStandardMaterial color="#FB923C" roughness={0.66} />
         </mesh>
       </group>
 
-      {/* Gently Swaying Aquatic Kelp / Seaweed */}
       <group ref={kelpGroupRef}>
-        <mesh geometry={kelpRibbon} position={[-1.28, 0, -0.72]} scale={1.05} castShadow>
-          <meshStandardMaterial color="#10B981" roughness={0.64} />
+        <mesh geometry={kelpRibbon} position={[-1.34, 0, -0.72]} scale={1.04} castShadow>
+          <meshStandardMaterial color="#10B981" roughness={0.66} />
         </mesh>
-        <mesh geometry={kelpRibbon} position={[-1.16, 0, -0.88]} scale={[0.9, 0.85, 0.9]} rotation={[0, 0.8, 0]} castShadow>
-          <meshStandardMaterial color="#34D399" roughness={0.64} />
+        <mesh geometry={kelpRibbon} position={[-1.2, 0, -0.92]} scale={[0.9, 0.84, 0.9]} rotation={[0, 0.8, 0]} castShadow>
+          <meshStandardMaterial color="#2CA67B" roughness={0.66} />
         </mesh>
-        <mesh geometry={kelpRibbon} position={[1.25, 0, -0.76]} scale={[1.0, 1.02, 1.0]} rotation={[0, -0.5, 0]} castShadow>
-          <meshStandardMaterial color="#059669" roughness={0.64} />
+        <mesh geometry={kelpRibbon} position={[1.32, 0, -0.74]} scale={0.98} rotation={[0, -0.5, 0]} castShadow>
+          <meshStandardMaterial color="#0D8C63" roughness={0.66} />
         </mesh>
-        <mesh geometry={kelpRibbon} position={[1.14, 0, -0.94]} scale={[0.85, 0.78, 0.85]} rotation={[0, 0.4, 0]} castShadow>
-          <meshStandardMaterial color="#34D399" roughness={0.64} />
-        </mesh>
-        <mesh geometry={kelpRibbon} position={[0.15, 0, -1.36]} scale={[0.92, 0.9, 0.92]} rotation={[0, 0.2, 0]} castShadow>
-          <meshStandardMaterial color="#10B981" roughness={0.64} />
+        <mesh geometry={kelpRibbon} position={[1.18, 0, -0.96]} scale={[0.85, 0.78, 0.85]} rotation={[0, 0.4, 0]} castShadow>
+          <meshStandardMaterial color="#2CA67B" roughness={0.66} />
         </mesh>
       </group>
 
-      {/* Glossy Rising Ocean Bubbles (lightweight shader for smooth mobile FPS) */}
+      {/* Foreground: Starfish, seabed pebbles & rising bubbles */}
+      <SeabedStarfish position={[-0.48, 0.015, -1.04]} color="#E96A7E" scale={1.12} />
+      <SeabedStarfish position={[0.6, 0.015, -1.16]} color="#EAB308" scale={0.88} />
+      <InstancedGroundScatter items={seaPebbles} geometry={pebbleTiny} color="#475569" roughness={0.86} />
+
       <group ref={bubblesGroupRef}>
         {OCEAN_BUBBLES.map(([x, y, z, r], idx) => (
           <mesh key={idx} geometry={sphere} position={[x, y, z]} scale={r}>
-            <meshStandardMaterial
-              color="#E0F2FE"
-              transparent
-              opacity={0.72}
-              roughness={0.06}
-              metalness={0.22}
-            />
+            <meshStandardMaterial color="#E0F2FE" transparent opacity={0.72} roughness={0.08} metalness={0.22} />
           </mesh>
         ))}
       </group>
     </group>
   );
 }
+
+/* ================= 4. ARCTIC (POLAR BEAR) ================= */
 
 const ARCTIC_FLAKES = [
   [-1.0, 0.9, -0.4, 0.4],
@@ -609,7 +901,8 @@ const ARCTIC_FLAKES = [
 
 export function ArcticHabitat() {
   const snowRef = useRef();
-  const { icePrism, duneMound, hillDome, sphere } = getEnvironmentGeometries();
+  const { icePrism, duneMound, ridgeHill, mountainPeak, snowCap, sphere } = getEnvironmentGeometries();
+  const waterMap = getWaterTexture();
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -623,56 +916,63 @@ export function ArcticHabitat() {
 
   return (
     <group>
-      {/* Distant Glacial Icebergs & Snow Hills */}
-      <mesh geometry={hillDome} position={[-2.9, -0.46, -5.8]} scale={[1.2, 1.0, 1.0]}>
-        <meshStandardMaterial color="#E0F2FE" roughness={0.8} />
+      {/* Background: Cool blue-slate snowy mountain peaks & glacial ridges */}
+      <mesh geometry={ridgeHill} position={[-4.6, -0.36, -8.8]} scale={[1.3, 0.9, 1.0]}>
+        <meshStandardMaterial color="#CBE4F7" roughness={0.86} />
       </mesh>
-      <mesh geometry={hillDome} position={[2.6, -0.48, -6.2]} scale={[1.35, 1.1, 1.0]}>
-        <meshStandardMaterial color="#BAE6FD" roughness={0.78} />
+      <mesh geometry={ridgeHill} position={[4.6, -0.36, -9.2]} scale={[1.38, 0.95, 1.0]}>
+        <meshStandardMaterial color="#B7DAF2" roughness={0.86} />
       </mesh>
-      <mesh geometry={icePrism} position={[-1.4, 0.6, -6.2]} scale={[2.6, 2.4, 2.2]}>
-        <meshStandardMaterial color="#7DD3FC" roughness={0.22} metalness={0.14} flatShading />
+      {[
+        { x: -3.2, z: -11.4, sx: 1.5, sy: 1.55 },
+        { x: 0.4, z: -12.6, sx: 1.7, sy: 1.75 },
+        { x: 3.4, z: -11.8, sx: 1.4, sy: 1.42 },
+      ].map((m, i) => (
+        <group key={i} position={[m.x, 0.6, m.z]}>
+          <mesh geometry={mountainPeak} scale={[m.sx, m.sy, m.sx * 0.7]}>
+            <meshStandardMaterial color="#8FB4D1" roughness={0.88} flatShading />
+          </mesh>
+          <mesh geometry={snowCap} position={[0, m.sy * 0.66, 0]} scale={[m.sx, m.sy, m.sx * 0.7]}>
+            <meshStandardMaterial color="#F1F7FC" roughness={0.84} flatShading />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Midground: Glacial blue-white snowdrifts + wide crystal ice spires */}
+      <mesh geometry={duneMound} position={[-0.86, -0.01, -0.98]} rotation={[0, 0.35, 0]} receiveShadow>
+        <meshStandardMaterial color="#E6F2FA" roughness={0.88} />
       </mesh>
-      <mesh geometry={icePrism} position={[1.8, 0.45, -6.5]} scale={[2.2, 1.9, 2.0]}>
-        <meshStandardMaterial color="#BAE6FD" roughness={0.22} metalness={0.14} flatShading />
+      <mesh geometry={duneMound} position={[0.84, -0.01, -1.02]} rotation={[0, -0.35, 0]} scale={[0.92, 0.86, 0.9]} receiveShadow>
+        <meshStandardMaterial color="#DCEBF7" roughness={0.88} />
+      </mesh>
+      {/* Frozen glacial water pool along right-back edge */}
+      <mesh position={[0.78, 0.015, -0.56]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[0.42, 24]} />
+        <meshPhysicalMaterial color="#5FBBE8" map={waterMap} roughness={0.12} clearcoat={0.85} transparent opacity={0.88} />
       </mesh>
 
-      {/* Smooth Snow Drifts along Pedestal Back */}
-      <mesh geometry={duneMound} position={[-0.78, -0.01, -0.96]} rotation={[0, 0.35, 0]} receiveShadow>
-        <meshStandardMaterial color="#FFFFFF" roughness={0.86} />
-      </mesh>
-      <mesh geometry={duneMound} position={[0.76, -0.01, -1.0]} rotation={[0, -0.35, 0]} scale={[0.92, 0.88, 0.92]} receiveShadow>
-        <meshStandardMaterial color="#F0F9FF" roughness={0.86} />
-      </mesh>
-
-      {/* Faceted Crystal Clearcoat Iceberg Formations */}
-      <group position={[-1.24, 0, -0.86]}>
-        <mesh geometry={icePrism} position={[0, 0.48, 0]} scale={[0.92, 1.05, 0.85]} rotation={[0, 0.4, 0.06]} castShadow>
-          <meshPhysicalMaterial color="#7DD3FC" roughness={0.12} clearcoat={0.9} transparent opacity={0.92} flatShading />
+      <group position={[-1.34, 0, -0.84]}>
+        <mesh geometry={icePrism} position={[0, 0.45, 0]} scale={[0.86, 0.98, 0.8]} rotation={[0, 0.4, 0.06]} castShadow>
+          <meshPhysicalMaterial color="#7DD3FC" roughness={0.12} clearcoat={0.9} transparent opacity={0.9} flatShading />
         </mesh>
-        <mesh geometry={icePrism} position={[0.24, 0.3, 0.14]} scale={[0.62, 0.66, 0.62]} rotation={[0.08, -0.3, -0.1]} castShadow>
+        <mesh geometry={icePrism} position={[0.24, 0.28, 0.14]} scale={[0.58, 0.62, 0.58]} rotation={[0.08, -0.3, -0.1]} castShadow>
           <meshPhysicalMaterial color="#BAE6FD" roughness={0.15} clearcoat={0.85} transparent opacity={0.9} flatShading />
         </mesh>
       </group>
-
-      <group position={[1.22, 0, -0.88]}>
-        <mesh geometry={icePrism} position={[0, 0.44, 0]} scale={[0.88, 0.96, 0.84]} rotation={[0, -0.5, -0.06]} castShadow>
-          <meshPhysicalMaterial color="#7DD3FC" roughness={0.12} clearcoat={0.9} transparent opacity={0.92} flatShading />
+      <group position={[1.32, 0, -0.88]}>
+        <mesh geometry={icePrism} position={[0, 0.42, 0]} scale={[0.82, 0.9, 0.78]} rotation={[0, -0.5, -0.06]} castShadow>
+          <meshPhysicalMaterial color="#7DD3FC" roughness={0.12} clearcoat={0.9} transparent opacity={0.9} flatShading />
         </mesh>
-        <mesh geometry={icePrism} position={[-0.22, 0.28, 0.12]} scale={[0.56, 0.62, 0.56]} rotation={[0.05, 0.3, 0.08]} castShadow>
+        <mesh geometry={icePrism} position={[-0.22, 0.26, 0.12]} scale={[0.54, 0.58, 0.54]} rotation={[0.05, 0.3, 0.08]} castShadow>
           <meshPhysicalMaterial color="#E0F2FE" roughness={0.16} clearcoat={0.85} transparent opacity={0.92} flatShading />
         </mesh>
       </group>
 
-      <mesh geometry={icePrism} position={[0.05, 0.34, -1.36]} scale={[0.72, 0.72, 0.65]} rotation={[-0.08, 0.2, 0]} castShadow>
-        <meshPhysicalMaterial color="#BAE6FD" roughness={0.14} clearcoat={0.9} transparent opacity={0.9} flatShading />
-      </mesh>
-
-      {/* Soft Floating Snow Crystals */}
+      {/* Foreground: Subtle drifting snow crystals */}
       <group ref={snowRef}>
         {ARCTIC_FLAKES.map(([x, y, z], idx) => (
-          <mesh key={idx} geometry={sphere} position={[x, y, z]} scale={0.03}>
-            <meshStandardMaterial color="#FFFFFF" emissive="#E0F2FE" emissiveIntensity={0.4} roughness={0.2} />
+          <mesh key={idx} geometry={sphere} position={[x, y, z]} scale={0.028}>
+            <meshStandardMaterial color="#FFFFFF" emissive="#E0F2FE" emissiveIntensity={0.38} roughness={0.2} />
           </mesh>
         ))}
       </group>
@@ -680,23 +980,11 @@ export function ArcticHabitat() {
   );
 }
 
-function FernCluster({ position, scale = 1 }) {
-  const { fernLeaf } = getEnvironmentGeometries();
-  const angles = [-0.8, -0.25, 0.3, 0.85];
-  return (
-    <group position={position} scale={scale}>
-      {angles.map((a, idx) => (
-        <mesh key={idx} geometry={fernLeaf} rotation={[0.85, a, 0]} scale={[0.85, 0.92, 0.85]} castShadow>
-          <meshStandardMaterial color={idx % 2 === 0 ? '#22C55E' : '#16A34A'} roughness={0.76} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
+/* ================= 5. TROPICAL FOREST (MONKEY) ================= */
 
 export function TropicalForestHabitat() {
   const vinesRef = useRef();
-  const { vineStrand, hillDome, pebble, sphere } = getEnvironmentGeometries();
+  const { vineStrand, ridgeHill, boulder, sphere } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
   const groundMap = getGroundTexture();
 
@@ -704,248 +992,313 @@ export function TropicalForestHabitat() {
     const t = clock.getElapsedTime();
     if (!vinesRef.current) return;
     vinesRef.current.children.forEach((vine, idx) => {
-      vine.rotation.z = Math.sin(t * 1.6 + idx * 1.1) * 0.1;
-      vine.rotation.x = Math.cos(t * 1.2 + idx * 0.8) * 0.05;
+      vine.rotation.z = Math.sin(t * 1.5 + idx * 1.1) * 0.08;
     });
   });
 
   return (
     <group>
-      {/* Distant Lush Rainforest Canopy Hills */}
-      <mesh geometry={hillDome} position={[-2.8, -0.46, -5.8]} scale={[1.3, 1.05, 1.0]}>
-        <meshStandardMaterial color="#16A34A" map={groundMap} roughness={0.9} />
+      {/* Background: Staggered rainforest ridges receding into mist (zero giant wall!) */}
+      <mesh geometry={ridgeHill} position={[-4.6, -0.34, -8.8]} scale={[1.38, 1.0, 1.0]}>
+        <meshStandardMaterial color="#27824A" map={groundMap} roughness={0.92} />
       </mesh>
-      <mesh geometry={hillDome} position={[2.5, -0.44, -6.2]} scale={[1.4, 1.15, 1.0]}>
-        <meshStandardMaterial color="#15803D" map={groundMap} roughness={0.9} />
+      <mesh geometry={ridgeHill} position={[4.5, -0.36, -9.4]} scale={[1.45, 1.05, 1.0]}>
+        <meshStandardMaterial color="#1F6D3D" map={groundMap} roughness={0.92} />
       </mesh>
+      <WoodlandTree position={[-3.2, -0.05, -6.2]} scale={1.0} leafTone="#227B43" accentTone="#3FA360" darkTone="#17562E" />
+      <TropicalTree position={[3.3, -0.05, -6.0]} scale={0.95} flip={-1} />
 
-      {/* Tall Tropical Bark-Textured Canopy Trees */}
-      <TropicalTree position={[-1.24, 0, -0.9]} scale={1.02} />
-      <TropicalTree position={[1.24, 0, -0.94]} scale={0.94} flip={-1} />
+      {/* Midground: Distinct curved Tropical Palms + branched Rainforest Tree wide on sides */}
+      <TropicalTree position={[-1.42, 0, -0.9]} scale={0.9} />
+      <WoodlandTree position={[1.4, 0, -0.94]} scale={0.86} leafTone="#21783F" accentTone="#40A35C" darkTone="#17542C" />
 
-      {/* Gently Swaying Hanging Vines */}
       <group ref={vinesRef}>
-        <group position={[-1.02, 1.22, -0.78]}>
+        <group position={[-1.12, 1.2, -0.82]}>
           <mesh geometry={vineStrand} castShadow>
-            <meshStandardMaterial color="#15803D" roughness={0.78} />
+            <meshStandardMaterial color="#1E6B38" roughness={0.8} />
           </mesh>
-          <mesh geometry={sphere} position={[0.02, -0.32, 0.03]} scale={[0.048, 0.026, 0.026]}>
-            <meshStandardMaterial color="#4ADE80" roughness={0.72} />
-          </mesh>
-        </group>
-        <group position={[-0.78, 1.18, -0.98]}>
-          <mesh geometry={vineStrand} scale={[0.9, 0.82, 0.9]} castShadow>
-            <meshStandardMaterial color="#22C55E" roughness={0.78} />
+          <mesh geometry={sphere} position={[0.02, -0.28, 0.03]} scale={[0.045, 0.024, 0.024]}>
+            <meshStandardMaterial color="#40A35C" roughness={0.74} />
           </mesh>
         </group>
-        <group position={[1.0, 1.16, -0.8]}>
-          <mesh geometry={vineStrand} scale={[0.95, 0.9, 0.95]} castShadow>
-            <meshStandardMaterial color="#15803D" roughness={0.78} />
-          </mesh>
-          <mesh geometry={sphere} position={[-0.02, -0.36, 0.02]} scale={[0.048, 0.026, 0.026]}>
-            <meshStandardMaterial color="#4ADE80" roughness={0.72} />
-          </mesh>
-        </group>
-        <group position={[0.76, 1.12, -1.0]}>
-          <mesh geometry={vineStrand} scale={[0.85, 0.78, 0.85]} castShadow>
-            <meshStandardMaterial color="#22C55E" roughness={0.78} />
+        <group position={[1.08, 1.12, -0.86]}>
+          <mesh geometry={vineStrand} scale={[0.9, 0.85, 0.9]} castShadow>
+            <meshStandardMaterial color="#1E6B38" roughness={0.8} />
           </mesh>
         </group>
       </group>
 
-      {/* Dense Tropical Ferns, Mossy Textured Rocks & 5-Petal Jungle Flowers */}
-      <FernCluster position={[-1.36, 0, -0.38]} scale={0.95} />
-      <FernCluster position={[-0.68, 0, -1.26]} scale={1.08} />
-      <FernCluster position={[0.0, 0, -1.36]} scale={1.0} />
-      <FernCluster position={[0.7, 0, -1.24]} scale={1.05} />
-      <FernCluster position={[1.36, 0, -0.36]} scale={0.92} />
+      {/* Foreground: Broad tropical ferns, mossy stones & vibrant orchids */}
+      <FernCluster position={[-1.38, 0, -0.34]} scale={0.9} swayPhase={0.3} />
+      <FernCluster position={[-0.72, 0, -1.24]} scale={1.0} swayPhase={1.4} />
+      <FernCluster position={[0.02, 0, -1.36]} scale={0.94} swayPhase={2.4} />
+      <FernCluster position={[0.74, 0, -1.22]} scale={0.98} swayPhase={3.3} />
+      <FernCluster position={[1.38, 0, -0.32]} scale={0.88} swayPhase={4.2} />
 
-      <mesh geometry={pebble} position={[-0.95, 0.04, -1.08]} scale={[1.15, 0.65, 0.95]} castShadow receiveShadow>
-        <meshStandardMaterial color="#64748B" map={stoneMap} roughness={0.86} />
+      <mesh geometry={boulder} position={[-1.0, 0.045, -1.08]} scale={[1.25, 0.65, 0.96]} castShadow receiveShadow>
+        <meshStandardMaterial color="#64748B" map={stoneMap} roughness={0.88} flatShading />
       </mesh>
-      <mesh geometry={pebble} position={[0.95, 0.04, -1.1]} scale={[1.05, 0.6, 0.9]} castShadow receiveShadow>
-        <meshStandardMaterial color="#475569" map={stoneMap} roughness={0.86} />
+      <mesh geometry={boulder} position={[1.02, 0.045, -1.1]} scale={[1.15, 0.6, 0.9]} castShadow receiveShadow>
+        <meshStandardMaterial color="#475569" map={stoneMap} roughness={0.88} flatShading />
       </mesh>
-
       {[
-        [-0.86, 0.14, -1.16, '#FB7185'],
-        [0.12, 0.13, -1.32, '#FBBF24'],
-        [0.88, 0.14, -1.16, '#F472B6'],
-      ].map(([x, y, z, col], idx) => (
-        <FlowerBlossom key={idx} position={[x, 0, z]} height={y} color={col} />
+        [-0.84, 0, -1.14, '#E85D7A', 0.14],
+        [0.14, 0, -1.32, '#F5B82E', 0.13],
+        [0.86, 0, -1.16, '#DA6BB5', 0.14],
+      ].map(([x, y, z, col, h], i) => (
+        <FlowerBlossom key={i} position={[x, y, z]} height={h} color={col} />
       ))}
     </group>
   );
 }
 
-export function WelcomeIslandAccents() {
-  const { pebble } = getEnvironmentGeometries();
-  const stoneMap = getStoneTexture();
-  return (
-    <group>
-      <GrassCluster position={[-2.2, 0, -1.75]} scale={0.95} color="#4ADE80" tipColor="#86EFAC" />
-      <GrassCluster position={[2.25, 0, -1.68]} scale={0.92} color="#4ADE80" tipColor="#86EFAC" />
-      <GrassCluster position={[0.1, 0, -2.55]} scale={1.0} color="#22C55E" tipColor="#86EFAC" />
-      <mesh geometry={pebble} position={[-2.0, 0.04, -1.95]} scale={[1.1, 0.6, 0.9]} castShadow receiveShadow>
-        <meshStandardMaterial color="#CBD5E1" map={stoneMap} roughness={0.85} />
-      </mesh>
-      <mesh geometry={pebble} position={[2.02, 0.04, -1.92]} scale={[1.0, 0.55, 0.85]} castShadow receiveShadow>
-        <meshStandardMaterial color="#94A3B8" map={stoneMap} roughness={0.85} />
-      </mesh>
-    </group>
-  );
-}
+/* ================= 6. AFRICAN SAVANNA (ELEPHANT) ================= */
 
-/**
- * African Savanna (Elephant): open grassland with textured acacia trees, watering hole & distant hills.
- */
 export function AfricanSavannaHabitat() {
   const rippleRef = useRef();
-  const { hillDome, pebble } = getEnvironmentGeometries();
+  const { ridgeHill, mesaButte, boulder } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
   const waterMap = getWaterTexture();
   const groundMap = getGroundTexture();
 
   useFrame(({ clock }) => {
     if (!rippleRef.current) return;
-    const pulse = 1 + Math.sin(clock.getElapsedTime() * 2.2) * 0.08;
+    const pulse = 1 + Math.sin(clock.getElapsedTime() * 2.1) * 0.07;
     rippleRef.current.scale.set(pulse, pulse, 1);
   });
 
   return (
     <group>
-      <mesh geometry={hillDome} position={[-2.9, -0.45, -5.8]} scale={[1.25, 1.0, 1.0]}>
-        <meshStandardMaterial color="#A3E635" map={groundMap} roughness={0.92} />
+      {/* Background: Wide golden plains & flat-topped savanna mesa horizon */}
+      <mesh geometry={ridgeHill} position={[-4.8, -0.32, -8.8]} scale={[1.4, 0.78, 1.0]}>
+        <meshStandardMaterial color="#B5AC5C" map={groundMap} roughness={0.94} />
       </mesh>
-      <mesh geometry={hillDome} position={[2.6, -0.48, -6.2]} scale={[1.4, 1.15, 1.0]}>
-        <meshStandardMaterial color="#84CC16" map={groundMap} roughness={0.92} />
+      <mesh geometry={ridgeHill} position={[4.6, -0.34, -9.4]} scale={[1.45, 0.84, 1.0]}>
+        <meshStandardMaterial color="#9BA64D" map={groundMap} roughness={0.94} />
+      </mesh>
+      <mesh geometry={mesaButte} position={[1.4, 0.28, -12.0]} scale={[1.8, 0.78, 0.95]}>
+        <meshStandardMaterial color="#B89F72" map={stoneMap} roughness={0.94} flatShading />
       </mesh>
 
-      <AcaciaTree position={[-1.26, 0, -0.92]} scale={0.98} />
-      <AcaciaTree position={[1.26, 0, -0.96]} scale={0.88} flip={-1} />
+      {/* Midground: Spaced umbrella Acacia trees + clear sky behind Elephant */}
+      <AcaciaTree position={[-1.44, 0, -0.92]} scale={0.88} />
+      <AcaciaTree position={[1.44, 0, -0.98]} scale={0.8} flip={-1} />
+      <BushCluster position={[1.28, 0, -0.78]} scale={0.68} tint="#6B7E2D" highlight="#8A9C3F" />
 
-      {/* Savanna Watering Hole with Shimmering Clearcoat Ripple */}
-      <group position={[-0.95, 0.015, -0.58]}>
+      {/* Foreground: Natural watering hole positioned left-front clear of Elephant's feet */}
+      <group position={[-0.98, 0.015, -0.58]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[0.52, 26]} />
+          <circleGeometry args={[0.48, 26]} />
           <meshPhysicalMaterial color="#38BDF8" map={waterMap} roughness={0.08} clearcoat={1} transparent opacity={0.92} />
         </mesh>
         <mesh ref={rippleRef} position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.3, 0.39, 24]} />
+          <ringGeometry args={[0.28, 0.36, 24]} />
           <meshStandardMaterial color="#BAE6FD" transparent opacity={0.78} roughness={0.2} />
         </mesh>
       </group>
-
-      <mesh geometry={pebble} position={[0.96, 0.04, -1.08]} scale={[1.2, 0.65, 0.95]} castShadow receiveShadow>
-        <meshStandardMaterial color="#A8A29E" map={stoneMap} roughness={0.88} />
+      <mesh geometry={boulder} position={[1.04, 0.045, -1.1]} scale={[1.3, 0.65, 0.95]} castShadow receiveShadow>
+        <meshStandardMaterial color="#9E8F7B" map={stoneMap} roughness={0.9} flatShading />
       </mesh>
-      <mesh geometry={pebble} position={[-0.36, 0.04, -1.3]} scale={[1.0, 0.55, 0.85]} castShadow receiveShadow>
-        <meshStandardMaterial color="#78716C" map={stoneMap} roughness={0.88} />
-      </mesh>
-
-      <GrassCluster position={[0.28, 0, -1.38]} scale={1.1} color="#65A30D" tipColor="#CA8A04" />
-      <GrassCluster position={[1.38, 0, -0.28]} scale={1.05} color="#84CC16" tipColor="#EAB308" />
-      <GrassCluster position={[-1.44, 0, 0.12]} scale={0.95} color="#65A30D" tipColor="#84CC16" />
+      <GrassCluster position={[0.26, 0, -1.36]} scale={1.06} color="#7A8F2A" tipColor="#C4A63B" swayPhase={0.6} />
+      <GrassCluster position={[1.42, 0, -0.26]} scale={0.98} color="#8B9E34" tipColor="#D1AE41" swayPhase={1.9} />
+      <GrassCluster position={[-1.44, 0, 0.14]} scale={0.9} color="#7A8F2A" tipColor="#B79E38" swayPhase={3.2} />
     </group>
   );
 }
 
-/**
- * Temperate Woodland Forest (Fox & Squirrel): bark-textured oak/pine trees, ferns, bushes & mossy stones.
- */
-export function ForestHabitat() {
-  const canopySwayRef = useRef();
-  const { hillDome, pebble } = getEnvironmentGeometries();
+/* ================= 7 & 10. FOREST: FOX (WOODLAND LOG) vs SQUIRREL (OAK DREY & LEAVES) ================= */
+
+function Mushroom({ position, scale = 1 }) {
+  const { mushroomCap, mushroomStem } = getEnvironmentGeometries();
+  return (
+    <group position={position} scale={scale}>
+      <mesh geometry={mushroomStem} position={[0, 0.035, 0]} castShadow>
+        <meshStandardMaterial color="#EFE7DA" roughness={0.84} />
+      </mesh>
+      <mesh geometry={mushroomCap} position={[0, 0.068, 0]} castShadow>
+        <meshStandardMaterial color="#C9523C" roughness={0.65} />
+      </mesh>
+    </group>
+  );
+}
+
+function FoxWoodlandHabitat() {
+  const { ridgeHill, boulder, fallenLog } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
   const groundMap = getGroundTexture();
-
-  useFrame(({ clock }) => {
-    if (!canopySwayRef.current) return;
-    canopySwayRef.current.rotation.z = Math.sin(clock.getElapsedTime() * 1.2) * 0.02;
-  });
+  const barkMap = getBarkTexture();
 
   return (
     <group>
-      <mesh geometry={hillDome} position={[-2.8, -0.46, -5.8]} scale={[1.3, 1.05, 1.0]}>
-        <meshStandardMaterial color="#22C55E" map={groundMap} roughness={0.9} />
+      {/* Background: Soft layered forest hills */}
+      <mesh geometry={ridgeHill} position={[-4.5, -0.34, -8.8]} scale={[1.38, 0.96, 1.0]}>
+        <meshStandardMaterial color="#3A7D44" map={groundMap} roughness={0.92} />
       </mesh>
-      <mesh geometry={hillDome} position={[2.5, -0.44, -6.2]} scale={[1.4, 1.15, 1.0]}>
-        <meshStandardMaterial color="#16A34A" map={groundMap} roughness={0.9} />
+      <mesh geometry={ridgeHill} position={[4.4, -0.36, -9.2]} scale={[1.45, 1.02, 1.0]}>
+        <meshStandardMaterial color="#2D6A38" map={groundMap} roughness={0.92} />
       </mesh>
 
-      <WoodlandTree position={[-1.24, 0, -0.9]} scale={0.98} isPine />
-      <WoodlandTree position={[1.24, 0, -0.92]} scale={0.95} />
-      <WoodlandTree position={[0.1, 0, -1.42]} scale={0.82} isPine />
-      <BushCluster position={[-0.86, 0, -1.24]} scale={0.78} />
+      {/* Midground: Individual Pine + branched Oak trees + Fallen Mossy Log */}
+      <WoodlandTree position={[-1.42, 0, -0.92]} scale={0.94} isPine />
+      <WoodlandTree position={[1.4, 0, -0.94]} scale={0.88} />
+      <WoodlandTree position={[-2.9, -0.04, -5.8]} scale={0.92} isPine />
+      <WoodlandTree position={[3.0, -0.04, -6.2]} scale={0.86} />
 
-      <group ref={canopySwayRef}>
-        <FernCluster position={[-1.36, 0, -0.34]} scale={0.9} />
-        <FernCluster position={[-0.58, 0, -1.28]} scale={1.0} />
-        <FernCluster position={[0.64, 0, -1.26]} scale={0.95} />
-        <FernCluster position={[1.36, 0, -0.32]} scale={0.88} />
+      <group position={[-0.78, 0.09, -1.16]}>
+        <mesh geometry={fallenLog} castShadow receiveShadow>
+          <meshStandardMaterial color="#6D4423" map={barkMap} roughness={0.92} />
+        </mesh>
+        <mesh geometry={boulder} position={[-0.14, 0.09, 0.02]} scale={[0.7, 0.2, 0.52]}>
+          <meshStandardMaterial color="#46853F" roughness={0.9} />
+        </mesh>
       </group>
+      <BushCluster position={[1.14, 0, -0.96]} scale={0.72} />
 
-      <mesh geometry={pebble} position={[-0.92, 0.04, -1.08]} scale={[1.2, 0.65, 0.95]} castShadow receiveShadow>
-        <meshStandardMaterial color="#64748B" map={stoneMap} roughness={0.86} />
+      {/* Foreground: Ground-anchored ferns, mossy stones & woodland mushrooms */}
+      <FernCluster position={[-1.36, 0, -0.32]} scale={0.88} swayPhase={0.4} />
+      <FernCluster position={[0.56, 0, -1.28]} scale={0.92} swayPhase={1.5} />
+      <FernCluster position={[1.38, 0, -0.3]} scale={0.85} swayPhase={2.6} />
+      <mesh geometry={boulder} position={[0.92, 0.045, -1.14]} scale={[1.2, 0.62, 0.92]} castShadow receiveShadow>
+        <meshStandardMaterial color="#64748B" map={stoneMap} roughness={0.88} flatShading />
       </mesh>
-      <mesh geometry={pebble} position={[0.92, 0.04, -1.12]} scale={[1.05, 0.6, 0.9]} castShadow receiveShadow>
-        <meshStandardMaterial color="#94A3B8" map={stoneMap} roughness={0.86} />
-      </mesh>
-
-      {[
-        [-0.78, 0.13, -1.16, '#FBBF24'],
-        [0.78, 0.13, -1.16, '#FB7185'],
-      ].map(([x, y, z, col], idx) => (
-        <FlowerBlossom key={idx} position={[x, 0, z]} height={y} color={col} />
-      ))}
+      <Mushroom position={[-0.4, 0, -1.2]} scale={0.95} />
+      <Mushroom position={[-0.28, 0, -1.26]} scale={0.72} />
+      <FlowerBlossom position={[0.76, 0, -1.12]} height={0.13} color="#FBBF24" />
     </group>
   );
 }
 
-/**
- * Grassland / Farm Pasture (Cow): green fields, textured wooden fences, tied hay bale & 5-petal flowers.
- */
+function SquirrelOakForestHabitat() {
+  const { ridgeHill, boulder, tallNestBranch, dreyBowl, fallenLeaf } = getEnvironmentGeometries();
+  const stoneMap = getStoneTexture();
+  const groundMap = getGroundTexture();
+  const barkMap = getBarkTexture();
+  const wovenMap = getWovenTexture();
+
+  const amberLeaves = useMemo(
+    () => [
+      [-1.02, 0.012, -0.58, 0.1, 0.4, 0.08, 1.0, 1, 1.0],
+      [-0.64, 0.012, -1.18, 0.05, 1.2, -0.05, 1.2, 1, 1.1],
+      [0.12, 0.012, -1.24, -0.08, 2.0, 0.05, 0.95, 1, 0.9],
+      [0.72, 0.012, -0.96, 0.06, 0.8, 0.1, 1.1, 1, 1.0],
+      [1.12, 0.012, -0.45, -0.05, 2.6, 0.08, 1.0, 1, 1.05],
+      [-0.28, 0.012, -1.04, 0.04, 1.7, -0.06, 0.9, 1, 0.95],
+      [0.45, 0.012, -1.32, 0.08, 0.3, 0.04, 1.15, 1, 1.1],
+    ],
+    []
+  );
+  const russetLeaves = useMemo(
+    () => [
+      [-1.18, 0.012, -0.32, 0.06, 1.4, 0.08, 1.0, 1, 1.0],
+      [-0.44, 0.012, -1.34, -0.06, 0.5, 0.06, 1.1, 1, 1.0],
+      [0.28, 0.012, -1.12, 0.05, 2.3, -0.05, 0.9, 1, 0.9],
+      [0.88, 0.012, -0.68, -0.04, 1.1, 0.09, 1.05, 1, 1.1],
+      [1.22, 0.012, -0.22, 0.07, 2.9, 0.04, 0.95, 1, 0.95],
+    ],
+    []
+  );
+
+  return (
+    <group>
+      {/* Background: Warm golden-green autumn forest hills */}
+      <mesh geometry={ridgeHill} position={[-4.5, -0.34, -8.8]} scale={[1.38, 0.96, 1.0]}>
+        <meshStandardMaterial color="#6B8E38" map={groundMap} roughness={0.92} />
+      </mesh>
+      <mesh geometry={ridgeHill} position={[4.5, -0.36, -9.2]} scale={[1.45, 1.0, 1.0]}>
+        <meshStandardMaterial color="#587A30" map={groundMap} roughness={0.92} />
+      </mesh>
+
+      {/* Midground: Tall Oak Trees with VISIBLE Woven Tree Nest (Drey) perched on side branch */}
+      <WoodlandTree position={[-1.4, 0, -0.92]} scale={0.92} leafTone="#6A8C2E" accentTone="#B78A2D" darkTone="#4B6620" />
+      <group position={[1.36, 0, -0.94]}>
+        <WoodlandTree position={[0, 0, 0]} scale={0.96} leafTone="#4E7E32" accentTone="#89A13B" darkTone="#355B21" />
+        {/* Side branch extending visibly inward with Squirrel's leafy drey nest */}
+        <group position={[-0.02, 0.68, 0.02]} rotation={[0, Math.PI, 0]}>
+          <mesh geometry={tallNestBranch} castShadow>
+            <meshStandardMaterial color="#704422" map={barkMap} roughness={0.9} />
+          </mesh>
+          <mesh geometry={dreyBowl} position={[0.34, 0.1, 0.1]} castShadow>
+            <meshStandardMaterial color="#78421B" map={wovenMap} roughness={0.9} />
+          </mesh>
+        </group>
+      </group>
+      <BushCluster position={[-1.08, 0, -1.04]} scale={0.68} tint="#4F6E2A" highlight="#7E9138" />
+
+      {/* Foreground: Ferns, mossy rock & instanced fallen autumn leaves (2 draw calls total!) */}
+      <FernCluster position={[-1.36, 0, -0.3]} scale={0.86} tintA="#557A32" tintB="#83993D" swayPhase={0.7} />
+      <FernCluster position={[1.32, 0, -0.3]} scale={0.84} tintA="#4A6E2D" tintB="#728B37" swayPhase={2.2} />
+      <mesh geometry={boulder} position={[-0.78, 0.045, -1.16]} scale={[1.15, 0.58, 0.9]} castShadow receiveShadow>
+        <meshStandardMaterial color="#78716C" map={stoneMap} roughness={0.88} flatShading />
+      </mesh>
+      <InstancedGroundScatter items={amberLeaves} geometry={fallenLeaf} color="#D98A2B" roughness={0.84} />
+      <InstancedGroundScatter items={russetLeaves} geometry={fallenLeaf} color="#A84A24" roughness={0.86} />
+    </group>
+  );
+}
+
+export function ForestHabitat({ animalId = 'fox' }) {
+  if (animalId === 'squirrel') return <SquirrelOakForestHabitat />;
+  return <FoxWoodlandHabitat />;
+}
+
+/* ================= 9. FARM / GRASSLAND (COW) ================= */
+
 export function GrasslandFarmHabitat() {
-  const { hillDome, fenceBeam, fencePost, cylinder, twineBand } = getEnvironmentGeometries();
+  const { ridgeHill, fenceBeam, fencePost, cylinder, twineBand } = getEnvironmentGeometries();
   const woodMap = getWoodTexture();
   const hayMap = getHayTexture();
   const groundMap = getGroundTexture();
+
   return (
     <group>
-      <mesh geometry={hillDome} position={[-2.9, -0.45, -5.8]} scale={[1.25, 1.0, 1.0]}>
-        <meshStandardMaterial color="#84CC16" map={groundMap} roughness={0.92} />
+      {/* Background: Rolling green pasture hills + tiny distant red barn silhouette */}
+      <mesh geometry={ridgeHill} position={[-4.4, -0.32, -8.6]} scale={[1.35, 0.92, 1.0]}>
+        <meshStandardMaterial color="#73B353" map={groundMap} roughness={0.92} />
       </mesh>
-      <mesh geometry={hillDome} position={[2.6, -0.48, -6.2]} scale={[1.35, 1.12, 1.0]}>
-        <meshStandardMaterial color="#4ADE80" map={groundMap} roughness={0.92} />
+      <mesh geometry={ridgeHill} position={[4.2, -0.34, -9.0]} scale={[1.4, 0.96, 1.0]}>
+        <meshStandardMaterial color="#59A34E" map={groundMap} roughness={0.92} />
       </mesh>
+      {/* Subtle distant farm barn on back-left hillside (keeps scene open & uncrowded!) */}
+      <group position={[-3.2, 0.0, -7.8]} rotation={[0, 0.35, 0]} scale={0.7}>
+        <mesh position={[0, 0.35, 0]}>
+          <boxGeometry args={[0.9, 0.7, 0.72]} />
+          <meshStandardMaterial color="#B53832" map={woodMap} roughness={0.86} />
+        </mesh>
+        <mesh position={[0, 0.82, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[0.74, 0.42, 4]} />
+          <meshStandardMaterial color="#7D2622" roughness={0.84} />
+        </mesh>
+      </group>
 
-      {/* Wooden Farm Fence Arc along Back */}
+      {/* Midground: Scattered shade oak trees + wooden pasture fence arc */}
+      <WoodlandTree position={[-1.44, 0, -0.96]} scale={0.82} leafTone="#3C8D47" accentTone="#63B465" darkTone="#296633" />
+      <WoodlandTree position={[1.42, 0, -0.98]} scale={0.78} leafTone="#3C8D47" accentTone="#63B465" darkTone="#296633" />
       {[
-        { pos: [-1.06, 0.2, -1.04], rotY: 0.48 },
-        { pos: [-0.38, 0.2, -1.36], rotY: 0.15 },
-        { pos: [0.38, 0.2, -1.36], rotY: -0.15 },
-        { pos: [1.06, 0.2, -1.04], rotY: -0.48 },
+        { pos: [-1.06, 0.19, -1.04], rotY: 0.48 },
+        { pos: [-0.38, 0.19, -1.36], rotY: 0.15 },
+        { pos: [0.38, 0.19, -1.36], rotY: -0.15 },
+        { pos: [1.06, 0.19, -1.04], rotY: -0.48 },
       ].map((seg, idx) => (
         <group key={idx} position={seg.pos} rotation={[0, seg.rotY, 0]}>
           <mesh geometry={fencePost} position={[-0.32, 0, 0]} castShadow>
-            <meshStandardMaterial color="#92400E" map={woodMap} roughness={0.86} />
+            <meshStandardMaterial color="#8A5A32" map={woodMap} roughness={0.88} />
           </mesh>
           <mesh geometry={fencePost} position={[0.32, 0, 0]} castShadow>
-            <meshStandardMaterial color="#92400E" map={woodMap} roughness={0.86} />
+            <meshStandardMaterial color="#8A5A32" map={woodMap} roughness={0.88} />
           </mesh>
           <mesh geometry={fenceBeam} position={[0, 0.08, 0]} castShadow>
-            <meshStandardMaterial color="#B45309" map={woodMap} roughness={0.84} />
+            <meshStandardMaterial color="#AA7242" map={woodMap} roughness={0.86} />
           </mesh>
           <mesh geometry={fenceBeam} position={[0, -0.05, 0]} castShadow>
-            <meshStandardMaterial color="#B45309" map={woodMap} roughness={0.84} />
+            <meshStandardMaterial color="#AA7242" map={woodMap} roughness={0.86} />
           </mesh>
         </group>
       ))}
 
-      {/* Golden Textured Round Hay Bale with Twine Straps */}
+      {/* Foreground: Twine-tied golden hay bale, grass & flowers */}
       <group position={[-1.12, 0.18, -0.62]} rotation={[0, 0.4, 0]}>
         <mesh geometry={cylinder} rotation={[0, 0, Math.PI / 2]} scale={[0.18, 0.28, 0.18]} castShadow receiveShadow>
-          <meshStandardMaterial color="#F59E0B" map={hayMap} roughness={0.88} />
+          <meshStandardMaterial color="#E69E24" map={hayMap} roughness={0.9} />
         </mesh>
         <mesh geometry={twineBand} position={[-0.08, 0, 0]}>
           <meshStandardMaterial color="#78350F" roughness={0.9} />
@@ -954,17 +1307,33 @@ export function GrasslandFarmHabitat() {
           <meshStandardMaterial color="#78350F" roughness={0.9} />
         </mesh>
       </group>
-
-      <GrassCluster position={[1.32, 0, -0.35]} scale={1.05} color="#4ADE80" tipColor="#84CC16" />
-      <GrassCluster position={[-1.38, 0, 0.12]} scale={0.95} color="#22C55E" tipColor="#84CC16" />
-      <GrassCluster position={[0.02, 0, -1.46]} scale={1.0} color="#65A30D" tipColor="#A3E635" />
-
+      <GrassCluster position={[1.32, 0, -0.35]} scale={1.0} color="#4A9C48" tipColor="#7FC969" swayPhase={0.9} />
+      <GrassCluster position={[-1.38, 0, 0.12]} scale={0.92} color="#3B893D" tipColor="#6EBE5F" swayPhase={2.1} />
+      <GrassCluster position={[0.02, 0, -1.42]} scale={0.96} color="#5D9A36" tipColor="#90C451" swayPhase={3.4} />
       {[
-        [1.12, 0.13, -0.78, '#FBBF24'],
-        [-0.78, 0.13, -0.96, '#FB7185'],
-      ].map(([x, y, z, col], idx) => (
-        <FlowerBlossom key={idx} position={[x, 0, z]} height={y} color={col} />
+        [1.12, 0, -0.78, '#FACC15', 0.13],
+        [-0.78, 0, -0.96, '#FB7185', 0.13],
+      ].map(([x, y, z, col, h], idx) => (
+        <FlowerBlossom key={idx} position={[x, y, z]} height={h} color={col} />
       ))}
+    </group>
+  );
+}
+
+export function WelcomeIslandAccents() {
+  const { boulder } = getEnvironmentGeometries();
+  const stoneMap = getStoneTexture();
+  return (
+    <group>
+      <GrassCluster position={[-2.2, 0, -1.75]} scale={0.95} color="#4A9C48" tipColor="#7FC969" swayPhase={0.4} />
+      <GrassCluster position={[2.25, 0, -1.68]} scale={0.92} color="#4A9C48" tipColor="#7FC969" swayPhase={1.6} />
+      <GrassCluster position={[0.1, 0, -2.55]} scale={1.0} color="#3B893D" tipColor="#6EBE5F" swayPhase={2.8} />
+      <mesh geometry={boulder} position={[-2.0, 0.04, -1.95]} scale={[1.1, 0.6, 0.9]} castShadow receiveShadow>
+        <meshStandardMaterial color="#CBD5E1" map={stoneMap} roughness={0.85} flatShading />
+      </mesh>
+      <mesh geometry={boulder} position={[2.02, 0.04, -1.92]} scale={[1.0, 0.55, 0.85]} castShadow receiveShadow>
+        <meshStandardMaterial color="#94A3B8" map={stoneMap} roughness={0.85} flatShading />
+      </mesh>
     </group>
   );
 }

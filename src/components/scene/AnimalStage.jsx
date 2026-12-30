@@ -260,6 +260,7 @@ function AnimalStage({
             fullLandscape={isShowcase}
             solved={solved}
             activity={activity}
+            animalId={animal?.id || null}
             habitatId={animal?.correctHabitat || null}
             homeId={animal?.correctHome || null}
             environment={animal?.environment || 'grassy-meadow'}
