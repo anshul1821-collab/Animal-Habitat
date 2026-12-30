@@ -261,11 +261,13 @@ export default function AnimalModel({
   const entranceRef = useRef();
   const scaleProgress = useRef(0.05);
   const homeProgressRef = useRef(0);
+  const actionStateRef = useRef('default');
   const [actionState, setActionState] = useState('default');
 
   useEffect(() => {
     scaleProgress.current = 0.05;
     homeProgressRef.current = 0;
+    actionStateRef.current = 'default';
     setActionState('default');
     if (entranceRef.current) {
       if (activity === 'homes') {
@@ -302,7 +304,8 @@ export default function AnimalModel({
         entranceRef.current.rotation.y = pose.rotY;
         entranceRef.current.scale.set(s, s, s);
         const nextAction = pose.isMoving ? 'walk' : 'default';
-        if (nextAction !== actionState) {
+        if (nextAction !== actionStateRef.current) {
+          actionStateRef.current = nextAction;
           setActionState(nextAction);
         }
       } else if (homeProgressRef.current > 0.005) {
@@ -314,7 +317,8 @@ export default function AnimalModel({
         entranceRef.current.rotation.y = pose.rotY;
         entranceRef.current.scale.set(s, s, s);
         const nextAction = homeProgressRef.current > 0.02 ? 'walk' : 'default';
-        if (nextAction !== actionState) {
+        if (nextAction !== actionStateRef.current) {
+          actionStateRef.current = nextAction;
           setActionState(nextAction);
         }
       } else {
@@ -330,7 +334,8 @@ export default function AnimalModel({
         entranceRef.current.position.set(startX, 0, startZ);
         entranceRef.current.rotation.y = baseRotationY;
         entranceRef.current.scale.set(s, s, s);
-        if (actionState !== 'default') {
+        if (actionStateRef.current !== 'default') {
+          actionStateRef.current = 'default';
           setActionState('default');
         }
       }
@@ -338,7 +343,8 @@ export default function AnimalModel({
       // Glide slightly forward toward the 3D food prop while keeping feet planted on y=0
       const t = clock.getElapsedTime();
       const s = scaleProgress.current;
-      entranceRef.current.position.set(0, 0, 0.08 + Math.sin(t * 6.5) * 0.025);
+      const forward = animalId === 'dolphin' ? 0.04 : 0.08 + Math.sin(t * 5.2) * 0.018;
+      entranceRef.current.position.set(0, 0, forward);
       entranceRef.current.rotation.y = baseRotationY;
       entranceRef.current.rotation.x = 0;
       entranceRef.current.scale.set(s, s, s);

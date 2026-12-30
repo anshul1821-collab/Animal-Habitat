@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { createSculptedLathe, createTaperedLimb, createTeardropTuft } from '../../utils/geometryHelpers';
 import { CartoonEye, CartoonSmile, SculptedPaw, WhiskerSet, getFurMatProps } from './AnimalParts';
 
-const FOX_ORANGE = '#EA580C';
-const FOX_CREAM = '#FFF7ED';
-const FOX_DARK = '#292524';
+const FOX_ORANGE = '#D65219';
+const FOX_CREAM = '#F7EBDC';
+const FOX_DARK = '#262220';
 
 let cachedFoxGeos = null;
 function getFoxGeometries() {
@@ -263,53 +263,53 @@ export default function FoxModel({ mood = 'idle', action = 'default' }) {
       <group ref={headRef} position={[0, 0.82, 0.35]}>
         <mesh scale={[1.05, 0.94, 0.98]} castShadow receiveShadow>
           <sphereGeometry args={[0.24, 24, 20]} />
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.78} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
 
         {/* Cream Cheek Ruff Tufts */}
         <mesh position={[-0.17, -0.05, 0.08]} scale={[0.85, 0.72, 0.75]} castShadow>
           <sphereGeometry args={[0.115, 16, 12]} />
-          <meshStandardMaterial color={FOX_CREAM} roughness={0.84} />
+          <meshStandardMaterial color={FOX_CREAM} {...furMat} />
         </mesh>
         <mesh position={[0.17, -0.05, 0.08]} scale={[0.85, 0.72, 0.75]} castShadow>
           <sphereGeometry args={[0.115, 16, 12]} />
-          <meshStandardMaterial color={FOX_CREAM} roughness={0.84} />
+          <meshStandardMaterial color={FOX_CREAM} {...furMat} />
         </mesh>
 
         {/* Pointed Upright Fox Ears */}
         <group ref={leftEarRef} position={[-0.15, 0.16, -0.02]} rotation={[0.05, -0.15, 0.2]}>
           <mesh geometry={geometries.earOuter} castShadow>
-            <meshStandardMaterial color={FOX_ORANGE} roughness={0.8} />
+            <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
           </mesh>
           <mesh geometry={geometries.earInner} position={[0, 0.02, 0.028]}>
-            <meshStandardMaterial color={FOX_CREAM} roughness={0.84} />
+            <meshStandardMaterial color={FOX_CREAM} {...furMat} />
           </mesh>
           <mesh position={[0, 0.22, 0]} scale={[0.55, 0.8, 0.5]}>
             <sphereGeometry args={[0.04, 10, 8]} />
-            <meshStandardMaterial color={FOX_DARK} roughness={0.8} />
+            <meshStandardMaterial color={FOX_DARK} {...furMat} />
           </mesh>
         </group>
 
         <group ref={rightEarRef} position={[0.15, 0.16, -0.02]} rotation={[0.05, 0.15, -0.2]}>
           <mesh geometry={geometries.earOuter} castShadow>
-            <meshStandardMaterial color={FOX_ORANGE} roughness={0.8} />
+            <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
           </mesh>
           <mesh geometry={geometries.earInner} position={[0, 0.02, 0.028]}>
-            <meshStandardMaterial color={FOX_CREAM} roughness={0.84} />
+            <meshStandardMaterial color={FOX_CREAM} {...furMat} />
           </mesh>
           <mesh position={[0, 0.22, 0]} scale={[0.55, 0.8, 0.5]}>
             <sphereGeometry args={[0.04, 10, 8]} />
-            <meshStandardMaterial color={FOX_DARK} roughness={0.8} />
+            <meshStandardMaterial color={FOX_DARK} {...furMat} />
           </mesh>
         </group>
 
         {/* Pointed Snout + Cream Chin */}
         <mesh geometry={geometries.snout} position={[0, -0.045, 0.12]} castShadow receiveShadow>
-          <meshStandardMaterial color={FOX_ORANGE} roughness={0.78} />
+          <meshStandardMaterial color={FOX_ORANGE} {...furMat} />
         </mesh>
         <mesh position={[0, -0.085, 0.28]} scale={[0.92, 0.55, 1.35]}>
           <sphereGeometry args={[0.082, 14, 10]} />
-          <meshStandardMaterial color={FOX_CREAM} roughness={0.82} />
+          <meshStandardMaterial color={FOX_CREAM} {...furMat} />
         </mesh>
 
         {/* Shiny Dark Nose Tip, Delicate Whiskers & Friendly Smile */}

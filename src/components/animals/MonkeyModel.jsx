@@ -9,9 +9,9 @@ import {
 } from '../../utils/geometryHelpers';
 import { CartoonEye, CartoonSmile, SculptedPaw, getFurMatProps } from './AnimalParts';
 
-const MONKEY_FUR = '#9C5624';
-const MONKEY_FUR_DARK = '#7D4219';
-const MONKEY_PEACH = '#F6C798';
+const MONKEY_FUR = '#8C4B21';
+const MONKEY_FUR_DARK = '#6E3816';
+const MONKEY_PEACH = '#F0C090';
 const MONKEY_BLUSH = '#FB7185';
 
 let cachedMonkeyGeos = null;
@@ -90,7 +90,36 @@ export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
     const smooth = Math.min(1, delta * 9);
     if (!rootRef.current) return;
 
-    if (mood === 'happy' || action === 'eat') {
+    if (action === 'eat') {
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, 0, smooth);
+      rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, smooth);
+      if (torsoGroupRef.current) {
+        torsoGroupRef.current.rotation.z = THREE.MathUtils.lerp(
+          torsoGroupRef.current.rotation.z,
+          Math.sin(t * 3.0) * 0.03,
+          smooth
+        );
+      }
+      if (headRef.current) {
+        headRef.current.rotation.x = THREE.MathUtils.lerp(
+          headRef.current.rotation.x,
+          0.12 + Math.sin(t * 8.4) * 0.06,
+          smooth
+        );
+        headRef.current.rotation.y = Math.sin(t * 2.8) * 0.06;
+        headRef.current.rotation.z = Math.sin(t * 3.8) * 0.04;
+      }
+      if (leftArmRef.current && rightArmRef.current) {
+        // Right hand gently reaches toward mouth as if snacking on fruit
+        rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, -1.05 + Math.sin(t * 8.4) * 0.14, smooth);
+        rightArmRef.current.rotation.z = THREE.MathUtils.lerp(rightArmRef.current.rotation.z, 0.28, smooth);
+        leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, -0.35, smooth);
+        leftArmRef.current.rotation.z = THREE.MathUtils.lerp(leftArmRef.current.rotation.z, -0.32, smooth);
+      }
+      if (tailRef.current) {
+        tailRef.current.rotation.y = Math.sin(t * 5.2) * 0.28;
+      }
+    } else if (mood === 'happy') {
       const jump = Math.abs(Math.sin(t * 7.8));
       rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, jump * 0.36, smooth);
       rootRef.current.rotation.y = THREE.MathUtils.lerp(
@@ -232,7 +261,7 @@ export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
         {/* Spiraling Prehensile Tail */}
         <group ref={tailRef} position={[0, -0.18, -0.22]}>
           <mesh geometry={geometries.tail} castShadow>
-            <meshStandardMaterial color={MONKEY_FUR_DARK} roughness={0.78} />
+            <meshStandardMaterial color={MONKEY_FUR_DARK} {...furMat} />
           </mesh>
         </group>
 
@@ -240,10 +269,10 @@ export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
         <group ref={leftArmRef} position={[-0.23, 0.22, 0.03]} rotation={[0.1, 0, -0.32]}>
           <mesh scale={[1, 1, 1]} castShadow>
             <sphereGeometry args={[0.1, 14, 12]} />
-            <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+            <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
           </mesh>
           <mesh geometry={geometries.arm} castShadow receiveShadow>
-            <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+            <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
           </mesh>
           <SculptedPaw
             position={[0, -0.51, 0.02]}
@@ -256,10 +285,10 @@ export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
         <group ref={rightArmRef} position={[0.23, 0.22, 0.03]} rotation={[0.1, 0, 0.32]}>
           <mesh scale={[1, 1, 1]} castShadow>
             <sphereGeometry args={[0.1, 14, 12]} />
-            <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+            <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
           </mesh>
           <mesh geometry={geometries.arm} castShadow receiveShadow>
-            <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+            <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
           </mesh>
           <SculptedPaw
             position={[0, -0.51, 0.02]}
@@ -298,7 +327,7 @@ export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
             rotation={[-0.25, 0, 0.12]}
             castShadow
           >
-            <meshStandardMaterial color={MONKEY_FUR_DARK} roughness={0.84} />
+            <meshStandardMaterial color={MONKEY_FUR_DARK} {...furMat} />
           </mesh>
           <mesh
             geometry={geometries.hairTuft}
@@ -307,45 +336,45 @@ export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
             scale={[0.78, 0.78, 0.78]}
             castShadow
           >
-            <meshStandardMaterial color={MONKEY_FUR_DARK} roughness={0.84} />
+            <meshStandardMaterial color={MONKEY_FUR_DARK} {...furMat} />
           </mesh>
 
           {/* Iconic Big Rounded Side Ears */}
           <group position={[-0.31, 0.02, -0.02]} rotation={[0, -0.18, 0.1]}>
             <mesh scale={[1.0, 1.04, 0.42]} castShadow>
               <sphereGeometry args={[0.145, 18, 14]} />
-              <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+              <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
             </mesh>
             <mesh position={[0, 0, 0.025]} scale={[0.68, 0.7, 0.28]}>
               <sphereGeometry args={[0.14, 16, 12]} />
-              <meshStandardMaterial color={MONKEY_PEACH} roughness={0.82} />
+              <meshStandardMaterial color={MONKEY_PEACH} {...furMat} />
             </mesh>
           </group>
 
           <group position={[0.31, 0.02, -0.02]} rotation={[0, 0.18, -0.1]}>
             <mesh scale={[1.0, 1.04, 0.42]} castShadow>
               <sphereGeometry args={[0.145, 18, 14]} />
-              <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+              <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
             </mesh>
             <mesh position={[0, 0, 0.025]} scale={[0.68, 0.7, 0.28]}>
               <sphereGeometry args={[0.14, 16, 12]} />
-              <meshStandardMaterial color={MONKEY_PEACH} roughness={0.82} />
+              <meshStandardMaterial color={MONKEY_PEACH} {...furMat} />
             </mesh>
           </group>
 
           {/* Heart-shaped Peach Face Mask (upper eye pads + lower muzzle) */}
           <mesh position={[-0.095, 0.055, 0.215]} scale={[1.0, 0.96, 0.68]}>
             <sphereGeometry args={[0.135, 18, 14]} />
-            <meshStandardMaterial color={MONKEY_PEACH} roughness={0.82} />
+            <meshStandardMaterial color={MONKEY_PEACH} {...furMat} />
           </mesh>
           <mesh position={[0.095, 0.055, 0.215]} scale={[1.0, 0.96, 0.68]}>
             <sphereGeometry args={[0.135, 18, 14]} />
-            <meshStandardMaterial color={MONKEY_PEACH} roughness={0.82} />
+            <meshStandardMaterial color={MONKEY_PEACH} {...furMat} />
           </mesh>
           {/* Protruding Cheerful Peach Muzzle */}
           <mesh position={[0, -0.085, 0.24]} scale={[1.28, 0.92, 0.85]} castShadow>
             <sphereGeometry args={[0.175, 22, 18]} />
-            <meshStandardMaterial color={MONKEY_PEACH} roughness={0.82} />
+            <meshStandardMaterial color={MONKEY_PEACH} {...furMat} />
           </mesh>
 
           {/* Cute Nostrils */}
@@ -401,10 +430,10 @@ export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
       <group position={[-0.16, 0.42, 0.02]}>
         <mesh scale={[1.0, 1.0, 1.0]} castShadow>
           <sphereGeometry args={[0.125, 14, 12]} />
-          <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+          <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+          <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
         </mesh>
         <SculptedPaw
           position={[0, -0.36, 0.04]}
@@ -417,10 +446,10 @@ export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
       <group position={[0.16, 0.42, 0.02]}>
         <mesh scale={[1.0, 1.0, 1.0]} castShadow>
           <sphereGeometry args={[0.125, 14, 12]} />
-          <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+          <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={MONKEY_FUR} roughness={0.78} />
+          <meshStandardMaterial color={MONKEY_FUR} {...furMat} />
         </mesh>
         <SculptedPaw
           position={[0, -0.36, 0.04]}

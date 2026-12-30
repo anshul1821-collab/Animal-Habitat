@@ -5,9 +5,9 @@ import { createBeveledShapeGeometry, createSculptedLathe, createTaperedTube } fr
 import { CartoonEye } from './AnimalParts';
 import { getDolphinSkinTexture, getWaterTexture } from '../../utils/proceduralTextures';
 
-const DOLPHIN_BLUE = '#339AF0';
-const DOLPHIN_LIGHT = '#5DB5F7';
-const DOLPHIN_BELLY = '#F0F9FF';
+const DOLPHIN_BLUE = '#3A8FD6';
+const DOLPHIN_LIGHT = '#67ACE6';
+const DOLPHIN_BELLY = '#EDF5FB';
 
 let cachedDolphinGeos = null;
 function getDolphinGeometries() {
@@ -125,7 +125,7 @@ const SPLASH_DROPLETS = [
   [0.52, 0.07, -0.5, 0.06],
 ];
 
-export default function DolphinModel({ mood = 'idle', action = 'default' }) {
+export default function DolphinModel({ mood = 'idle', action = 'default', showWaterBase = true }) {
   const swimGroupRef = useRef();
   const tailGroupRef = useRef();
   const leftFlipperRef = useRef();
@@ -142,7 +142,34 @@ export default function DolphinModel({ mood = 'idle', action = 'default' }) {
     const smooth = Math.min(1, delta * 8);
     if (!swimGroupRef.current) return;
 
-    if (mood === 'happy' || action === 'eat') {
+    if (action === 'eat') {
+      happyTimerRef.current = 0;
+      swimGroupRef.current.position.y = THREE.MathUtils.lerp(
+        swimGroupRef.current.position.y,
+        0.62 + Math.sin(t * 4.5) * 0.04,
+        smooth
+      );
+      swimGroupRef.current.rotation.x = THREE.MathUtils.lerp(
+        swimGroupRef.current.rotation.x,
+        0.16 + Math.sin(t * 8.2) * 0.06,
+        smooth
+      );
+      swimGroupRef.current.rotation.z = THREE.MathUtils.lerp(swimGroupRef.current.rotation.z, 0, smooth);
+      swimGroupRef.current.rotation.y = THREE.MathUtils.lerp(
+        swimGroupRef.current.rotation.y,
+        Math.sin(t * 3.0) * 0.1,
+        smooth
+      );
+      if (tailGroupRef.current) tailGroupRef.current.rotation.x = Math.sin(t * 10) * 0.34;
+      if (leftFlipperRef.current && rightFlipperRef.current) {
+        leftFlipperRef.current.rotation.z = 0.32 + Math.sin(t * 9) * 0.2;
+        rightFlipperRef.current.rotation.z = -0.32 - Math.sin(t * 9) * 0.2;
+      }
+      if (splashRef.current) {
+        const pulse = 1 + Math.sin(t * 4.5) * 0.06;
+        splashRef.current.scale.set(pulse, 1, pulse);
+      }
+    } else if (mood === 'happy') {
       happyTimerRef.current += delta;
       const ht = happyTimerRef.current;
       const leapCycle = (ht * 1.45) % 1;
@@ -234,34 +261,36 @@ export default function DolphinModel({ mood = 'idle', action = 'default' }) {
 
   return (
     <group>
-      {/* Clean Stylized Water Ripple Surface Ring with Caustics */}
-      <group ref={splashRef} position={[0, 0.035, 0]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[1.05, 36]} />
-          <meshStandardMaterial
-            color="#38BDF8"
-            map={waterMap}
-            transparent
-            opacity={0.82}
-            roughness={0.14}
-            metalness={0.08}
-          />
-        </mesh>
-        <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.72, 0.82, 36]} />
-          <meshStandardMaterial color="#E0F2FE" transparent opacity={0.88} roughness={0.16} />
-        </mesh>
-        <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.42, 0.48, 32]} />
-          <meshStandardMaterial color="#FFFFFF" transparent opacity={0.62} roughness={0.18} />
-        </mesh>
-        {SPLASH_DROPLETS.map(([x, y, z, r], i) => (
-          <mesh key={i} position={[x, y, z]}>
-            <sphereGeometry args={[r, 12, 10]} />
-            <meshPhysicalMaterial color="#E0F2FE" roughness={0.08} clearcoat={1} transparent opacity={0.9} />
+      {/* Clean Stylized Water Ripple Surface Ring with Caustics (hidden when sitting inside a pond) */}
+      {showWaterBase && (
+        <group ref={splashRef} position={[0, 0.035, 0]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <circleGeometry args={[1.05, 36]} />
+            <meshStandardMaterial
+              color="#38BDF8"
+              map={waterMap}
+              transparent
+              opacity={0.82}
+              roughness={0.14}
+              metalness={0.08}
+            />
           </mesh>
-        ))}
-      </group>
+          <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.72, 0.82, 36]} />
+            <meshStandardMaterial color="#E0F2FE" transparent opacity={0.88} roughness={0.16} />
+          </mesh>
+          <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.42, 0.48, 32]} />
+            <meshStandardMaterial color="#FFFFFF" transparent opacity={0.62} roughness={0.18} />
+          </mesh>
+          {SPLASH_DROPLETS.map(([x, y, z, r], i) => (
+            <mesh key={i} position={[x, y, z]}>
+              <sphereGeometry args={[r, 12, 10]} />
+              <meshStandardMaterial color="#E0F2FE" roughness={0.1} metalness={0.12} transparent opacity={0.88} />
+            </mesh>
+          ))}
+        </group>
+      )}
 
       {/* Main Swimming Dolphin with Glossy Wet Clearcoat Skin */}
       <group ref={swimGroupRef} position={[0, 0.72, 0.04]}>

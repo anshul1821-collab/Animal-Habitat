@@ -16,7 +16,7 @@ const SHARED_EYE_GEOS = {
 };
 
 const SHARED_EYE_MATS = {
-  sclera: new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.14, metalness: 0.02 }),
+  sclera: new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.14, metalness: 0.02 }),
   pupil: new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.08 }),
   catchlight: new THREE.MeshBasicMaterial({ color: '#FFFFFF' }),
   lash: new THREE.MeshStandardMaterial({ color: '#291D14', roughness: 0.6 }),
@@ -49,18 +49,32 @@ export function disposeSmileGeometries() {
     });
   });
   WHISKER_GEO_CACHE.clear();
+  FUR_PROP_CACHE.clear();
 }
 
+const FUR_PROP_CACHE = new Map();
+
 /**
- * Returns shared PBR material props for furred mammal surfaces with micro-grain and bump depth.
+ * Returns memoized shared PBR material props for furred mammal surfaces with micro-grain and bump depth.
+ * Note: Returns a cached props object per (roughness, bumpScale) to avoid redundant GC pressure;
+ * always pass fresh texture refs when caches are cleared on teardown.
  */
 export function getFurMatProps(roughness = 0.82, bumpScale = 0.016) {
-  return {
-    map: getFurTintTexture(),
-    bumpMap: getFurBumpTexture(),
+  const map = getFurTintTexture();
+  const bumpMap = getFurBumpTexture();
+  const key = `${roughness}|${bumpScale}|${map ? 1 : 0}|${bumpMap ? 1 : 0}`;
+  const cached = FUR_PROP_CACHE.get(key);
+  if (cached && cached.map === map && cached.bumpMap === bumpMap) {
+    return cached;
+  }
+  const props = {
+    map,
+    bumpMap,
     bumpScale,
     roughness,
   };
+  FUR_PROP_CACHE.set(key, props);
+  return props;
 }
 
 /**

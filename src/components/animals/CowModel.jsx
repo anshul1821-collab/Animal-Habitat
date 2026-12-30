@@ -9,10 +9,10 @@ import {
 } from '../../utils/geometryHelpers';
 import { CartoonEye, CartoonSmile, getFurMatProps } from './AnimalParts';
 
-const COW_WHITE = '#FFFDF9';
+const COW_WHITE = '#F5F0E6';
 const COW_SPOT = '#1E293B';
-const COW_PINK = '#FDA4AF';
-const COW_HORN = '#FDE68A';
+const COW_PINK = '#EBA0AB';
+const COW_HORN = '#EED79C';
 
 let cachedCowGeos = null;
 function getCowGeometries() {
@@ -225,59 +225,59 @@ export default function CowModel({ mood = 'idle', action = 'default' }) {
       {/* Four Sturdy Legs + Dark Hooves Flush on y=0 */}
       <group ref={flRef} position={[-0.19, 0.56, 0.26]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={COW_WHITE} roughness={0.8} />
+          <meshStandardMaterial color={COW_WHITE} {...coatMat} />
         </mesh>
         <mesh position={[0, -0.515, 0.01]} castShadow>
           <cylinderGeometry args={[0.082, 0.092, 0.1, 16]} />
-          <meshStandardMaterial color={COW_SPOT} roughness={0.6} />
+          <meshStandardMaterial color={COW_SPOT} roughness={0.48} />
         </mesh>
       </group>
 
       <group ref={frRef} position={[0.19, 0.56, 0.26]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={COW_WHITE} roughness={0.8} />
+          <meshStandardMaterial color={COW_WHITE} {...coatMat} />
         </mesh>
         <mesh position={[0, -0.515, 0.01]} castShadow>
           <cylinderGeometry args={[0.082, 0.092, 0.1, 16]} />
-          <meshStandardMaterial color={COW_SPOT} roughness={0.6} />
+          <meshStandardMaterial color={COW_SPOT} roughness={0.48} />
         </mesh>
       </group>
 
       <group ref={blRef} position={[-0.195, 0.56, -0.34]}>
         <mesh position={[0, -0.04, 0]} scale={[0.92, 1.06, 1.08]} castShadow>
           <sphereGeometry args={[0.145, 16, 14]} />
-          <meshStandardMaterial color={COW_WHITE} roughness={0.8} />
+          <meshStandardMaterial color={COW_WHITE} {...coatMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={COW_WHITE} roughness={0.8} />
+          <meshStandardMaterial color={COW_WHITE} {...coatMat} />
         </mesh>
         <mesh position={[0, -0.515, 0.01]} castShadow>
           <cylinderGeometry args={[0.082, 0.092, 0.1, 16]} />
-          <meshStandardMaterial color={COW_SPOT} roughness={0.6} />
+          <meshStandardMaterial color={COW_SPOT} roughness={0.48} />
         </mesh>
       </group>
 
       <group ref={brRef} position={[0.195, 0.56, -0.34]}>
         <mesh position={[0, -0.04, 0]} scale={[0.92, 1.06, 1.08]} castShadow>
           <sphereGeometry args={[0.145, 16, 14]} />
-          <meshStandardMaterial color={COW_WHITE} roughness={0.8} />
+          <meshStandardMaterial color={COW_WHITE} {...coatMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={COW_WHITE} roughness={0.8} />
+          <meshStandardMaterial color={COW_WHITE} {...coatMat} />
         </mesh>
         <mesh position={[0, -0.515, 0.01]} castShadow>
           <cylinderGeometry args={[0.082, 0.092, 0.1, 16]} />
-          <meshStandardMaterial color={COW_SPOT} roughness={0.6} />
+          <meshStandardMaterial color={COW_SPOT} roughness={0.48} />
         </mesh>
       </group>
 
       {/* Cow Tail + Dark Tuft */}
       <group ref={tailRef} position={[0, 0.72, -0.56]}>
         <mesh geometry={geometries.tail} castShadow>
-          <meshStandardMaterial color={COW_WHITE} roughness={0.8} />
+          <meshStandardMaterial color={COW_WHITE} {...coatMat} />
         </mesh>
         <mesh geometry={geometries.tuft} position={[0.02, -0.35, -0.05]} rotation={[Math.PI, 0, 0]} castShadow>
-          <meshStandardMaterial color={COW_SPOT} roughness={0.84} />
+          <meshStandardMaterial color={COW_SPOT} {...coatMat} />
         </mesh>
       </group>
 
@@ -285,41 +285,41 @@ export default function CowModel({ mood = 'idle', action = 'default' }) {
       <group ref={headRef} position={[0, 0.9, 0.44]}>
         <mesh scale={[1.04, 0.96, 0.96]} castShadow receiveShadow>
           <sphereGeometry args={[0.27, 24, 20]} />
-          <meshStandardMaterial color={COW_WHITE} roughness={0.78} />
+          <meshStandardMaterial color={COW_WHITE} {...coatMat} />
         </mesh>
 
         {/* Cute Black Eye Patch Spot */}
         <mesh position={[-0.12, 0.075, 0.215]} rotation={[0, -0.35, 0]} scale={[1.0, 1.0, 0.35]}>
           <sphereGeometry args={[0.095, 14, 12]} />
-          <meshStandardMaterial color={COW_SPOT} roughness={0.82} />
+          <meshStandardMaterial color={COW_SPOT} {...coatMat} />
         </mesh>
 
         {/* Curved Cream Horns */}
         <mesh geometry={geometries.hornLeft} position={[-0.14, 0.2, 0.02]} castShadow>
-          <meshStandardMaterial color={COW_HORN} roughness={0.5} />
+          <meshStandardMaterial color={COW_HORN} roughness={0.46} />
         </mesh>
         <mesh geometry={geometries.hornRight} position={[0.14, 0.2, 0.02]} castShadow>
-          <meshStandardMaterial color={COW_HORN} roughness={0.5} />
+          <meshStandardMaterial color={COW_HORN} roughness={0.46} />
         </mesh>
 
         {/* Outward Cow Ears */}
         <group position={[-0.26, 0.1, -0.02]} rotation={[0, 0.15, 0.35]}>
           <mesh scale={[1.25, 0.65, 0.52]} castShadow>
             <sphereGeometry args={[0.095, 14, 12]} />
-            <meshStandardMaterial color={COW_SPOT} roughness={0.8} />
+            <meshStandardMaterial color={COW_SPOT} {...coatMat} />
           </mesh>
         </group>
         <group position={[0.26, 0.1, -0.02]} rotation={[0, -0.15, -0.35]}>
           <mesh scale={[1.25, 0.65, 0.52]} castShadow>
             <sphereGeometry args={[0.095, 14, 12]} />
-            <meshStandardMaterial color={COW_WHITE} roughness={0.8} />
+            <meshStandardMaterial color={COW_WHITE} {...coatMat} />
           </mesh>
         </group>
 
         {/* Wide Soft Pink Cow Muzzle */}
         <mesh position={[0, -0.08, 0.21]} scale={[1.28, 0.8, 0.86]} castShadow receiveShadow>
           <sphereGeometry args={[0.165, 20, 16]} />
-          <meshStandardMaterial color={COW_PINK} roughness={0.78} />
+          <meshStandardMaterial color={COW_PINK} roughness={0.76} />
         </mesh>
 
         {/* Animated Gentle Chewing Chin */}

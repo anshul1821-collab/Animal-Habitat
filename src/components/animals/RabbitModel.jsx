@@ -2,12 +2,12 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createSculptedLathe, createTaperedLimb, createTeardropTuft } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile, SculptedPaw } from './AnimalParts';
+import { CartoonEye, CartoonSmile, SculptedPaw, getFurMatProps } from './AnimalParts';
 
-const RABBIT_FUR = '#FFF6EC';
-const RABBIT_BELLY = '#FFFFFF';
-const RABBIT_PINK = '#F9A8D4';
-const RABBIT_NOSE = '#F472B6';
+const RABBIT_FUR = '#F5ECE2';
+const RABBIT_BELLY = '#FAF7F2';
+const RABBIT_PINK = '#EBA0BB';
+const RABBIT_NOSE = '#E86E9F';
 
 let cachedRabbitGeos = null;
 function getRabbitGeometries() {
@@ -59,6 +59,7 @@ export default function RabbitModel({ mood = 'idle', action = 'default' }) {
   const noseRef = useRef();
 
   const geometries = getRabbitGeometries();
+  const furMat = getFurMatProps(0.86, 0.018);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
@@ -140,10 +141,10 @@ export default function RabbitModel({ mood = 'idle', action = 'default' }) {
         {/* Sitting Plump Torso */}
         <group position={[0, 0.34, -0.02]}>
           <mesh geometry={geometries.torso} castShadow receiveShadow>
-            <meshStandardMaterial color={RABBIT_FUR} roughness={0.82} />
+            <meshStandardMaterial color={RABBIT_FUR} {...furMat} />
           </mesh>
           <mesh geometry={geometries.belly} position={[0, -0.02, 0.13]} receiveShadow>
-            <meshStandardMaterial color={RABBIT_BELLY} roughness={0.85} />
+            <meshStandardMaterial color={RABBIT_BELLY} {...furMat} />
           </mesh>
         </group>
 
@@ -151,7 +152,7 @@ export default function RabbitModel({ mood = 'idle', action = 'default' }) {
         <group position={[-0.17, 0.21, -0.06]}>
           <mesh scale={[0.92, 1.05, 1.15]} castShadow receiveShadow>
             <sphereGeometry args={[0.145, 16, 14]} />
-            <meshStandardMaterial color={RABBIT_FUR} roughness={0.82} />
+            <meshStandardMaterial color={RABBIT_FUR} {...furMat} />
           </mesh>
           <SculptedPaw
             position={[0.01, -0.16, 0.14]}
@@ -164,7 +165,7 @@ export default function RabbitModel({ mood = 'idle', action = 'default' }) {
         <group position={[0.17, 0.21, -0.06]}>
           <mesh scale={[0.92, 1.05, 1.15]} castShadow receiveShadow>
             <sphereGeometry args={[0.145, 16, 14]} />
-            <meshStandardMaterial color={RABBIT_FUR} roughness={0.82} />
+            <meshStandardMaterial color={RABBIT_FUR} {...furMat} />
           </mesh>
           <SculptedPaw
             position={[-0.01, -0.16, 0.14]}
@@ -177,7 +178,7 @@ export default function RabbitModel({ mood = 'idle', action = 'default' }) {
         {/* Tucked Front Paws */}
         <group position={[-0.1, 0.36, 0.15]} rotation={[0.15, 0, 0.12]}>
           <mesh geometry={geometries.frontLeg} castShadow receiveShadow>
-            <meshStandardMaterial color={RABBIT_FUR} roughness={0.82} />
+            <meshStandardMaterial color={RABBIT_FUR} {...furMat} />
           </mesh>
           <SculptedPaw
             position={[0, -0.31, 0.03]}
@@ -189,7 +190,7 @@ export default function RabbitModel({ mood = 'idle', action = 'default' }) {
 
         <group position={[0.1, 0.36, 0.15]} rotation={[0.15, 0, -0.12]}>
           <mesh geometry={geometries.frontLeg} castShadow receiveShadow>
-            <meshStandardMaterial color={RABBIT_FUR} roughness={0.82} />
+            <meshStandardMaterial color={RABBIT_FUR} {...furMat} />
           </mesh>
           <SculptedPaw
             position={[0, -0.31, 0.03]}
@@ -203,7 +204,7 @@ export default function RabbitModel({ mood = 'idle', action = 'default' }) {
         <group ref={tailRef} position={[0, 0.19, -0.31]}>
           <mesh castShadow>
             <sphereGeometry args={[0.105, 16, 14]} />
-            <meshStandardMaterial color={RABBIT_BELLY} roughness={0.86} />
+            <meshStandardMaterial color={RABBIT_BELLY} {...furMat} />
           </mesh>
         </group>
 
@@ -211,25 +212,25 @@ export default function RabbitModel({ mood = 'idle', action = 'default' }) {
         <group ref={headRef} position={[0, 0.7, 0.09]}>
           <mesh scale={[1.04, 0.94, 0.98]} castShadow receiveShadow>
             <sphereGeometry args={[0.24, 24, 20]} />
-            <meshStandardMaterial color={RABBIT_FUR} roughness={0.8} />
+            <meshStandardMaterial color={RABBIT_FUR} {...furMat} />
           </mesh>
 
           {/* Tall Expressive Bunny Ears */}
           <group ref={leftEarRef} position={[-0.11, 0.18, -0.02]} rotation={[-0.1, 0, 0.18]}>
             <mesh geometry={geometries.earOuter} castShadow>
-              <meshStandardMaterial color={RABBIT_FUR} roughness={0.82} />
+              <meshStandardMaterial color={RABBIT_FUR} {...furMat} />
             </mesh>
             <mesh geometry={geometries.earInner} position={[0, 0.03, 0.025]}>
-              <meshStandardMaterial color={RABBIT_PINK} roughness={0.84} />
+              <meshStandardMaterial color={RABBIT_PINK} roughness={0.86} />
             </mesh>
           </group>
 
           <group ref={rightEarRef} position={[0.11, 0.18, -0.02]} rotation={[-0.1, 0, -0.18]}>
             <mesh geometry={geometries.earOuter} castShadow>
-              <meshStandardMaterial color={RABBIT_FUR} roughness={0.82} />
+              <meshStandardMaterial color={RABBIT_FUR} {...furMat} />
             </mesh>
             <mesh geometry={geometries.earInner} position={[0, 0.03, 0.025]}>
-              <meshStandardMaterial color={RABBIT_PINK} roughness={0.84} />
+              <meshStandardMaterial color={RABBIT_PINK} roughness={0.86} />
             </mesh>
           </group>
 

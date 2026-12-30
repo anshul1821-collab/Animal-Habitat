@@ -9,10 +9,10 @@ import {
 } from '../../utils/geometryHelpers';
 import { CartoonEye, CartoonSmile, getFurMatProps } from './AnimalParts';
 
-const HORSE_COAT = '#A1552B';
-const HORSE_MANE = '#451A03';
-const HORSE_BLAZE = '#FEF3C7';
-const HORSE_HOOF = '#334155';
+const HORSE_COAT = '#8E4B26';
+const HORSE_MANE = '#3B1705';
+const HORSE_BLAZE = '#F5E7C4';
+const HORSE_HOOF = '#2C3542';
 
 let cachedHorseGeos = null;
 function getHorseGeometries() {
@@ -271,14 +271,14 @@ export default function HorseModel({ mood = 'idle', action = 'default' }) {
       {/* Flowing Dark Horse Tail */}
       <group ref={tailRef} position={[0, 0.86, -0.6]}>
         <mesh geometry={geometries.tailCurve} castShadow>
-          <meshStandardMaterial color={HORSE_MANE} roughness={0.85} />
+          <meshStandardMaterial color={HORSE_MANE} {...maneMat} />
         </mesh>
       </group>
 
       {/* Arched Neck + Flowing Mane + Head */}
       <group ref={neckGroupRef} position={[0, 0.84, 0.3]}>
         <mesh geometry={geometries.neck} castShadow receiveShadow>
-          <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
+          <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
         </mesh>
         {/* Dense Multi-Strand Flowing Dark Mane Along Neck Crest */}
         {[
@@ -298,31 +298,31 @@ export default function HorseModel({ mood = 'idle', action = 'default' }) {
         <group ref={headRef} position={[0, 0.58, 0.36]}>
           <mesh scale={[0.92, 0.94, 1.05]} castShadow receiveShadow>
             <sphereGeometry args={[0.205, 22, 18]} />
-            <meshStandardMaterial color={HORSE_COAT} roughness={0.74} />
+            <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
           </mesh>
 
           {/* Cute Dark Forelock Tuft */}
           <mesh geometry={geometries.tuft} position={[0, 0.14, 0.08]} rotation={[0.55, 0, 0]} scale={0.85} castShadow>
-            <meshStandardMaterial color={HORSE_MANE} roughness={0.85} />
+            <meshStandardMaterial color={HORSE_MANE} {...maneMat} />
           </mesh>
 
           {/* Pointed Upright Horse Ears */}
           <mesh geometry={geometries.tuft} position={[-0.125, 0.17, -0.04]} rotation={[-0.1, 0, 0.22]} scale={[0.68, 0.92, 0.65]} castShadow>
-            <meshStandardMaterial color={HORSE_COAT} roughness={0.76} />
+            <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
           </mesh>
           <mesh geometry={geometries.tuft} position={[0.125, 0.17, -0.04]} rotation={[-0.1, 0, -0.22]} scale={[0.68, 0.92, 0.65]} castShadow>
-            <meshStandardMaterial color={HORSE_COAT} roughness={0.76} />
+            <meshStandardMaterial color={HORSE_COAT} {...coatMat} />
           </mesh>
 
           {/* Long Horse Muzzle */}
           <mesh geometry={geometries.snout} position={[0, -0.045, 0.08]} castShadow receiveShadow>
-            <meshStandardMaterial color={HORSE_BLAZE} roughness={0.8} />
+            <meshStandardMaterial color={HORSE_BLAZE} {...coatMat} />
           </mesh>
 
           {/* White/Cream Forehead Blaze */}
           <mesh position={[0, 0.055, 0.196]} rotation={[-0.45, 0, 0]} scale={[0.45, 1.0, 0.35]}>
             <sphereGeometry args={[0.078, 12, 10]} />
-            <meshStandardMaterial color={HORSE_BLAZE} roughness={0.82} />
+            <meshStandardMaterial color={HORSE_BLAZE} {...coatMat} />
           </mesh>
 
           {/* Nostrils & Cheerful Smile cleanly proud of snout surface */}

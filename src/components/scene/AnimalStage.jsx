@@ -174,8 +174,15 @@ function AnimalStage({
     ? FOG_COLORS[animal.correctHabitat] || FOG_COLORS.showcase
     : FOG_COLORS.showcase;
 
+  const shadowBound = isShowcase ? 4.2 : 2.5;
+  const contextCleanupRef = useRef(null);
+
   useEffect(() => {
     return () => {
+      if (contextCleanupRef.current) {
+        contextCleanupRef.current();
+        contextCleanupRef.current = null;
+      }
       disposeCachedTextures();
       disposeSmileGeometries();
     };
@@ -191,31 +198,42 @@ function AnimalStage({
           antialias: true,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.07,
+          toneMappingExposure: 1.02,
+        }}
+        onCreated={({ gl }) => {
+          const dom = gl.domElement;
+          const onLost = (e) => {
+            e.preventDefault();
+          };
+          dom.addEventListener('webglcontextlost', onLost, false);
+          contextCleanupRef.current = () => {
+            dom.removeEventListener('webglcontextlost', onLost, false);
+          };
         }}
       >
         <Suspense fallback={null}>
           {/* Gentle aerial-perspective haze for landscape depth */}
           <fog attach="fog" args={[fogColor, isShowcase ? 12.5 : 10.5, isShowcase ? 30 : 25]} />
 
-          {/* Balanced Storybook 3-Point Lighting + Warm Rim Fill */}
-          <hemisphereLight args={['#FFFDF7', '#BAE6FD', 1.02]} />
+          {/* Natural Balanced 3-Point Lighting + Dynamic Shadow Frustum */}
+          <hemisphereLight args={['#FFFDF8', '#98C7DC', 0.96]} />
           <directionalLight
+            key={isShowcase ? 'shadow-wide' : 'shadow-tight'}
             position={[4.6, 7.4, 5.2]}
-            intensity={1.72}
-            color="#FFF7E6"
+            intensity={1.56}
+            color="#FFF4E0"
             castShadow
             shadow-mapSize={[perf.shadowMapSize, perf.shadowMapSize]}
             shadow-camera-near={1}
             shadow-camera-far={22}
-            shadow-camera-left={-4.0}
-            shadow-camera-right={4.0}
-            shadow-camera-top={4.0}
-            shadow-camera-bottom={-4.0}
+            shadow-camera-left={-shadowBound}
+            shadow-camera-right={shadowBound}
+            shadow-camera-top={shadowBound}
+            shadow-camera-bottom={-shadowBound}
             shadow-bias={-0.0004}
           />
-          <directionalLight position={[-4.8, 3.8, 2.8]} intensity={0.74} color="#DCEEFF" />
-          <pointLight position={[0, 3.6, -4.5]} intensity={0.85} color="#FDE68A" />
+          <directionalLight position={[-4.8, 3.8, 2.8]} intensity={0.64} color="#DCEEFF" />
+          <pointLight position={[0, 3.6, -4.5]} intensity={0.78} color="#FDE68A" />
 
           <CameraController
             mode={mode}

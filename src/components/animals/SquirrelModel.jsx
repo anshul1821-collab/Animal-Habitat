@@ -157,14 +157,14 @@ export default function SquirrelModel({ mood = 'idle', action = 'default' }) {
           </mesh>
         </group>
 
-        {/* Hind Haunches & Feet Flush on y=0 */}
+        {/* Hind Haunches & Feet Flush on y=0 (raised from -0.14 so paws never sink) */}
         <group position={[-0.135, 0.18, -0.02]}>
           <mesh scale={[0.92, 1.05, 1.1]} castShadow>
             <sphereGeometry args={[0.12, 14, 12]} />
-            <meshStandardMaterial color={SQUIRREL_FUR} roughness={0.78} />
+            <meshStandardMaterial color={SQUIRREL_FUR} {...furMat} />
           </mesh>
           <SculptedPaw
-            position={[0.01, -0.14, 0.12]}
+            position={[0.01, -0.132, 0.12]}
             color={SQUIRREL_FUR}
             padColor={SQUIRREL_CREAM}
             scale={[0.76, 0.72, 1.25]}
@@ -173,10 +173,10 @@ export default function SquirrelModel({ mood = 'idle', action = 'default' }) {
         <group position={[0.135, 0.18, -0.02]}>
           <mesh scale={[0.92, 1.05, 1.1]} castShadow>
             <sphereGeometry args={[0.12, 14, 12]} />
-            <meshStandardMaterial color={SQUIRREL_FUR} roughness={0.78} />
+            <meshStandardMaterial color={SQUIRREL_FUR} {...furMat} />
           </mesh>
           <SculptedPaw
-            position={[-0.01, -0.14, 0.12]}
+            position={[-0.01, -0.132, 0.12]}
             color={SQUIRREL_FUR}
             padColor={SQUIRREL_CREAM}
             scale={[0.76, 0.72, 1.25]}
@@ -205,13 +205,13 @@ export default function SquirrelModel({ mood = 'idle', action = 'default' }) {
         {/* Front Paws Holding a Cute Acorn */}
         <group ref={leftArmRef} position={[-0.14, 0.42, 0.12]} rotation={[-0.65, 0.2, -0.25]}>
           <mesh geometry={geometries.arm} castShadow>
-            <meshStandardMaterial color={SQUIRREL_FUR} roughness={0.78} />
+            <meshStandardMaterial color={SQUIRREL_FUR} {...furMat} />
           </mesh>
           <SculptedPaw position={[0, -0.23, 0.02]} color={SQUIRREL_CREAM} padColor={SQUIRREL_CREAM} scale={0.6} />
         </group>
         <group ref={rightArmRef} position={[0.14, 0.42, 0.12]} rotation={[-0.65, -0.2, 0.25]}>
           <mesh geometry={geometries.arm} castShadow>
-            <meshStandardMaterial color={SQUIRREL_FUR} roughness={0.78} />
+            <meshStandardMaterial color={SQUIRREL_FUR} {...furMat} />
           </mesh>
           <SculptedPaw position={[0, -0.23, 0.02]} color={SQUIRREL_CREAM} padColor={SQUIRREL_CREAM} scale={0.6} />
         </group>
@@ -232,39 +232,39 @@ export default function SquirrelModel({ mood = 'idle', action = 'default' }) {
         <group ref={headRef} position={[0, 0.65, 0.1]}>
           <mesh scale={[1.06, 0.96, 0.98]} castShadow receiveShadow>
             <sphereGeometry args={[0.205, 24, 20]} />
-            <meshStandardMaterial color={SQUIRREL_FUR} roughness={0.78} />
+            <meshStandardMaterial color={SQUIRREL_FUR} {...furMat} />
           </mesh>
 
           {/* Pointed Ears with Fluffy Tufts */}
           <group position={[-0.125, 0.15, -0.02]} rotation={[0, 0, 0.22]}>
             <mesh geometry={geometries.ear} castShadow>
-              <meshStandardMaterial color={SQUIRREL_FUR} roughness={0.78} />
+              <meshStandardMaterial color={SQUIRREL_FUR} {...furMat} />
             </mesh>
             <mesh geometry={geometries.tuft} position={[0, 0.16, 0]} castShadow>
-              <meshStandardMaterial color={SQUIRREL_TAIL} roughness={0.84} />
+              <meshStandardMaterial color={SQUIRREL_TAIL} {...furMat} />
             </mesh>
           </group>
           <group position={[0.125, 0.15, -0.02]} rotation={[0, 0, -0.22]}>
             <mesh geometry={geometries.ear} castShadow>
-              <meshStandardMaterial color={SQUIRREL_FUR} roughness={0.78} />
+              <meshStandardMaterial color={SQUIRREL_FUR} {...furMat} />
             </mesh>
             <mesh geometry={geometries.tuft} position={[0, 0.16, 0]} castShadow>
-              <meshStandardMaterial color={SQUIRREL_TAIL} roughness={0.84} />
+              <meshStandardMaterial color={SQUIRREL_TAIL} {...furMat} />
             </mesh>
           </group>
 
           {/* Plump Cream Muzzle Snout + Cheeks + Blush */}
           <mesh position={[0, -0.04, 0.165]} scale={[1.18, 0.92, 0.85]}>
             <sphereGeometry args={[0.095, 16, 12]} />
-            <meshStandardMaterial color={SQUIRREL_CREAM} roughness={0.84} />
+            <meshStandardMaterial color={SQUIRREL_CREAM} {...furMat} />
           </mesh>
           <mesh position={[-0.072, -0.045, 0.155]} scale={[1.1, 0.86, 0.88]}>
             <sphereGeometry args={[0.068, 14, 12]} />
-            <meshStandardMaterial color={SQUIRREL_CREAM} roughness={0.84} />
+            <meshStandardMaterial color={SQUIRREL_CREAM} {...furMat} />
           </mesh>
           <mesh position={[0.072, -0.045, 0.155]} scale={[1.1, 0.86, 0.88]}>
             <sphereGeometry args={[0.068, 14, 12]} />
-            <meshStandardMaterial color={SQUIRREL_CREAM} roughness={0.84} />
+            <meshStandardMaterial color={SQUIRREL_CREAM} {...furMat} />
           </mesh>
           <mesh position={[-0.15, -0.035, 0.155]} rotation={[0, -0.45, 0]} scale={[1.0, 0.72, 0.4]}>
             <sphereGeometry args={[0.036, 10, 8]} />

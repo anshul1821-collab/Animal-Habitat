@@ -9,10 +9,10 @@ import {
 } from '../../utils/geometryHelpers';
 import { CartoonEye, CartoonSmile, SculptedPaw, getFurMatProps } from './AnimalParts';
 
-const CAMEL_SAND = '#E8A85C';
-const CAMEL_WARM = '#D68D3E';
-const CAMEL_CREAM = '#FCE8C8';
-const CAMEL_TUFT = '#A86426';
+const CAMEL_SAND = '#DDA059';
+const CAMEL_WARM = '#C6823B';
+const CAMEL_CREAM = '#F6E1BF';
+const CAMEL_TUFT = '#935520';
 
 let cachedCamelGeos = null;
 function getCamelGeometries() {
@@ -278,11 +278,11 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
       {/* Four Long Camel Legs with Knees & Wide Two-Toed Cushioned Feet */}
       <group ref={frontLeftRef} position={[-0.18, 0.72, 0.28]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         <mesh position={[0, -0.32, 0.015]} castShadow>
           <sphereGeometry args={[0.084, 14, 12]} />
-          <meshStandardMaterial color="#8B5E3C" roughness={0.78} />
+          <meshStandardMaterial color="#8B5E3C" {...fleeceMat} />
         </mesh>
         <mesh position={[0, -0.32, 0.082]} scale={[0.92, 1.1, 0.4]}>
           <sphereGeometry args={[0.048, 10, 8]} />
@@ -301,11 +301,11 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
 
       <group ref={frontRightRef} position={[0.18, 0.72, 0.28]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         <mesh position={[0, -0.32, 0.015]} castShadow>
           <sphereGeometry args={[0.084, 14, 12]} />
-          <meshStandardMaterial color="#8B5E3C" roughness={0.78} />
+          <meshStandardMaterial color="#8B5E3C" {...fleeceMat} />
         </mesh>
         <mesh position={[0, -0.32, 0.082]} scale={[0.92, 1.1, 0.4]}>
           <sphereGeometry args={[0.048, 10, 8]} />
@@ -325,20 +325,22 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
       <group ref={backLeftRef} position={[-0.18, 0.72, -0.44]}>
         <mesh position={[0, -0.05, 0]} scale={[0.92, 1.1, 1.1]} castShadow>
           <sphereGeometry args={[0.145, 16, 14]} />
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         <mesh position={[0, -0.32, -0.01]} castShadow>
           <sphereGeometry args={[0.082, 14, 12]} />
-          <meshStandardMaterial color={CAMEL_WARM} roughness={0.82} />
+          <meshStandardMaterial color={CAMEL_WARM} {...fleeceMat} />
         </mesh>
         <SculptedPaw
           position={[0, -0.66, 0.03]}
           color={CAMEL_SAND}
           padColor={CAMEL_CREAM}
           toeCount={2}
+          showClaws
+          clawColor="#6B4F35"
           scale={1.08}
         />
       </group>
@@ -346,20 +348,22 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
       <group ref={backRightRef} position={[0.18, 0.72, -0.44]}>
         <mesh position={[0, -0.05, 0]} scale={[0.92, 1.1, 1.1]} castShadow>
           <sphereGeometry args={[0.145, 16, 14]} />
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         <mesh position={[0, -0.32, -0.01]} castShadow>
           <sphereGeometry args={[0.082, 14, 12]} />
-          <meshStandardMaterial color={CAMEL_WARM} roughness={0.82} />
+          <meshStandardMaterial color={CAMEL_WARM} {...fleeceMat} />
         </mesh>
         <SculptedPaw
           position={[0, -0.66, 0.03]}
           color={CAMEL_SAND}
           padColor={CAMEL_CREAM}
           toeCount={2}
+          showClaws
+          clawColor="#6B4F35"
           scale={1.08}
         />
       </group>
@@ -367,7 +371,7 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
       {/* Desert Tail */}
       <group ref={tailRef} position={[0, 0.84, -0.62]}>
         <mesh geometry={geometries.tail} castShadow>
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         <mesh
           geometry={geometries.tuft}
@@ -376,7 +380,7 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
           scale={[0.8, 0.85, 0.8]}
           castShadow
         >
-          <meshStandardMaterial color={CAMEL_TUFT} roughness={0.86} />
+          <meshStandardMaterial color={CAMEL_TUFT} {...fleeceMat} />
         </mesh>
       </group>
 
@@ -385,10 +389,10 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
         {/* Smooth shoulder blend sphere */}
         <mesh position={[0, -0.02, 0.04]} scale={[0.95, 0.9, 1.0]} castShadow>
           <sphereGeometry args={[0.19, 18, 14]} />
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         <mesh geometry={geometries.neck} castShadow receiveShadow>
-          <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+          <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
         </mesh>
         {/* Fluffy chest-neck tuft */}
         <mesh
@@ -398,7 +402,7 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
           scale={[1.15, 0.9, 1.0]}
           castShadow
         >
-          <meshStandardMaterial color={CAMEL_TUFT} roughness={0.86} />
+          <meshStandardMaterial color={CAMEL_TUFT} {...fleeceMat} />
         </mesh>
 
         {/* Camel Head */}
@@ -406,7 +410,7 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
           {/* Skull */}
           <mesh scale={[0.94, 0.92, 1.05]} castShadow receiveShadow>
             <sphereGeometry args={[0.21, 22, 18]} />
-            <meshStandardMaterial color={CAMEL_SAND} roughness={0.78} />
+            <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
           </mesh>
 
           {/* Fluffy Forehead Hair Tuft */}
@@ -417,28 +421,28 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
             scale={[0.95, 0.78, 0.95]}
             castShadow
           >
-            <meshStandardMaterial color={CAMEL_TUFT} roughness={0.86} />
+            <meshStandardMaterial color={CAMEL_TUFT} {...fleeceMat} />
           </mesh>
 
           {/* Sculpted Long Snout */}
           <mesh geometry={geometries.snout} position={[0, -0.035, 0.08]} castShadow receiveShadow>
-            <meshStandardMaterial color={CAMEL_CREAM} roughness={0.8} />
+            <meshStandardMaterial color={CAMEL_CREAM} {...fleeceMat} />
           </mesh>
 
           {/* Soft Cheek / Upper Lip */}
           <mesh position={[-0.062, -0.065, 0.34]} scale={[1.05, 0.88, 1.05]} castShadow>
             <sphereGeometry args={[0.078, 14, 12]} />
-            <meshStandardMaterial color={CAMEL_CREAM} roughness={0.82} />
+            <meshStandardMaterial color={CAMEL_CREAM} {...fleeceMat} />
           </mesh>
           <mesh position={[0.062, -0.065, 0.34]} scale={[1.05, 0.88, 1.05]} castShadow>
             <sphereGeometry args={[0.078, 14, 12]} />
-            <meshStandardMaterial color={CAMEL_CREAM} roughness={0.82} />
+            <meshStandardMaterial color={CAMEL_CREAM} {...fleeceMat} />
           </mesh>
 
           {/* Cute Lower Chin (animated gently for chewing) */}
           <mesh ref={jawRef} position={[0, -0.095, 0.31]} scale={[1.0, 0.65, 1.1]}>
             <sphereGeometry args={[0.068, 14, 10]} />
-            <meshStandardMaterial color={CAMEL_CREAM} roughness={0.82} />
+            <meshStandardMaterial color={CAMEL_CREAM} {...fleeceMat} />
           </mesh>
 
           {/* Nostrils sitting cleanly on front-top slope of snout */}
@@ -465,21 +469,21 @@ export default function CamelModel({ mood = 'idle', action = 'default' }) {
           <group position={[-0.17, 0.14, -0.06]} rotation={[0, -0.3, 0.55]}>
             <mesh scale={[0.75, 1.15, 0.55]} castShadow>
               <sphereGeometry args={[0.078, 14, 12]} />
-              <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+              <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
             </mesh>
             <mesh position={[0, 0, 0.026]} scale={[0.45, 0.78, 0.35]}>
               <sphereGeometry args={[0.07, 12, 10]} />
-              <meshStandardMaterial color={CAMEL_CREAM} roughness={0.84} />
+              <meshStandardMaterial color={CAMEL_CREAM} {...fleeceMat} />
             </mesh>
           </group>
           <group position={[0.17, 0.14, -0.06]} rotation={[0, 0.3, -0.55]}>
             <mesh scale={[0.75, 1.15, 0.55]} castShadow>
               <sphereGeometry args={[0.078, 14, 12]} />
-              <meshStandardMaterial color={CAMEL_SAND} roughness={0.8} />
+              <meshStandardMaterial color={CAMEL_SAND} {...fleeceMat} />
             </mesh>
             <mesh position={[0, 0, 0.026]} scale={[0.45, 0.78, 0.35]}>
               <sphereGeometry args={[0.07, 12, 10]} />
-              <meshStandardMaterial color={CAMEL_CREAM} roughness={0.84} />
+              <meshStandardMaterial color={CAMEL_CREAM} {...fleeceMat} />
             </mesh>
           </group>
 

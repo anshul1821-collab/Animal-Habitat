@@ -11,11 +11,11 @@ import {
 import { CartoonEye, CartoonSmile } from './AnimalParts';
 import { getElephantHideTexture } from '../../utils/proceduralTextures';
 
-const ELEPHANT_GREY = '#94A3B8';
-const ELEPHANT_DARK = '#64748B';
-const ELEPHANT_LIGHT = '#CBD5E1';
-const ELEPHANT_PINK = '#FBCFE8';
-const TUSK_IVORY = '#FFFBEB';
+const ELEPHANT_GREY = '#8693A1';
+const ELEPHANT_DARK = '#5B6775';
+const ELEPHANT_LIGHT = '#BFCAD6';
+const ELEPHANT_PINK = '#D8A8B3';
+const TUSK_IVORY = '#F8F3E4';
 
 let cachedElephantGeos = null;
 function getElephantGeometries() {
@@ -119,17 +119,17 @@ function getElephantGeometries() {
   return cachedElephantGeos;
 }
 
-function ElephantFoot({ position }) {
+function ElephantFoot({ position, hideMat }) {
   return (
     <group position={position}>
       <mesh castShadow receiveShadow scale={[1.05, 0.56, 1.1]}>
         <sphereGeometry args={[0.14, 16, 12]} />
-        <meshStandardMaterial color={ELEPHANT_GREY} roughness={0.82} />
+        <meshStandardMaterial color={ELEPHANT_GREY} {...hideMat} />
       </mesh>
       {[-0.075, -0.025, 0.025, 0.075].map((x, idx) => (
         <mesh key={idx} position={[x, -0.018, 0.12]} scale={[0.85, 0.72, 0.72]}>
           <sphereGeometry args={[0.028, 10, 8]} />
-          <meshStandardMaterial color="#F1F5F9" roughness={0.42} />
+          <meshStandardMaterial color="#E7E5E4" roughness={0.42} />
         </mesh>
       ))}
     </group>
@@ -298,33 +298,33 @@ export default function ElephantModel({ mood = 'idle', action = 'default' }) {
       {/* Four Sturdy Pillar Legs + Toenails Flush on y=0 */}
       <group ref={flRef} position={[-0.22, 0.56, 0.24]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={ELEPHANT_GREY} roughness={0.82} />
+          <meshStandardMaterial color={ELEPHANT_GREY} {...hideMat} />
         </mesh>
-        <ElephantFoot position={[0, -0.49, 0.02]} />
+        <ElephantFoot position={[0, -0.49, 0.02]} hideMat={hideMat} />
       </group>
       <group ref={frRef} position={[0.22, 0.56, 0.24]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={ELEPHANT_GREY} roughness={0.82} />
+          <meshStandardMaterial color={ELEPHANT_GREY} {...hideMat} />
         </mesh>
-        <ElephantFoot position={[0, -0.49, 0.02]} />
+        <ElephantFoot position={[0, -0.49, 0.02]} hideMat={hideMat} />
       </group>
       <group ref={blRef} position={[-0.22, 0.56, -0.34]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={ELEPHANT_GREY} roughness={0.82} />
+          <meshStandardMaterial color={ELEPHANT_GREY} {...hideMat} />
         </mesh>
-        <ElephantFoot position={[0, -0.49, 0.02]} />
+        <ElephantFoot position={[0, -0.49, 0.02]} hideMat={hideMat} />
       </group>
       <group ref={brRef} position={[0.22, 0.56, -0.34]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={ELEPHANT_GREY} roughness={0.82} />
+          <meshStandardMaterial color={ELEPHANT_GREY} {...hideMat} />
         </mesh>
-        <ElephantFoot position={[0, -0.49, 0.02]} />
+        <ElephantFoot position={[0, -0.49, 0.02]} hideMat={hideMat} />
       </group>
 
       {/* Short Tail + Tuft */}
       <group ref={tailRef} position={[0, 0.78, -0.58]}>
         <mesh geometry={geometries.tail} castShadow>
-          <meshStandardMaterial color={ELEPHANT_GREY} roughness={0.82} />
+          <meshStandardMaterial color={ELEPHANT_GREY} {...hideMat} />
         </mesh>
         <mesh geometry={geometries.tailTuft} position={[0.02, -0.35, -0.06]} rotation={[Math.PI, 0, 0]} castShadow>
           <meshStandardMaterial color={ELEPHANT_DARK} roughness={0.86} />
@@ -335,25 +335,25 @@ export default function ElephantModel({ mood = 'idle', action = 'default' }) {
       <group ref={headRef} position={[0, 1.0, 0.4]}>
         <mesh scale={[1.04, 0.98, 0.96]} castShadow receiveShadow>
           <sphereGeometry args={[0.32, 26, 22]} />
-          <meshStandardMaterial color={ELEPHANT_GREY} roughness={0.8} />
+          <meshStandardMaterial color={ELEPHANT_GREY} {...hideMat} />
         </mesh>
 
         {/* Big Fan-Shaped Elephant Ears */}
         <group ref={leftEarRef} position={[-0.27, 0.06, -0.04]} rotation={[0, -0.22, 0]}>
           <mesh geometry={geometries.earLeft} castShadow>
-            <meshStandardMaterial color={ELEPHANT_GREY} roughness={0.82} />
+            <meshStandardMaterial color={ELEPHANT_GREY} {...hideMat} />
           </mesh>
           <mesh geometry={geometries.earLeft} position={[-0.02, 0, 0.024]} scale={0.7}>
-            <meshStandardMaterial color={ELEPHANT_PINK} roughness={0.85} />
+            <meshStandardMaterial color={ELEPHANT_PINK} roughness={0.86} />
           </mesh>
         </group>
 
         <group ref={rightEarRef} position={[0.27, 0.06, -0.04]} rotation={[0, 0.22, 0]}>
           <mesh geometry={geometries.earRight} castShadow>
-            <meshStandardMaterial color={ELEPHANT_GREY} roughness={0.82} />
+            <meshStandardMaterial color={ELEPHANT_GREY} {...hideMat} />
           </mesh>
           <mesh geometry={geometries.earRight} position={[0.02, 0, 0.024]} scale={0.7}>
-            <meshStandardMaterial color={ELEPHANT_PINK} roughness={0.85} />
+            <meshStandardMaterial color={ELEPHANT_PINK} roughness={0.86} />
           </mesh>
         </group>
 

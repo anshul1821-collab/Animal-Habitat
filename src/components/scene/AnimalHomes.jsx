@@ -597,10 +597,10 @@ export function BeehiveHome() {
 
         {/* Glossy Golden Honey Drips */}
         <mesh geometry={sphere} position={[0.02, -0.33, 0.14]} scale={[0.042, 0.075, 0.042]}>
-          <meshPhysicalMaterial color="#FDE047" roughness={0.14} clearcoat={0.9} clearcoatRoughness={0.08} />
+          <meshStandardMaterial color="#FDE047" roughness={0.12} metalness={0.18} />
         </mesh>
         <mesh geometry={sphere} position={[-0.08, -0.27, 0.2]} scale={[0.026, 0.052, 0.026]}>
-          <meshPhysicalMaterial color="#FBBF24" roughness={0.14} clearcoat={0.9} clearcoatRoughness={0.08} />
+          <meshStandardMaterial color="#FBBF24" roughness={0.12} metalness={0.18} />
         </mesh>
       </group>
 
@@ -740,11 +740,11 @@ export function KennelHome() {
         </mesh>
         <mesh position={[0, 0.056, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.095, 16]} />
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#38BDF8"
             map={waterMap}
             roughness={0.08}
-            clearcoat={1}
+            metalness={0.22}
           />
         </mesh>
       </group>
@@ -967,7 +967,7 @@ export function CowshedHome() {
         </mesh>
         <mesh position={[0, 0.058, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.11, 16]} />
-          <meshPhysicalMaterial color="#38BDF8" map={waterMap} roughness={0.08} clearcoat={1} />
+          <meshStandardMaterial color="#38BDF8" map={waterMap} roughness={0.08} metalness={0.22} />
         </mesh>
       </group>
 

@@ -10,11 +10,11 @@ import {
 } from '../../utils/geometryHelpers';
 import { CartoonEye, CartoonSmile, SculptedPaw, WhiskerSet, getFurMatProps } from './AnimalParts';
 
-const FUR_GOLD = '#F5A623';
-const FUR_CREAM = '#FFF0C9';
-const MANE_DARK = '#B85014';
-const MANE_WARM = '#D96B1B';
-const NOSE_COLOR = '#6E2E1E';
+const FUR_GOLD = '#E39A32';
+const FUR_CREAM = '#F7E7C4';
+const MANE_DARK = '#8F3B12';
+const MANE_WARM = '#BA561A';
+const NOSE_COLOR = '#5E2719';
 
 let cachedLionGeos = null;
 function getLionGeometries() {
@@ -424,7 +424,7 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
         <group position={[0, 0, -0.04]}>
           <mesh scale={[1.02, 1.02, 0.72]} castShadow>
             <sphereGeometry args={[0.42, 24, 20]} />
-            <meshStandardMaterial color={MANE_DARK} roughness={0.84} />
+            <meshStandardMaterial color={MANE_DARK} {...maneMat} />
           </mesh>
           {MANE_OUTER_PETALS.map((petal, idx) => (
             <mesh
@@ -434,7 +434,7 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
               rotation={[0, 0, petal.angle - Math.PI / 2]}
               castShadow
             >
-              <meshStandardMaterial color={petal.color} roughness={0.84} />
+              <meshStandardMaterial color={petal.color} {...maneMat} />
             </mesh>
           ))}
           {MANE_INNER_PETALS.map((petal, idx) => (
@@ -445,7 +445,7 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
               rotation={[0.12, 0, petal.angle - Math.PI / 2]}
               castShadow
             >
-              <meshStandardMaterial color={petal.color} roughness={0.82} />
+              <meshStandardMaterial color={petal.color} {...maneMat} />
             </mesh>
           ))}
         </group>
@@ -454,28 +454,28 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
         <group ref={leftEarRef} position={[-0.27, 0.32, 0.06]} rotation={[0, 0, 0.35]}>
           <mesh scale={[1, 1, 0.6]} castShadow>
             <sphereGeometry args={[0.11, 16, 14]} />
-            <meshStandardMaterial color={FUR_GOLD} roughness={0.78} />
+            <meshStandardMaterial color={FUR_GOLD} {...furMat} />
           </mesh>
           <mesh position={[0, 0, 0.038]} scale={[0.64, 0.64, 0.4]}>
             <sphereGeometry args={[0.1, 14, 12]} />
-            <meshStandardMaterial color={FUR_CREAM} roughness={0.82} />
+            <meshStandardMaterial color={FUR_CREAM} {...furMat} />
           </mesh>
         </group>
         <group ref={rightEarRef} position={[0.27, 0.32, 0.06]} rotation={[0, 0, -0.35]}>
           <mesh scale={[1, 1, 0.6]} castShadow>
             <sphereGeometry args={[0.11, 16, 14]} />
-            <meshStandardMaterial color={FUR_GOLD} roughness={0.78} />
+            <meshStandardMaterial color={FUR_GOLD} {...furMat} />
           </mesh>
           <mesh position={[0, 0, 0.038]} scale={[0.64, 0.64, 0.4]}>
             <sphereGeometry args={[0.1, 14, 12]} />
-            <meshStandardMaterial color={FUR_CREAM} roughness={0.82} />
+            <meshStandardMaterial color={FUR_CREAM} {...furMat} />
           </mesh>
         </group>
 
         {/* Head Sphere */}
         <mesh position={[0, 0, 0.14]} scale={[1.05, 0.96, 0.96]} castShadow receiveShadow>
           <sphereGeometry args={[0.32, 26, 22]} />
-          <meshStandardMaterial color={FUR_GOLD} roughness={0.76} />
+          <meshStandardMaterial color={FUR_GOLD} {...furMat} />
         </mesh>
 
         {/* Forehead Mane Hair Tuft */}
@@ -486,21 +486,21 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
           scale={[0.75, 0.72, 0.75]}
           castShadow
         >
-          <meshStandardMaterial color={MANE_WARM} roughness={0.82} />
+          <meshStandardMaterial color={MANE_WARM} {...maneMat} />
         </mesh>
 
         {/* Plump Cream Muzzle Cheeks + Chin */}
         <mesh position={[-0.085, -0.075, 0.39]} scale={[1.08, 0.88, 0.92]} castShadow>
           <sphereGeometry args={[0.115, 18, 14]} />
-          <meshStandardMaterial color={FUR_CREAM} roughness={0.8} />
+          <meshStandardMaterial color={FUR_CREAM} {...furMat} />
         </mesh>
         <mesh position={[0.085, -0.075, 0.39]} scale={[1.08, 0.88, 0.92]} castShadow>
           <sphereGeometry args={[0.115, 18, 14]} />
-          <meshStandardMaterial color={FUR_CREAM} roughness={0.8} />
+          <meshStandardMaterial color={FUR_CREAM} {...furMat} />
         </mesh>
         <mesh position={[0, -0.145, 0.35]} scale={[1.0, 0.75, 0.85]}>
           <sphereGeometry args={[0.09, 16, 12]} />
-          <meshStandardMaterial color={FUR_CREAM} roughness={0.8} />
+          <meshStandardMaterial color={FUR_CREAM} {...furMat} />
         </mesh>
 
         {/* Rosy Cheek Blush positioned on skull surface (z_surf ~ 0.387) */}
@@ -556,11 +556,11 @@ export default function LionModel({ mood = 'idle', action = 'default' }) {
         {/* Friendly Eyebrow Arches */}
         <mesh position={[-0.125, 0.19, 0.38]} rotation={[0, -0.15, 0.15]} scale={[1.4, 0.55, 0.7]}>
           <sphereGeometry args={[0.042, 12, 10]} />
-          <meshStandardMaterial color={MANE_DARK} roughness={0.8} />
+          <meshStandardMaterial color={MANE_DARK} {...maneMat} />
         </mesh>
         <mesh position={[0.125, 0.19, 0.38]} rotation={[0, 0.15, -0.15]} scale={[1.4, 0.55, 0.7]}>
           <sphereGeometry args={[0.042, 12, 10]} />
-          <meshStandardMaterial color={MANE_DARK} roughness={0.8} />
+          <meshStandardMaterial color={MANE_DARK} {...maneMat} />
         </mesh>
       </group>
     </group>

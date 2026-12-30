@@ -337,7 +337,7 @@ function FoodProp3D({ active = false, foodProp = 'plants', animalId = 'lion' }) 
               [-0.04, 0.055, -0.06],
             ].map(([ix, iy, iz], i) => (
               <mesh key={i} geometry={geos.box} position={[ix, iy, iz]} rotation={[0.2, i * 0.7, 0.15]} scale={0.055}>
-                <meshPhysicalMaterial color="#BAE6FD" transparent opacity={0.82} roughness={0.12} clearcoat={1} />
+                <meshStandardMaterial color="#BAE6FD" transparent opacity={0.84} roughness={0.12} metalness={0.16} />
               </mesh>
             ))}
             <DetailedFish position={[-0.04, 0.11, 0.02]} rotation={[0.15, 0.9, 0.1]} scale={0.95} />
@@ -402,13 +402,13 @@ function FoodProp3D({ active = false, foodProp = 'plants', animalId = 'lion' }) 
             [0.08, 0.085, 0.08, '#F43F5E'],
           ].map(([bx, by, bz, c], idx) => (
             <mesh key={idx} geometry={geos.sphere} position={[bx, by, bz]} scale={0.046} castShadow>
-              <meshPhysicalMaterial color={c} roughness={0.28} clearcoat={0.65} />
+              <meshStandardMaterial color={c} roughness={0.24} metalness={0.08} />
             </mesh>
           ))}
           {/* Cute detailed iridescent woodland beetle/insect */}
           <group position={[0.09, 0.098, -0.01]} rotation={[0.1, -0.7, 0]}>
             <mesh geometry={geos.sphere} scale={[0.036, 0.024, 0.05]} castShadow>
-              <meshPhysicalMaterial color="#15803D" metalness={0.55} roughness={0.22} clearcoat={1} />
+              <meshStandardMaterial color="#15803D" metalness={0.62} roughness={0.2} />
             </mesh>
             <mesh geometry={geos.sphere} position={[0, 0.002, 0.048]} scale={0.022}>
               <meshStandardMaterial color="#0F172A" roughness={0.25} metalness={0.4} />

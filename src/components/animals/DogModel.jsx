@@ -7,11 +7,11 @@ import {
   createTaperedTube,
   createTeardropTuft,
 } from '../../utils/geometryHelpers';
-import { CartoonEye, CartoonSmile, SculptedPaw } from './AnimalParts';
+import { CartoonEye, CartoonSmile, SculptedPaw, getFurMatProps } from './AnimalParts';
 
-const DOG_COAT = '#E08E45';
-const DOG_CREAM = '#FEF3C7';
-const DOG_EAR = '#92400E';
+const DOG_COAT = '#CA7E3E';
+const DOG_CREAM = '#F6E7C3';
+const DOG_EAR = '#7C370E';
 const DOG_NOSE = '#1E293B';
 
 let cachedDogGeos = null;
@@ -93,6 +93,7 @@ export default function DogModel({ mood = 'idle', action = 'default' }) {
   const rightEarRef = useRef();
 
   const geometries = getDogGeometries();
+  const coatMat = getFurMatProps(0.8, 0.017);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
@@ -184,29 +185,29 @@ export default function DogModel({ mood = 'idle', action = 'default' }) {
       {/* Torso + Cream Chest */}
       <group ref={bodyRef} position={[0, 0.48, -0.04]}>
         <mesh geometry={geometries.torso} castShadow receiveShadow>
-          <meshStandardMaterial color={DOG_COAT} roughness={0.78} />
+          <meshStandardMaterial color={DOG_COAT} {...coatMat} />
         </mesh>
         <mesh geometry={geometries.belly} position={[0, -0.13, 0.04]} receiveShadow>
-          <meshStandardMaterial color={DOG_CREAM} roughness={0.82} />
+          <meshStandardMaterial color={DOG_CREAM} {...coatMat} />
         </mesh>
         {/* Warm cream chest */}
         <mesh position={[0, 0.02, 0.33]} scale={[0.92, 0.96, 0.72]} castShadow>
           <sphereGeometry args={[0.21, 18, 14]} />
-          <meshStandardMaterial color={DOG_CREAM} roughness={0.82} />
+          <meshStandardMaterial color={DOG_CREAM} {...coatMat} />
         </mesh>
       </group>
 
       {/* Four Sturdy Dog Legs with Paws flush on y=0 */}
       <group ref={frontLeftRef} position={[-0.155, 0.44, 0.24]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={DOG_COAT} roughness={0.78} />
+          <meshStandardMaterial color={DOG_COAT} {...coatMat} />
         </mesh>
         <SculptedPaw position={[0, -0.39, 0.03]} color={DOG_CREAM} padColor={DOG_CREAM} scale={0.92} />
       </group>
 
       <group ref={frontRightRef} position={[0.155, 0.44, 0.24]}>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={DOG_COAT} roughness={0.78} />
+          <meshStandardMaterial color={DOG_COAT} {...coatMat} />
         </mesh>
         <SculptedPaw position={[0, -0.39, 0.03]} color={DOG_CREAM} padColor={DOG_CREAM} scale={0.92} />
       </group>
@@ -214,10 +215,10 @@ export default function DogModel({ mood = 'idle', action = 'default' }) {
       <group ref={backLeftRef} position={[-0.16, 0.44, -0.28]}>
         <mesh position={[0, -0.03, 0]} scale={[0.92, 1.05, 1.08]} castShadow>
           <sphereGeometry args={[0.125, 16, 14]} />
-          <meshStandardMaterial color={DOG_COAT} roughness={0.78} />
+          <meshStandardMaterial color={DOG_COAT} {...coatMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={DOG_COAT} roughness={0.78} />
+          <meshStandardMaterial color={DOG_COAT} {...coatMat} />
         </mesh>
         <SculptedPaw position={[0, -0.39, 0.03]} color={DOG_CREAM} padColor={DOG_CREAM} scale={0.92} />
       </group>
@@ -225,10 +226,10 @@ export default function DogModel({ mood = 'idle', action = 'default' }) {
       <group ref={backRightRef} position={[0.16, 0.44, -0.28]}>
         <mesh position={[0, -0.03, 0]} scale={[0.92, 1.05, 1.08]} castShadow>
           <sphereGeometry args={[0.125, 16, 14]} />
-          <meshStandardMaterial color={DOG_COAT} roughness={0.78} />
+          <meshStandardMaterial color={DOG_COAT} {...coatMat} />
         </mesh>
         <mesh geometry={geometries.leg} castShadow receiveShadow>
-          <meshStandardMaterial color={DOG_COAT} roughness={0.78} />
+          <meshStandardMaterial color={DOG_COAT} {...coatMat} />
         </mesh>
         <SculptedPaw position={[0, -0.39, 0.03]} color={DOG_CREAM} padColor={DOG_CREAM} scale={0.92} />
       </group>
@@ -236,7 +237,7 @@ export default function DogModel({ mood = 'idle', action = 'default' }) {
       {/* Wagging Tail */}
       <group ref={tailRef} position={[0, 0.56, -0.43]}>
         <mesh geometry={geometries.tail} castShadow>
-          <meshStandardMaterial color={DOG_COAT} roughness={0.76} />
+          <meshStandardMaterial color={DOG_COAT} {...coatMat} />
         </mesh>
       </group>
 
@@ -244,11 +245,11 @@ export default function DogModel({ mood = 'idle', action = 'default' }) {
       <group position={[0, 0.65, 0.27]}>
         <mesh rotation={[Math.PI / 2.2, 0, 0]} castShadow>
           <torusGeometry args={[0.195, 0.032, 12, 24]} />
-          <meshStandardMaterial color="#EF4444" roughness={0.45} />
+          <meshStandardMaterial color="#DC2626" roughness={0.45} />
         </mesh>
         <mesh position={[0, -0.05, 0.2]} castShadow>
           <sphereGeometry args={[0.042, 14, 12]} />
-          <meshStandardMaterial color="#FBBF24" roughness={0.28} metalness={0.2} />
+          <meshStandardMaterial color="#F59E0B" roughness={0.26} metalness={0.78} />
         </mesh>
       </group>
 
@@ -256,24 +257,24 @@ export default function DogModel({ mood = 'idle', action = 'default' }) {
       <group ref={headRef} position={[0, 0.82, 0.35]}>
         <mesh scale={[1.04, 0.96, 0.98]} castShadow receiveShadow>
           <sphereGeometry args={[0.26, 24, 20]} />
-          <meshStandardMaterial color={DOG_COAT} roughness={0.76} />
+          <meshStandardMaterial color={DOG_COAT} {...coatMat} />
         </mesh>
 
         {/* Soft Floppy Dog Ears */}
         <group ref={leftEarRef} position={[-0.22, 0.08, -0.01]} rotation={[0.1, 0, 0.18]}>
           <mesh geometry={geometries.ear} castShadow>
-            <meshStandardMaterial color={DOG_EAR} roughness={0.82} />
+            <meshStandardMaterial color={DOG_EAR} {...coatMat} />
           </mesh>
         </group>
         <group ref={rightEarRef} position={[0.22, 0.08, -0.01]} rotation={[0.1, 0, -0.18]}>
           <mesh geometry={geometries.ear} castShadow>
-            <meshStandardMaterial color={DOG_EAR} roughness={0.82} />
+            <meshStandardMaterial color={DOG_EAR} {...coatMat} />
           </mesh>
         </group>
 
         {/* Cream Muzzle Snout */}
         <mesh geometry={geometries.snout} position={[0, -0.048, 0.14]} castShadow receiveShadow>
-          <meshStandardMaterial color={DOG_CREAM} roughness={0.8} />
+          <meshStandardMaterial color={DOG_CREAM} {...coatMat} />
         </mesh>
 
         {/* Shiny Dark Puppy Nose */}

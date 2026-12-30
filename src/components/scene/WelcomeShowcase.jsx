@@ -293,18 +293,18 @@ function WelcomeShowcase({ activity = 'habitats' }) {
       <group>
         {/* Seamless sunlit meadow floor */}
         <mesh geometry={geos.groundDisc} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-          <meshStandardMaterial color="#8CE67C" map={groundMap} roughness={0.9} />
+          <meshStandardMaterial color="#7EC96D" map={groundMap} roughness={0.92} />
         </mesh>
 
         {/* Rolling garden foothills */}
         <mesh geometry={geos.hill} position={[-4.8, -0.6, -6.2]} scale={[5.2, 2.2, 2.8]}>
-          <meshStandardMaterial color="#4ADE80" map={groundMap} roughness={0.92} />
+          <meshStandardMaterial color="#55A952" map={groundMap} roughness={0.94} />
         </mesh>
         <mesh geometry={geos.hill} position={[4.5, -0.6, -6.6]} scale={[5.4, 2.4, 3.0]}>
-          <meshStandardMaterial color="#22C55E" map={groundMap} roughness={0.92} />
+          <meshStandardMaterial color="#3B9B4D" map={groundMap} roughness={0.94} />
         </mesh>
         <mesh geometry={geos.hill} position={[0.0, -0.7, -8.5]} scale={[6.8, 2.6, 3.0]}>
-          <meshStandardMaterial color="#65A30D" map={groundMap} roughness={0.92} />
+          <meshStandardMaterial color="#679D2D" map={groundMap} roughness={0.94} />
         </mesh>
 
         <SunAndMountains variant="homes" />
@@ -359,12 +359,12 @@ function WelcomeShowcase({ activity = 'habitats' }) {
     <group>
       {/* Seamless sunlit emerald Wildlife Sanctuary meadow */}
       <mesh geometry={geos.groundDisc} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <meshStandardMaterial color="#83D96F" map={groundMap} roughness={0.9} />
+        <meshStandardMaterial color="#79C667" map={groundMap} roughness={0.92} />
       </mesh>
 
       {/* Soft sunlit sandy-grass savanna terrace under center-left Lion hero */}
       <mesh geometry={geos.ledge} position={[-0.14, 0.032, 0.32]} scale={[1.18, 0.9, 0.98]} receiveShadow>
-        <meshStandardMaterial color="#C8D69B" map={stoneMap} roughness={0.9} />
+        <meshStandardMaterial color="#C8D19A" map={stoneMap} roughness={0.92} />
       </mesh>
       <mesh geometry={geos.rock} position={[-0.82, 0.06, 0.04]} scale={[0.72, 0.38, 0.62]} castShadow receiveShadow>
         <meshStandardMaterial color="#94A3B8" map={stoneMap} roughness={0.88} flatShading />
@@ -378,16 +378,16 @@ function WelcomeShowcase({ activity = 'habitats' }) {
 
       {/* Rolling sunlit green foothills spanning the entire background horizon */}
       <mesh geometry={geos.hill} position={[-5.2, -0.58, -6.4]} scale={[5.4, 2.3, 2.9]}>
-        <meshStandardMaterial color="#65A30D" map={groundMap} roughness={0.92} />
+        <meshStandardMaterial color="#5E9423" map={groundMap} roughness={0.94} />
       </mesh>
       <mesh geometry={geos.hill} position={[5.0, -0.58, -6.6]} scale={[5.6, 2.5, 3.1]}>
-        <meshStandardMaterial color="#22C55E" map={groundMap} roughness={0.92} />
+        <meshStandardMaterial color="#3A984B" map={groundMap} roughness={0.94} />
       </mesh>
       <mesh geometry={geos.hill} position={[-0.4, -0.68, -8.8]} scale={[7.2, 2.8, 3.4]}>
-        <meshStandardMaterial color="#4ADE80" map={groundMap} roughness={0.92} />
+        <meshStandardMaterial color="#4FAD52" map={groundMap} roughness={0.94} />
       </mesh>
       <mesh geometry={geos.hill} position={[2.8, -0.65, -9.8]} scale={[5.8, 2.6, 3.0]}>
-        <meshStandardMaterial color="#84CC16" map={groundMap} roughness={0.92} />
+        <meshStandardMaterial color="#75A834" map={groundMap} roughness={0.94} />
       </mesh>
 
       <SunAndMountains variant="habitats" />
@@ -451,9 +451,9 @@ function WelcomeShowcase({ activity = 'habitats' }) {
           <MonkeyModel mood="idle" />
         </group>
 
-        {/* Front-Right: Dolphin splashing inside the sparkling pond! */}
+        {/* Front-Right: Dolphin splashing inside the sparkling pond (no duplicate base disc!) */}
         <group position={[1.36, 0.015, 0.66]} rotation={[0, -0.52, 0]} scale={0.72}>
-          <DolphinModel mood="idle" />
+          <DolphinModel mood="idle" showWaterBase={false} />
         </group>
       </group>
     </group>

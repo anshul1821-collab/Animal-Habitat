@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { createSculptedLathe, createTaperedLimb } from '../../utils/geometryHelpers';
 import { CartoonEye, CartoonSmile, SculptedPaw, getFurMatProps } from './AnimalParts';
 
-const BEAR_SNOW = '#F6FAFF';
-const BEAR_ICE = '#DCEBFF';
-const BEAR_MUZZLE = '#ECF4FF';
+const BEAR_SNOW = '#EEF3F8';
+const BEAR_ICE = '#D5E4F4';
+const BEAR_MUZZLE = '#E5EDF5';
 const BEAR_PINK = '#FDA4AF';
 const BEAR_NOSE = '#1E293B';
 
@@ -86,7 +86,32 @@ export default function PolarBearModel({ mood = 'idle', action = 'default' }) {
     const smooth = Math.min(1, delta * 9);
     if (!rootRef.current) return;
 
-    if (mood === 'happy' || action === 'eat') {
+    if (action === 'eat') {
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, 0, smooth);
+      rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, 0, smooth);
+      if (bodyGroupRef.current) {
+        bodyGroupRef.current.scale.set(1, 1 + Math.sin(t * 2.8) * 0.014, 1);
+        bodyGroupRef.current.rotation.x = THREE.MathUtils.lerp(bodyGroupRef.current.rotation.x, 0.08, smooth);
+      }
+      if (headRef.current) {
+        headRef.current.rotation.x = THREE.MathUtils.lerp(
+          headRef.current.rotation.x,
+          0.18 + Math.sin(t * 7.8) * 0.06,
+          smooth
+        );
+        headRef.current.rotation.y = Math.sin(t * 2.4) * 0.06;
+        headRef.current.rotation.z = Math.sin(t * 3.2) * 0.035;
+      }
+      if (frontLeftRef.current && frontRightRef.current) {
+        frontLeftRef.current.rotation.x = THREE.MathUtils.lerp(frontLeftRef.current.rotation.x, 0, smooth);
+        frontRightRef.current.rotation.x = THREE.MathUtils.lerp(frontRightRef.current.rotation.x, 0, smooth);
+      }
+      if (leftEarRef.current && rightEarRef.current) {
+        const earBob = Math.max(0, Math.sin(t * 4.5)) * 0.08;
+        leftEarRef.current.rotation.z = 0.2 + earBob;
+        rightEarRef.current.rotation.z = -0.2 - earBob;
+      }
+    } else if (mood === 'happy') {
       const bounce = Math.abs(Math.sin(t * 6.5));
       rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, bounce * 0.26, smooth);
       rootRef.current.rotation.y = THREE.MathUtils.lerp(
@@ -214,13 +239,13 @@ export default function PolarBearModel({ mood = 'idle', action = 'default' }) {
         {/* Tiny Cute Pom-Pom Tail */}
         <mesh position={[0, 0.08, -0.58]} scale={[1.0, 0.95, 1.0]} castShadow>
           <sphereGeometry args={[0.115, 16, 14]} />
-          <meshStandardMaterial color={BEAR_SNOW} roughness={0.84} />
+          <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
         </mesh>
 
         {/* Front Paws attached to bodyGroup so bear can wave them when happy */}
         <group ref={frontLeftRef} position={[-0.24, -0.1, 0.34]}>
           <mesh geometry={geometries.legFront} castShadow receiveShadow>
-            <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+            <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
           </mesh>
           <SculptedPaw
             position={[0, -0.49, 0.04]}
@@ -234,7 +259,7 @@ export default function PolarBearModel({ mood = 'idle', action = 'default' }) {
 
         <group ref={frontRightRef} position={[0.24, -0.1, 0.34]}>
           <mesh geometry={geometries.legFront} castShadow receiveShadow>
-            <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+            <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
           </mesh>
           <SculptedPaw
             position={[0, -0.49, 0.04]}
@@ -251,34 +276,34 @@ export default function PolarBearModel({ mood = 'idle', action = 'default' }) {
           {/* Rounded Skull */}
           <mesh scale={[1.08, 0.96, 1.0]} castShadow receiveShadow>
             <sphereGeometry args={[0.31, 26, 22]} />
-            <meshStandardMaterial color={BEAR_SNOW} roughness={0.8} />
+            <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
           </mesh>
 
           {/* Round Cupped Bear Ears */}
           <group ref={leftEarRef} position={[-0.24, 0.25, -0.02]} rotation={[0, 0, 0.2]}>
             <mesh scale={[1.0, 1.0, 0.62]} castShadow>
               <sphereGeometry args={[0.105, 16, 14]} />
-              <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+              <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
             </mesh>
             <mesh position={[0, -0.01, 0.036]} scale={[0.62, 0.62, 0.36]}>
               <sphereGeometry args={[0.095, 14, 12]} />
-              <meshStandardMaterial color={BEAR_ICE} roughness={0.84} />
+              <meshStandardMaterial color={BEAR_ICE} {...plushMat} />
             </mesh>
           </group>
           <group ref={rightEarRef} position={[0.24, 0.25, -0.02]} rotation={[0, 0, -0.2]}>
             <mesh scale={[1.0, 1.0, 0.62]} castShadow>
               <sphereGeometry args={[0.105, 16, 14]} />
-              <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+              <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
             </mesh>
             <mesh position={[0, -0.01, 0.036]} scale={[0.62, 0.62, 0.36]}>
               <sphereGeometry args={[0.095, 14, 12]} />
-              <meshStandardMaterial color={BEAR_ICE} roughness={0.84} />
+              <meshStandardMaterial color={BEAR_ICE} {...plushMat} />
             </mesh>
           </group>
 
           {/* Protruding Bear Muzzle */}
           <mesh geometry={geometries.snout} position={[0, -0.06, 0.16]} castShadow receiveShadow>
-            <meshStandardMaterial color={BEAR_MUZZLE} roughness={0.82} />
+            <meshStandardMaterial color={BEAR_MUZZLE} {...plushMat} />
           </mesh>
 
           {/* Fluffy Cheek Fur Ruffs */}
@@ -341,15 +366,17 @@ export default function PolarBearModel({ mood = 'idle', action = 'default' }) {
       <group position={[-0.25, 0.562, -0.35]}>
         <mesh position={[0, -0.04, 0]} scale={[0.96, 1.08, 1.08]} castShadow>
           <sphereGeometry args={[0.185, 18, 14]} />
-          <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+          <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
         </mesh>
         <mesh geometry={geometries.legBack} castShadow receiveShadow>
-          <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+          <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
         </mesh>
         <SculptedPaw
           position={[0, -0.49, 0.04]}
           color={BEAR_SNOW}
           padColor={BEAR_ICE}
+          showClaws
+          clawColor="#334155"
           scale={1.16}
         />
       </group>
@@ -357,15 +384,17 @@ export default function PolarBearModel({ mood = 'idle', action = 'default' }) {
       <group position={[0.25, 0.562, -0.35]}>
         <mesh position={[0, -0.04, 0]} scale={[0.96, 1.08, 1.08]} castShadow>
           <sphereGeometry args={[0.185, 18, 14]} />
-          <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+          <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
         </mesh>
         <mesh geometry={geometries.legBack} castShadow receiveShadow>
-          <meshStandardMaterial color={BEAR_SNOW} roughness={0.82} />
+          <meshStandardMaterial color={BEAR_SNOW} {...plushMat} />
         </mesh>
         <SculptedPaw
           position={[0, -0.49, 0.04]}
           color={BEAR_SNOW}
           padColor={BEAR_ICE}
+          showClaws
+          clawColor="#334155"
           scale={1.16}
         />
       </group>

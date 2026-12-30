@@ -580,16 +580,16 @@ export function OceanHabitat() {
         </mesh>
       </group>
 
-      {/* Glossy Rising Clearcoat Bubbles */}
+      {/* Glossy Rising Ocean Bubbles (lightweight shader for smooth mobile FPS) */}
       <group ref={bubblesGroupRef}>
         {OCEAN_BUBBLES.map(([x, y, z, r], idx) => (
           <mesh key={idx} geometry={sphere} position={[x, y, z]} scale={r}>
-            <meshPhysicalMaterial
+            <meshStandardMaterial
               color="#E0F2FE"
               transparent
               opacity={0.72}
-              roughness={0.05}
-              clearcoat={1}
+              roughness={0.06}
+              metalness={0.22}
             />
           </mesh>
         ))}
@@ -631,10 +631,10 @@ export function ArcticHabitat() {
         <meshStandardMaterial color="#BAE6FD" roughness={0.78} />
       </mesh>
       <mesh geometry={icePrism} position={[-1.4, 0.6, -6.2]} scale={[2.6, 2.4, 2.2]}>
-        <meshPhysicalMaterial color="#7DD3FC" roughness={0.18} clearcoat={0.7} flatShading />
+        <meshStandardMaterial color="#7DD3FC" roughness={0.22} metalness={0.14} flatShading />
       </mesh>
       <mesh geometry={icePrism} position={[1.8, 0.45, -6.5]} scale={[2.2, 1.9, 2.0]}>
-        <meshPhysicalMaterial color="#BAE6FD" roughness={0.18} clearcoat={0.7} flatShading />
+        <meshStandardMaterial color="#BAE6FD" roughness={0.22} metalness={0.14} flatShading />
       </mesh>
 
       {/* Smooth Snow Drifts along Pedestal Back */}
