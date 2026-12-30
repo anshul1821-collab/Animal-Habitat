@@ -9,6 +9,7 @@ import {
   ForestHabitat,
   GrasslandFarmHabitat,
   GrasslandHabitat,
+  NeutralPanoramaBackdrop,
   OceanHabitat,
   TropicalForestHabitat,
   WelcomeIslandAccents,
@@ -157,7 +158,7 @@ function HabitatBackdrop({
   }, [activeKey, activeHome]);
 
   useFrame((_, delta) => {
-    if (!habitatPopRef.current || !activeKey) return;
+    if (!habitatPopRef.current || !activeHome) return;
     if (popScaleRef.current >= 0.999) {
       if (habitatPopRef.current.scale.y !== 1) {
         habitatPopRef.current.scale.set(1, 1, 1);
@@ -194,8 +195,16 @@ function HabitatBackdrop({
       {/* Fallback welcome accents only if a non-landscape showcase renders */}
       {isWelcome && !fullLandscape && <WelcomeIslandAccents />}
 
-      {/* Activity 2 Natural Environment */}
-      {isHomesPlay && <HomeActivityEnvironment envType={environment} />}
+      {/* Activity 2 Natural Environment + Grounded Panoramic Horizon */}
+      {isHomesPlay && (
+        <>
+          <NeutralPanoramaBackdrop envType={environment} />
+          <HomeActivityEnvironment envType={environment} />
+        </>
+      )}
+
+      {/* Soft Neutral Panorama when guessing in Activity 1 / Food / Wild-Domestic / Quiz */}
+      {!fullLandscape && !isHomesPlay && !activeHabitat && <NeutralPanoramaBackdrop />}
 
       {/* Neutral Subtle Ground Pebbles while Guessing in Activity 1 */}
       {!isWelcome && !isHomesPlay && !activeHabitat && (
@@ -212,25 +221,30 @@ function HabitatBackdrop({
         </group>
       )}
 
-      {/* Full 3D Habitat (Activity 1) or 3D Animal Home (Activity 2) Revealed Upon Solving */}
-      {(SpecificHabitat || SpecificHome) && (
+      {/* Full grounded 3D Habitat panorama (keeps continuous horizon floor anchored at y=-0.30!) */}
+      {SpecificHabitat && <SpecificHabitat animalId={animalId} />}
+
+      {/* 3D Animal Home pops cheerfully into view upon solving Activity 2 */}
+      {SpecificHome && (
         <group ref={habitatPopRef} scale={[0.65, 0.08, 0.65]}>
-          {SpecificHabitat && <SpecificHabitat animalId={animalId} />}
-          {SpecificHome &&
-            (activeHome === 'burrow' ? (
-              <BurrowHome revealInterior={burrowRevealed} />
-            ) : activeHome === 'den' && environment === 'forest-woods' ? (
-              <DenHome variant="forest" />
-            ) : (
-              <SpecificHome />
-            ))}
+          {activeHome === 'burrow' ? (
+            <BurrowHome revealInterior={burrowRevealed} />
+          ) : activeHome === 'den' && environment === 'forest-woods' ? (
+            <DenHome variant="forest" />
+          ) : (
+            <SpecificHome />
+          )}
         </group>
       )}
 
-      {/* Soft Sunlit Clouds High in Background */}
-      <FluffyCloud position={[-5.2, 3.8, -11.2]} scale={1.32} speed={0.2} />
-      <FluffyCloud position={[5.4, 4.1, -11.8]} scale={1.4} speed={0.16} />
-      <FluffyCloud position={[0.4, 4.85, -12.6]} scale={1.08} speed={0.12} />
+      {/* Soft Sunlit Clouds High in Sky (hidden underwater in Ocean habitat) */}
+      {activeHabitat !== 'ocean' && (
+        <>
+          <FluffyCloud position={[-5.2, 3.8, -11.2]} scale={1.32} speed={0.2} />
+          <FluffyCloud position={[5.4, 4.1, -11.8]} scale={1.4} speed={0.16} />
+          <FluffyCloud position={[0.4, 4.85, -12.6]} scale={1.08} speed={0.12} />
+        </>
+      )}
     </group>
   );
 }

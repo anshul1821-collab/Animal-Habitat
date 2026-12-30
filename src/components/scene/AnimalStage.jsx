@@ -18,7 +18,7 @@ const FOG_COLORS = {
   'grassland-farm': '#DCFCE7',
   'african-savanna': '#FEF3C7',
   forest: '#DCFCE7',
-  desert: '#FDE8C4',
+  desert: '#FBE2B4',
   ocean: '#7DD3FC',
   arctic: '#E0F2FE',
   'tropical-forest': '#CCF5E1',
@@ -213,7 +213,7 @@ function AnimalStage({
       >
         <Suspense fallback={null}>
           {/* Gentle aerial-perspective haze for landscape depth */}
-          <fog attach="fog" args={[fogColor, isShowcase ? 12.5 : 10.5, isShowcase ? 30 : 25]} />
+          <fog attach="fog" args={[fogColor, isShowcase ? 12.5 : 11.5, isShowcase ? 30 : 28]} />
 
           {/* Natural Balanced 3-Point Lighting + Dynamic Shadow Frustum */}
           <hemisphereLight args={['#FFFDF8', '#98C7DC', 0.96]} />

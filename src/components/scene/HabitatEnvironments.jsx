@@ -12,6 +12,8 @@ import {
   getWovenTexture,
 } from '../../utils/proceduralTextures';
 
+export const WORLD_GROUND_Y = -0.3;
+
 let cachedEnvGeos = null;
 function getEnvironmentGeometries() {
   if (cachedEnvGeos) return cachedEnvGeos;
@@ -39,16 +41,13 @@ function getEnvironmentGeometries() {
     { radialSegments: 22, curveSamples: 14, scaleX: 1.38, scaleZ: 0.72 }
   );
 
-  // Subtle elongated rolling ridge (NOT an oversized round dome behind animals!)
-  const ridgeHill = createSculptedLathe(
-    [
-      [0.0, 0.92],
-      [0.75, 0.78],
-      [1.65, 0.38],
-      [2.35, 0.0],
-    ],
-    { radialSegments: 20, curveSamples: 12, scaleX: 1.65, scaleZ: 0.52 }
-  );
+  // Solid rounded terrain dome-hill grounded BELOW WORLD_GROUND_Y (never a thin floating wing!)
+  const ridgeHill = new THREE.SphereGeometry(1, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  const horizonDisc = new THREE.CircleGeometry(30, 56);
+  const horizonHalo = new THREE.CircleGeometry(2.5, 28);
+  const horizonCore = new THREE.CircleGeometry(1.3, 28);
+  const siloBody = new THREE.CylinderGeometry(0.32, 0.34, 1.35, 14);
+  const siloRoof = new THREE.SphereGeometry(0.32, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.52);
 
   const mountainPeak = new THREE.ConeGeometry(1.15, 1.9, 6);
   const snowCap = new THREE.ConeGeometry(0.49, 0.78, 6);
@@ -166,6 +165,11 @@ function getEnvironmentGeometries() {
     palmFrond,
     duneMound,
     ridgeHill,
+    horizonDisc,
+    horizonHalo,
+    horizonCore,
+    siloBody,
+    siloRoof,
     mountainPeak,
     snowCap,
     mesaButte,
@@ -485,12 +489,167 @@ export function TropicalTree({ position, scale = 1, flip = 1 }) {
   );
 }
 
+/**
+ * Continuous ground plane stretching past the fog horizon + solid grounded rolling hills.
+ * Guarantees NO habitat or stage ever floats in an empty void.
+ */
+export function PanoramaFloor({ color = '#79BF61', innerRingColor = null, roughness = 0.94 }) {
+  const { horizonDisc } = getEnvironmentGeometries();
+  return (
+    <group>
+      <mesh
+        geometry={horizonDisc}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, WORLD_GROUND_Y, 0]}
+        receiveShadow
+      >
+        <meshStandardMaterial color={color} roughness={roughness} />
+      </mesh>
+      {innerRingColor && (
+        <mesh
+          geometry={horizonDisc}
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, WORLD_GROUND_Y + 0.008, 0]}
+          scale={[0.26, 0.26, 1]}
+          receiveShadow
+        >
+          <meshStandardMaterial color={innerRingColor} roughness={roughness - 0.02} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+function GroundedHill({ x = 0, z = -9, sx = 4.6, sy = 1.6, sz = 3.2, color = '#67AE5C', flatShading = false }) {
+  const { ridgeHill } = getEnvironmentGeometries();
+  return (
+    <mesh
+      geometry={ridgeHill}
+      position={[x, WORLD_GROUND_Y - sy * 0.14, z]}
+      scale={[sx, sy, sz]}
+      receiveShadow
+    >
+      <meshStandardMaterial color={color} roughness={0.94} flatShading={flatShading} />
+    </mesh>
+  );
+}
+
+function GroundedMesa({ x = 0, z = -12, sx = 1.8, sy = 1.2, sz = 1.0, color = '#C87E49' }) {
+  const { mesaButte } = getEnvironmentGeometries();
+  const stoneMap = getStoneTexture();
+  return (
+    <mesh
+      geometry={mesaButte}
+      position={[x, WORLD_GROUND_Y + sy * 0.42, z]}
+      scale={[sx, sy, sz]}
+    >
+      <meshStandardMaterial color={color} map={stoneMap} roughness={0.92} flatShading />
+    </mesh>
+  );
+}
+
+function GroundedPeak({ x = 0, z = -12, sx = 1.5, sy = 1.8, rockColor = '#8FB4D1', snowColor = '#F1F7FC' }) {
+  const { mountainPeak, snowCap } = getEnvironmentGeometries();
+  return (
+    <group position={[x, WORLD_GROUND_Y + sy * 0.84, z]}>
+      <mesh geometry={mountainPeak} scale={[sx, sy, sx * 0.72]}>
+        <meshStandardMaterial color={rockColor} roughness={0.88} flatShading />
+      </mesh>
+      <mesh geometry={snowCap} position={[0, sy * 0.57, 0]} scale={[sx, sy, sx * 0.72]}>
+        <meshStandardMaterial color={snowColor} roughness={0.84} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+export function HorizonSun({ position = [5.2, 4.0, -15.5], coreColor = '#FEF08A', haloColor = '#FEF9C3', scale = 1 }) {
+  const { horizonCore, horizonHalo } = getEnvironmentGeometries();
+  return (
+    <group position={position} scale={scale}>
+      <mesh geometry={horizonCore}>
+        <meshBasicMaterial color={coreColor} transparent opacity={0.95} fog={false} depthWrite={false} />
+      </mesh>
+      <mesh geometry={horizonHalo} position={[0, 0, -0.05]}>
+        <meshBasicMaterial color={haloColor} transparent opacity={0.34} fog={false} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Soft, neutral sunlit horizon used when guessing (Activity 1) or in Food/Wild-or-Domestic/Quiz
+ * so the stage looks warm and complete without spoiling the habitat answer.
+ */
+export function NeutralPanoramaBackdrop({ envType = null }) {
+  if (envType === 'savanna-water') {
+    return (
+      <group>
+        <PanoramaFloor color="#C2B565" innerRingColor="#B8A954" />
+        <HorizonSun position={[4.8, 3.8, -15.5]} coreColor="#FDE68A" haloColor="#FEF3C7" />
+        <GroundedHill x={-6.4} z={-8.8} sx={5.4} sy={1.5} sz={3.0} color="#B5A456" />
+        <GroundedHill x={6.2} z={-9.2} sx={5.8} sy={1.65} sz={3.2} color="#9C9B48" />
+        <GroundedHill x={0.4} z={-13.2} sx={7.4} sy={1.35} sz={3.4} color="#C4B669" />
+        <GroundedMesa x={-3.4} z={-12.4} sx={1.7} sy={1.35} sz={1.0} color="#B89B6A" />
+        <AcaciaTree position={[-4.8, WORLD_GROUND_Y - 0.02, -5.6]} scale={1.15} />
+        <AcaciaTree position={[4.6, WORLD_GROUND_Y - 0.02, -5.8]} scale={1.08} flip={-1} />
+        <AcaciaTree position={[-8.2, WORLD_GROUND_Y - 0.02, -6.2]} scale={1.25} />
+        <AcaciaTree position={[7.8, WORLD_GROUND_Y - 0.02, -6.4]} scale={1.2} flip={-1} />
+      </group>
+    );
+  }
+  if (envType === 'forest-woods') {
+    return (
+      <group>
+        <PanoramaFloor color="#4C8245" innerRingColor="#568E4D" />
+        <HorizonSun position={[-4.6, 4.1, -15.5]} coreColor="#FEF08A" haloColor="#DCFCE7" scale={0.92} />
+        <GroundedHill x={-6.0} z={-8.4} sx={5.2} sy={2.0} sz={3.2} color="#3A7D44" />
+        <GroundedHill x={5.8} z={-8.8} sx={5.6} sy={2.15} sz={3.4} color="#2D6A38" />
+        <GroundedHill x={0.0} z={-12.6} sx={7.6} sy={1.85} sz={3.4} color="#4A8E4E" />
+        <WoodlandTree position={[-4.2, WORLD_GROUND_Y - 0.02, -4.6]} scale={1.25} isPine />
+        <WoodlandTree position={[-6.8, WORLD_GROUND_Y - 0.02, -5.4]} scale={1.35} />
+        <WoodlandTree position={[4.2, WORLD_GROUND_Y - 0.02, -4.8]} scale={1.2} />
+        <WoodlandTree position={[6.8, WORLD_GROUND_Y - 0.02, -5.6]} scale={1.38} isPine />
+        <WoodlandTree position={[-2.4, WORLD_GROUND_Y - 0.02, -7.8]} scale={1.28} />
+        <WoodlandTree position={[2.8, WORLD_GROUND_Y - 0.02, -8.2]} scale={1.32} isPine />
+      </group>
+    );
+  }
+  if (envType) {
+    // Activity 2 meadow / rocky / farm-pasture backdrop
+    const isFarm = envType === 'farm-pasture';
+    return (
+      <group>
+        <PanoramaFloor color={isFarm ? '#73B85A' : '#7EC96D'} innerRingColor={isFarm ? '#6EB052' : '#73BE60'} />
+        <HorizonSun position={[5.2, 4.0, -15.5]} scale={0.95} />
+        <GroundedHill x={-6.2} z={-8.6} sx={5.6} sy={1.9} sz={3.2} color="#5BA854" />
+        <GroundedHill x={6.0} z={-9.0} sx={5.8} sy={2.05} sz={3.4} color="#4A9948" />
+        <GroundedHill x={0.0} z={-12.8} sx={7.6} sy={1.7} sz={3.2} color="#6AB862" />
+        <WoodlandTree position={[-4.6, WORLD_GROUND_Y - 0.02, -5.0]} scale={1.18} leafTone="#3C8D47" accentTone="#63B465" darkTone="#296633" />
+        <WoodlandTree position={[4.8, WORLD_GROUND_Y - 0.02, -5.2]} scale={1.12} leafTone="#3C8D47" accentTone="#63B465" darkTone="#296633" />
+        <WoodlandTree position={[-7.6, WORLD_GROUND_Y - 0.02, -5.8]} scale={1.26} isPine />
+        <WoodlandTree position={[7.6, WORLD_GROUND_Y - 0.02, -6.0]} scale={1.22} />
+      </group>
+    );
+  }
+  // Neutral calm pastel diorama horizon for guessing & non-habitat quizzes
+  return (
+    <group>
+      <PanoramaFloor color="#DCEBC9" innerRingColor="#D2E4BC" />
+      <HorizonSun position={[5.0, 4.1, -15.8]} coreColor="#FEF9C3" haloColor="#E0F2FE" scale={0.9} />
+      <GroundedHill x={-6.4} z={-9.2} sx={5.8} sy={1.7} sz={3.4} color="#C3DDB2" />
+      <GroundedHill x={6.2} z={-9.6} sx={6.0} sy={1.85} sz={3.5} color="#B5D4A5" />
+      <GroundedHill x={0.2} z={-13.4} sx={8.0} sy={1.55} sz={3.6} color="#CBE2BE" />
+      <GroundedHill x={-9.2} z={-7.8} sx={4.6} sy={1.35} sz={3.0} color="#B9D6A9" />
+      <GroundedHill x={9.2} z={-8.0} sx={4.8} sy={1.45} sz={3.0} color="#B9D6A9" />
+    </group>
+  );
+}
+
 /* ================= 1 & 8. GRASSLAND: LION (SAVANNA) vs HORSE (GREEN MEADOW) ================= */
 
 function LionSavannaHabitat() {
-  const { ridgeHill, mesaButte, boulder, pebbleTiny } = getEnvironmentGeometries();
+  const { boulder, pebbleTiny } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
-  const groundMap = getGroundTexture();
 
   const pebbleItems = useMemo(
     () => [
@@ -506,24 +665,39 @@ function LionSavannaHabitat() {
 
   return (
     <group>
-      {/* Background: Low golden savanna horizon ridges & distant flat mesa (open sky behind Lion!) */}
-      <mesh geometry={ridgeHill} position={[-4.6, -0.32, -8.8]} scale={[1.35, 0.78, 1.0]}>
-        <meshStandardMaterial color="#B5A456" map={groundMap} roughness={0.94} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[4.8, -0.36, -9.6]} scale={[1.45, 0.82, 1.0]}>
-        <meshStandardMaterial color="#9C9B48" map={groundMap} roughness={0.94} />
-      </mesh>
-      <mesh geometry={mesaButte} position={[-0.6, 0.28, -11.8]} scale={[1.55, 0.82, 0.95]}>
-        <meshStandardMaterial color="#B89B6A" map={stoneMap} roughness={0.94} flatShading />
-      </mesh>
+      {/* Continuous golden savanna plains stretching smoothly to horizon */}
+      <PanoramaFloor color="#C9B45A" innerRingColor="#BEAA50" />
+      <HorizonSun position={[5.4, 3.85, -15.6]} coreColor="#FDE68A" haloColor="#FEF3C7" scale={1.12} />
 
-      {/* Midground: Wide-spaced branched umbrella Acacia trees (never overlapping behind Lion's face!) */}
+      {/* Grounded rolling savanna foothills & distant ochre mesas */}
+      <GroundedHill x={-6.6} z={-8.8} sx={5.8} sy={1.55} sz={3.2} color="#B8A24E" />
+      <GroundedHill x={6.4} z={-9.2} sx={6.2} sy={1.7} sz={3.4} color="#A69944" />
+      <GroundedHill x={0.2} z={-13.2} sx={7.8} sy={1.35} sz={3.4} color="#C4B062" />
+      <GroundedHill x={-10.2} z={-6.2} sx={4.2} sy={1.25} sz={3.0} color="#AD9B4B" />
+      <GroundedHill x={10.2} z={-6.4} sx={4.4} sy={1.3} sz={3.0} color="#9F9245" />
+      <GroundedMesa x={-3.2} z={-12.2} sx={2.0} sy={1.5} sz={1.0} color="#C09A66" />
+      <GroundedMesa x={3.8} z={-13.0} sx={1.7} sy={1.15} sz={0.95} color="#B18B5B" />
+
+      {/* Midground panorama Acacia grove (flanking sides, open sky behind Lion's mane!) */}
+      <AcaciaTree position={[-4.2, WORLD_GROUND_Y - 0.02, -4.4]} scale={1.18} />
+      <AcaciaTree position={[-6.8, WORLD_GROUND_Y - 0.02, -5.6]} scale={1.32} flip={-1} />
+      <AcaciaTree position={[4.1, WORLD_GROUND_Y - 0.02, -4.8]} scale={1.15} flip={-1} />
+      <AcaciaTree position={[7.0, WORLD_GROUND_Y - 0.02, -6.0]} scale={1.3} />
+      <AcaciaTree position={[-2.9, WORLD_GROUND_Y - 0.02, -7.8]} scale={1.25} />
+      <AcaciaTree position={[3.1, WORLD_GROUND_Y - 0.02, -8.2]} scale={1.18} flip={-1} />
+      <mesh geometry={boulder} position={[-3.4, WORLD_GROUND_Y + 0.08, -3.5]} scale={[2.4, 1.15, 1.6]} receiveShadow>
+        <meshStandardMaterial color="#9E8F7B" map={stoneMap} roughness={0.9} flatShading />
+      </mesh>
+      <mesh geometry={boulder} position={[3.6, WORLD_GROUND_Y + 0.06, -3.8]} scale={[2.0, 0.95, 1.4]} receiveShadow>
+        <meshStandardMaterial color="#8A7C6A" map={stoneMap} roughness={0.9} flatShading />
+      </mesh>
+      <BushCluster position={[-3.9, WORLD_GROUND_Y, -3.0]} scale={1.15} tint="#6B7E2D" highlight="#8A9C3F" />
+      <BushCluster position={[3.8, WORLD_GROUND_Y, -3.2]} scale={1.08} tint="#6B7E2D" highlight="#8A9C3F" />
+
+      {/* On-platform Acacia accents, kopje stones & swaying savanna grass */}
       <AcaciaTree position={[-1.44, 0, -0.92]} scale={0.86} />
       <AcaciaTree position={[1.42, 0, -0.96]} scale={0.78} flip={-1} />
-      <AcaciaTree position={[-3.3, -0.04, -5.8]} scale={0.9} />
-      <AcaciaTree position={[3.2, -0.04, -6.2]} scale={0.82} flip={-1} />
 
-      {/* Warm Sandstone Kopje Boulders & Savanna Shrubs */}
       <mesh geometry={boulder} position={[-1.08, 0.055, -1.06]} scale={[1.55, 0.72, 1.15]} castShadow receiveShadow>
         <meshStandardMaterial color="#9E8F7B" map={stoneMap} roughness={0.9} flatShading />
       </mesh>
@@ -533,7 +707,6 @@ function LionSavannaHabitat() {
       <BushCluster position={[-1.32, 0, -0.68]} scale={0.7} tint="#6B7E2D" highlight="#8A9C3F" />
       <BushCluster position={[1.32, 0, -0.76]} scale={0.62} tint="#6B7E2D" highlight="#8A9C3F" />
 
-      {/* Foreground: Swaying golden-olive savanna grass tufts & pebbles */}
       <GrassCluster position={[-1.46, 0, -0.25]} scale={0.95} color="#7A8F2A" tipColor="#C4A63B" swayPhase={0.2} />
       <GrassCluster position={[-0.78, 0, -1.24]} scale={1.08} color="#8B9E34" tipColor="#D1AE41" swayPhase={1.1} />
       <GrassCluster position={[0.04, 0, -1.38]} scale={0.9} color="#7A8F2A" tipColor="#B79E38" swayPhase={2.2} />
@@ -545,25 +718,53 @@ function LionSavannaHabitat() {
 }
 
 function HorseMeadowHabitat() {
-  const { ridgeHill, boulder, fenceBeam, fencePost } = getEnvironmentGeometries();
+  const { boulder, fenceBeam, fencePost } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
-  const groundMap = getGroundTexture();
   const woodMap = getWoodTexture();
 
   return (
     <group>
-      {/* Background: Soft rolling sunlit green meadow hills */}
-      <mesh geometry={ridgeHill} position={[-4.2, -0.32, -8.4]} scale={[1.3, 0.9, 1.0]}>
-        <meshStandardMaterial color="#67AE5C" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[4.0, -0.34, -8.8]} scale={[1.42, 0.96, 1.0]}>
-        <meshStandardMaterial color="#559C4D" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[0.2, -0.38, -11.2]} scale={[1.7, 1.02, 1.0]}>
-        <meshStandardMaterial color="#7CBC70" map={groundMap} roughness={0.92} />
-      </mesh>
+      {/* Continuous sunlit emerald meadow floor + soft rolling hills */}
+      <PanoramaFloor color="#7CC464" innerRingColor="#70B858" />
+      <HorizonSun position={[-4.8, 4.0, -15.6]} scale={1.0} />
 
-      {/* Midground: Individual branched meadow oaks + delicate back paddock fence */}
+      <GroundedHill x={-6.4} z={-8.8} sx={5.8} sy={2.05} sz={3.4} color="#61AB56" />
+      <GroundedHill x={6.2} z={-9.0} sx={6.0} sy={2.15} sz={3.5} color="#4F9948" />
+      <GroundedHill x={0.2} z={-12.6} sx={7.8} sy={1.85} sz={3.4} color="#72B864" />
+      <GroundedHill x={-10.0} z={-6.2} sx={4.2} sy={1.5} sz={3.0} color="#5BA450" />
+      <GroundedHill x={10.0} z={-6.4} sx={4.4} sy={1.55} sz={3.0} color="#539D49" />
+
+      {/* Panoramic paddock fence & scattered distant meadow oaks */}
+      <WoodlandTree position={[-4.6, WORLD_GROUND_Y - 0.02, -4.8]} scale={1.2} leafTone="#3C8D47" accentTone="#5EB363" darkTone="#296633" />
+      <WoodlandTree position={[-7.2, WORLD_GROUND_Y - 0.02, -5.8]} scale={1.32} leafTone="#357F41" accentTone="#57A85C" darkTone="#245C2E" />
+      <WoodlandTree position={[4.5, WORLD_GROUND_Y - 0.02, -5.0]} scale={1.16} leafTone="#3C8D47" accentTone="#5EB363" darkTone="#296633" />
+      <WoodlandTree position={[7.4, WORLD_GROUND_Y - 0.02, -6.2]} scale={1.28} leafTone="#357F41" accentTone="#57A85C" darkTone="#245C2E" />
+      <WoodlandTree position={[-2.8, WORLD_GROUND_Y - 0.02, -8.0]} scale={1.24} leafTone="#3C8D47" accentTone="#5EB363" darkTone="#296633" />
+      {[
+        { pos: [-3.4, WORLD_GROUND_Y + 0.24, -3.9], rotY: 0.22 },
+        { pos: [-2.4, WORLD_GROUND_Y + 0.24, -4.15], rotY: 0.14 },
+        { pos: [2.5, WORLD_GROUND_Y + 0.24, -4.1], rotY: -0.15 },
+        { pos: [3.5, WORLD_GROUND_Y + 0.24, -3.85], rotY: -0.25 },
+      ].map((seg, idx) => (
+        <group key={idx} position={seg.pos} rotation={[0, seg.rotY, 0]} scale={1.45}>
+          <mesh geometry={fencePost} position={[-0.32, 0, 0]} castShadow>
+            <meshStandardMaterial color="#8A5A32" map={woodMap} roughness={0.88} />
+          </mesh>
+          <mesh geometry={fencePost} position={[0.32, 0, 0]} castShadow>
+            <meshStandardMaterial color="#8A5A32" map={woodMap} roughness={0.88} />
+          </mesh>
+          <mesh geometry={fenceBeam} position={[0, 0.08, 0]} castShadow>
+            <meshStandardMaterial color="#A87446" map={woodMap} roughness={0.86} />
+          </mesh>
+          <mesh geometry={fenceBeam} position={[0, -0.05, 0]} castShadow>
+            <meshStandardMaterial color="#A87446" map={woodMap} roughness={0.86} />
+          </mesh>
+        </group>
+      ))}
+      <BushCluster position={[-4.0, WORLD_GROUND_Y, -3.4]} scale={1.1} tint="#357F41" highlight="#55AA5A" />
+      <BushCluster position={[4.1, WORLD_GROUND_Y, -3.5]} scale={1.08} tint="#357F41" highlight="#55AA5A" />
+
+      {/* On-platform oaks, fence, grass & wildflowers */}
       <WoodlandTree position={[-1.4, 0, -0.92]} scale={0.88} leafTone="#3C8D47" accentTone="#5EB363" darkTone="#296633" />
       <WoodlandTree position={[1.42, 0, -0.96]} scale={0.8} leafTone="#3C8D47" accentTone="#5EB363" darkTone="#296633" />
       <group position={[-0.45, 0.19, -1.36]} rotation={[0, 0.12, 0]}>
@@ -585,7 +786,6 @@ function HorseMeadowHabitat() {
         <meshStandardMaterial color="#9CA3AF" map={stoneMap} roughness={0.88} flatShading />
       </mesh>
 
-      {/* Foreground: Lush green grass tufts & colorful wildflower drifts */}
       <GrassCluster position={[-1.36, 0, -0.25]} scale={0.96} color="#4B9B4A" tipColor="#7ED06D" swayPhase={0.5} />
       <GrassCluster position={[0.35, 0, -1.34]} scale={1.0} color="#4B9B4A" tipColor="#7ED06D" swayPhase={1.8} />
       <GrassCluster position={[1.38, 0, -0.22]} scale={0.94} color="#3D8A3E" tipColor="#6EBE5F" swayPhase={2.9} />
@@ -687,21 +887,46 @@ export function DesertHabitat() {
 
   return (
     <group>
-      {/* Background: Sweeping sand dunes + distant terracotta desert mountains/mesas */}
-      <mesh geometry={ridgeHill} position={[-4.8, -0.35, -8.8]} scale={[1.45, 0.85, 1.0]}>
-        <meshStandardMaterial color="#DDA955" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[4.6, -0.35, -9.2]} scale={[1.48, 0.92, 1.0]}>
-        <meshStandardMaterial color="#D19544" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={mesaButte} position={[-2.2, 0.48, -11.4]} scale={[1.85, 1.25, 1.05]}>
-        <meshStandardMaterial color="#C87E49" map={stoneMap} roughness={0.92} flatShading />
-      </mesh>
-      <mesh geometry={mesaButte} position={[2.6, 0.36, -12.0]} scale={[1.5, 0.96, 0.92]}>
-        <meshStandardMaterial color="#B56E3E" map={stoneMap} roughness={0.92} flatShading />
-      </mesh>
+      {/* Continuous golden desert sand sea stretching smoothly to warm fog horizon */}
+      <PanoramaFloor color="#EDC882" innerRingColor="#E5BB6C" />
+      <HorizonSun position={[-4.9, 3.8, -15.4]} coreColor="#FEF08A" haloColor="#FDE68A" scale={1.16} />
 
-      {/* Midground: Sculpted sand dunes + sandstone outcrops + cacti */}
+      {/* Layered sweeping SOLID sand dunes encircling the panorama (NO floating wings!) */}
+      <GroundedHill x={-6.4} z={-7.8} sx={6.2} sy={1.75} sz={3.6} color="#E6B662" />
+      <GroundedHill x={6.4} z={-8.2} sx={6.4} sy={1.9} sz={3.8} color="#DDA64D" />
+      <GroundedHill x={-1.0} z={-11.8} sx={8.2} sy={1.65} sz={4.0} color="#EBC06F" />
+      <GroundedHill x={-10.2} z={-5.8} sx={4.6} sy={1.45} sz={3.4} color="#DAA24A" />
+      <GroundedHill x={10.2} z={-6.0} sx={4.8} sy={1.55} sz={3.4} color="#D49842" />
+
+      {/* Grounded terracotta desert mesas seated deep into the dunes */}
+      <GroundedMesa x={-3.6} z={-11.4} sx={2.25} sy={1.75} sz={1.1} color="#CC7F48" />
+      <GroundedMesa x={3.8} z={-12.2} sx={1.95} sy={1.45} sz={1.0} color="#BA6F3D" />
+      <GroundedMesa x={-0.2} z={-14.2} sx={1.65} sy={1.1} sz={0.95} color="#D48B56" />
+
+      {/* Distant desert oasis pool & date palms off on right midground */}
+      <group position={[4.6, WORLD_GROUND_Y + 0.015, -5.2]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[1.35, 0.85, 1]}>
+          <circleGeometry args={[1.05, 24]} />
+          <meshStandardMaterial color="#38BDF8" roughness={0.22} />
+        </mesh>
+        <TropicalTree position={[0.92, -0.02, -0.35]} scale={1.15} />
+        <TropicalTree position={[-0.78, -0.02, -0.62]} scale={0.96} flip={-1} />
+      </group>
+
+      {/* Midground panorama cacti & red sandstone outcrops */}
+      <SaguaroCactus position={[-4.2, WORLD_GROUND_Y - 0.02, -3.6]} scale={1.75} rotationY={0.4} />
+      <SaguaroCactus position={[-6.0, WORLD_GROUND_Y - 0.02, -4.8]} scale={2.0} rotationY={-0.2} />
+      <SaguaroCactus position={[7.2, WORLD_GROUND_Y - 0.02, -5.4]} scale={1.85} rotationY={0.25} />
+      <mesh geometry={boulder} position={[-3.3, WORLD_GROUND_Y + 0.14, -3.4]} scale={[2.6, 1.35, 1.8]} receiveShadow>
+        <meshStandardMaterial color="#C2743D" map={stoneMap} roughness={0.9} flatShading />
+      </mesh>
+      <mesh geometry={boulder} position={[3.2, WORLD_GROUND_Y + 0.1, -3.6]} scale={[2.2, 1.1, 1.5]} receiveShadow>
+        <meshStandardMaterial color="#AD6333" map={stoneMap} roughness={0.9} flatShading />
+      </mesh>
+      <DesertAgave position={[-2.6, WORLD_GROUND_Y, -3.2]} scale={1.15} />
+      <DesertAgave position={[2.8, WORLD_GROUND_Y, -3.3]} scale={1.08} />
+
+      {/* On-platform sculpted dunes, sandstone outcrops, cacti & desert agave */}
       <mesh geometry={duneMound} position={[-0.82, -0.02, -0.96]} rotation={[0, 0.32, 0]} receiveShadow>
         <meshStandardMaterial color="#EFC97D" map={groundMap} roughness={0.92} />
       </mesh>
@@ -718,7 +943,6 @@ export function DesertHabitat() {
       <SaguaroCactus position={[-1.36, 0, -0.78]} scale={1.12} rotationY={0.25} />
       <SaguaroCactus position={[1.34, 0, -0.84]} scale={0.92} rotationY={-0.3} />
 
-      {/* Foreground: Desert agave plants, pebbles & warm dust motes */}
       <DesertAgave position={[-0.48, 0, -1.32]} scale={0.82} />
       <DesertAgave position={[0.56, 0, -1.26]} scale={0.74} />
       <InstancedGroundScatter items={desertPebbles} geometry={pebbleTiny} color="#B56E3E" roughness={0.9} />
@@ -805,23 +1029,65 @@ export function OceanHabitat() {
 
   return (
     <group>
-      {/* Background: Deep blue underwater canyon ridges + subtle diagonal sunbeam rays */}
-      <mesh geometry={ridgeHill} position={[-4.0, -0.45, -8.5]} scale={[1.4, 1.1, 1.0]}>
-        <meshStandardMaterial color="#0369A1" map={waterMap} roughness={0.86} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[3.8, -0.48, -9.2]} scale={[1.5, 1.2, 1.0]}>
-        <meshStandardMaterial color="#075985" map={waterMap} roughness={0.86} />
-      </mesh>
-      {[-1.6, 0.2, 1.8].map((rx, idx) => (
+      {/* Continuous bright sandy-cerulean seabed + sunlit water surface glow above */}
+      <PanoramaFloor color="#1E82B8" innerRingColor="#2994CC" />
+      <HorizonSun position={[0.2, 4.4, -14.8]} coreColor="#E0F2FE" haloColor="#BAE6FD" scale={1.45} />
+
+      {/* Solid undulating underwater canyon ridges */}
+      <GroundedHill x={-6.4} z={-8.4} sx={5.6} sy={2.4} sz={3.6} color="#0E6BA0" flatShading />
+      <GroundedHill x={6.4} z={-8.8} sx={6.0} sy={2.6} sz={3.8} color="#0B5C8C" flatShading />
+      <GroundedHill x={-0.4} z={-12.6} sx={8.0} sy={2.1} sz={3.8} color="#1274AB" flatShading />
+      <GroundedHill x={-9.8} z={-5.8} sx={4.4} sy={1.8} sz={3.2} color="#09527E" flatShading />
+      <GroundedHill x={9.8} z={-6.0} sx={4.6} sy={1.9} sz={3.2} color="#09527E" flatShading />
+
+      {/* Panoramic diagonal sunlit god-ray shafts streaming down through water */}
+      {[-3.6, -1.5, 0.4, 2.3, 4.0].map((rx, idx) => (
         <mesh
           key={idx}
           geometry={rayPlane}
-          position={[rx, 1.9, -4.6]}
-          rotation={[0, 0, -0.24]}
+          position={[rx, 2.2, -5.2 - (idx % 2) * 1.4]}
+          rotation={[0, 0, -0.22]}
+          scale={[1.25, 1.45, 1]}
         >
           <meshBasicMaterial color="#BAE6FD" transparent opacity={0.14} depthWrite={false} side={THREE.DoubleSide} />
         </mesh>
       ))}
+
+      {/* Distant flanking kelp curtains & coral reef outcrops */}
+      <mesh geometry={kelpRibbon} position={[-4.2, WORLD_GROUND_Y, -4.2]} scale={2.4}>
+        <meshStandardMaterial color="#0E9F6E" roughness={0.72} />
+      </mesh>
+      <mesh geometry={kelpRibbon} position={[-3.6, WORLD_GROUND_Y, -4.8]} scale={[2.0, 1.9, 2.0]} rotation={[0, 0.9, 0]}>
+        <meshStandardMaterial color="#10B981" roughness={0.72} />
+      </mesh>
+      <mesh geometry={kelpRibbon} position={[4.1, WORLD_GROUND_Y, -4.4]} scale={2.3} rotation={[0, -0.6, 0]}>
+        <meshStandardMaterial color="#0D8C63" roughness={0.72} />
+      </mesh>
+      <mesh geometry={kelpRibbon} position={[3.5, WORLD_GROUND_Y, -5.0]} scale={[1.9, 1.8, 1.9]} rotation={[0, 0.5, 0]}>
+        <meshStandardMaterial color="#2CA67B" roughness={0.72} />
+      </mesh>
+      <mesh geometry={boulder} position={[-3.3, WORLD_GROUND_Y + 0.14, -3.5]} scale={[2.5, 1.3, 1.7]} receiveShadow>
+        <meshStandardMaterial color="#335C7A" map={stoneMap} roughness={0.86} flatShading />
+      </mesh>
+      <mesh geometry={boulder} position={[3.4, WORLD_GROUND_Y + 0.12, -3.7]} scale={[2.4, 1.15, 1.6]} receiveShadow>
+        <meshStandardMaterial color="#2B4E6B" map={stoneMap} roughness={0.86} flatShading />
+      </mesh>
+      <group position={[-3.1, WORLD_GROUND_Y + 0.3, -3.2]} scale={2.1}>
+        <mesh geometry={coralBranch} position={[0, 0.12, 0]} rotation={[0, 0, 0.18]}>
+          <meshStandardMaterial color="#E96A7E" roughness={0.68} />
+        </mesh>
+        <mesh geometry={coralBranch} position={[-0.08, 0.08, 0.04]} rotation={[0.2, 0, 0.55]} scale={0.78}>
+          <meshStandardMaterial color="#F7A1AF" roughness={0.68} />
+        </mesh>
+      </group>
+      <group position={[3.2, WORLD_GROUND_Y + 0.28, -3.4]} scale={2.0}>
+        <mesh geometry={coralBranch} position={[0, 0.12, 0]} rotation={[0, 0, -0.16]}>
+          <meshStandardMaterial color="#F59E6B" roughness={0.68} />
+        </mesh>
+        <mesh geometry={coralBranch} position={[0.08, 0.08, 0.04]} rotation={[0.15, 0, -0.5]} scale={0.75}>
+          <meshStandardMaterial color="#FB923C" roughness={0.68} />
+        </mesh>
+      </group>
 
       {/* Midground: Sandy seabed drifts, coral reefs, kelp forests & rocks */}
       <mesh geometry={duneMound} position={[-0.86, -0.02, -0.98]} rotation={[0, 0.3, 0]} receiveShadow>
@@ -901,7 +1167,7 @@ const ARCTIC_FLAKES = [
 
 export function ArcticHabitat() {
   const snowRef = useRef();
-  const { icePrism, duneMound, ridgeHill, mountainPeak, snowCap, sphere } = getEnvironmentGeometries();
+  const { icePrism, duneMound, sphere } = getEnvironmentGeometries();
   const waterMap = getWaterTexture();
 
   useFrame(({ clock }) => {
@@ -916,27 +1182,41 @@ export function ArcticHabitat() {
 
   return (
     <group>
-      {/* Background: Cool blue-slate snowy mountain peaks & glacial ridges */}
-      <mesh geometry={ridgeHill} position={[-4.6, -0.36, -8.8]} scale={[1.3, 0.9, 1.0]}>
-        <meshStandardMaterial color="#CBE4F7" roughness={0.86} />
+      {/* Continuous pale-blue Arctic snow plain stretching smoothly to polar horizon */}
+      <PanoramaFloor color="#DDECF7" innerRingColor="#CFE4F4" />
+      <HorizonSun position={[-4.8, 3.85, -15.6]} coreColor="#FFFFFF" haloColor="#E0F2FE" scale={1.1} />
+
+      {/* Solid glacial snowdrift hills encircling the horizon */}
+      <GroundedHill x={-6.4} z={-8.4} sx={6.0} sy={1.9} sz={3.6} color="#CAE3F5" />
+      <GroundedHill x={6.4} z={-8.8} sx={6.2} sy={2.05} sz={3.8} color="#B8D9F0" />
+      <GroundedHill x={-0.6} z={-12.6} sx={8.2} sy={1.7} sz={3.8} color="#D2E7F7" />
+      <GroundedHill x={-10.0} z={-6.0} sx={4.6} sy={1.6} sz={3.2} color="#C0DCF0" />
+      <GroundedHill x={10.0} z={-6.2} sx={4.8} sy={1.7} sz={3.2} color="#B5D4EC" />
+
+      {/* Grounded snow-capped Arctic mountain peaks seated deep into the terrain */}
+      <GroundedPeak x={-5.4} z={-11.2} sx={2.2} sy={2.25} />
+      <GroundedPeak x={-2.2} z={-12.2} sx={1.9} sy={2.0} rockColor="#85A9C7" />
+      <GroundedPeak x={1.4} z={-12.8} sx={2.4} sy={2.5} rockColor="#7BA1C2" />
+      <GroundedPeak x={4.8} z={-11.8} sx={2.0} sy={2.1} rockColor="#8FB4D1" />
+      <GroundedPeak x={8.0} z={-10.8} sx={1.8} sy={1.85} rockColor="#85A9C7" />
+
+      {/* Distant frozen glacial fjord lagoon & flanking icebergs */}
+      <mesh position={[4.6, WORLD_GROUND_Y + 0.015, -5.0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.8, 0.9, 1]}>
+        <circleGeometry args={[1.35, 24]} />
+        <meshStandardMaterial color="#7DD3FC" map={waterMap} roughness={0.28} />
       </mesh>
-      <mesh geometry={ridgeHill} position={[4.6, -0.36, -9.2]} scale={[1.38, 0.95, 1.0]}>
-        <meshStandardMaterial color="#B7DAF2" roughness={0.86} />
+      <mesh geometry={icePrism} position={[-4.2, WORLD_GROUND_Y + 0.95, -4.4]} scale={[2.2, 2.3, 1.9]} rotation={[0, 0.4, 0.05]}>
+        <meshStandardMaterial color="#93C5FD" roughness={0.34} flatShading />
       </mesh>
-      {[
-        { x: -3.2, z: -11.4, sx: 1.5, sy: 1.55 },
-        { x: 0.4, z: -12.6, sx: 1.7, sy: 1.75 },
-        { x: 3.4, z: -11.8, sx: 1.4, sy: 1.42 },
-      ].map((m, i) => (
-        <group key={i} position={[m.x, 0.6, m.z]}>
-          <mesh geometry={mountainPeak} scale={[m.sx, m.sy, m.sx * 0.7]}>
-            <meshStandardMaterial color="#8FB4D1" roughness={0.88} flatShading />
-          </mesh>
-          <mesh geometry={snowCap} position={[0, m.sy * 0.66, 0]} scale={[m.sx, m.sy, m.sx * 0.7]}>
-            <meshStandardMaterial color="#F1F7FC" roughness={0.84} flatShading />
-          </mesh>
-        </group>
-      ))}
+      <mesh geometry={icePrism} position={[-3.3, WORLD_GROUND_Y + 0.58, -4.0]} scale={[1.5, 1.45, 1.3]} rotation={[0.06, -0.3, -0.08]}>
+        <meshStandardMaterial color="#BAE6FD" roughness={0.32} flatShading />
+      </mesh>
+      <mesh geometry={icePrism} position={[4.1, WORLD_GROUND_Y + 0.85, -4.6]} scale={[2.0, 2.1, 1.7]} rotation={[0, -0.45, -0.06]}>
+        <meshStandardMaterial color="#93C5FD" roughness={0.34} flatShading />
+      </mesh>
+      <mesh geometry={icePrism} position={[5.6, WORLD_GROUND_Y + 0.65, -5.8]} scale={[1.8, 1.6, 1.5]} rotation={[0.04, 0.35, 0.06]}>
+        <meshStandardMaterial color="#E0F2FE" roughness={0.3} flatShading />
+      </mesh>
 
       {/* Midground: Glacial blue-white snowdrifts + wide crystal ice spires */}
       <mesh geometry={duneMound} position={[-0.86, -0.01, -0.98]} rotation={[0, 0.35, 0]} receiveShadow>
@@ -984,9 +1264,8 @@ export function ArcticHabitat() {
 
 export function TropicalForestHabitat() {
   const vinesRef = useRef();
-  const { vineStrand, ridgeHill, boulder, sphere } = getEnvironmentGeometries();
+  const { vineStrand, boulder, sphere } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
-  const groundMap = getGroundTexture();
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -998,17 +1277,29 @@ export function TropicalForestHabitat() {
 
   return (
     <group>
-      {/* Background: Staggered rainforest ridges receding into mist (zero giant wall!) */}
-      <mesh geometry={ridgeHill} position={[-4.6, -0.34, -8.8]} scale={[1.38, 1.0, 1.0]}>
-        <meshStandardMaterial color="#27824A" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[4.5, -0.36, -9.4]} scale={[1.45, 1.05, 1.0]}>
-        <meshStandardMaterial color="#1F6D3D" map={groundMap} roughness={0.92} />
-      </mesh>
-      <WoodlandTree position={[-3.2, -0.05, -6.2]} scale={1.0} leafTone="#227B43" accentTone="#3FA360" darkTone="#17562E" />
-      <TropicalTree position={[3.3, -0.05, -6.0]} scale={0.95} flip={-1} />
+      {/* Continuous lush emerald rainforest floor + misty layered jungle hills */}
+      <PanoramaFloor color="#3D8A4D" innerRingColor="#459454" />
+      <HorizonSun position={[4.6, 4.1, -15.6]} coreColor="#FEF9C3" haloColor="#A7F3D0" scale={1.0} />
 
-      {/* Midground: Distinct curved Tropical Palms + branched Rainforest Tree wide on sides */}
+      <GroundedHill x={-6.4} z={-8.4} sx={6.0} sy={2.35} sz={3.6} color="#27824A" />
+      <GroundedHill x={6.4} z={-8.8} sx={6.2} sy={2.45} sz={3.8} color="#1F6D3D" />
+      <GroundedHill x={0.0} z={-12.8} sx={8.2} sy={2.15} sz={3.8} color="#2E8B52" />
+      <GroundedHill x={-10.0} z={-6.0} sx={4.6} sy={1.9} sz={3.2} color="#1D6639" />
+      <GroundedHill x={10.0} z={-6.2} sx={4.8} sy={2.0} sz={3.2} color="#1D6639" />
+
+      {/* Panoramic individual Palms & Rainforest Trees (airy clearing behind Monkey's face!) */}
+      <TropicalTree position={[-4.2, WORLD_GROUND_Y - 0.02, -4.4]} scale={1.38} />
+      <WoodlandTree position={[-6.8, WORLD_GROUND_Y - 0.02, -5.6]} scale={1.45} leafTone="#227B43" accentTone="#3FA360" darkTone="#17562E" />
+      <WoodlandTree position={[4.2, WORLD_GROUND_Y - 0.02, -4.6]} scale={1.35} leafTone="#21783F" accentTone="#40A35C" darkTone="#17542C" />
+      <TropicalTree position={[6.8, WORLD_GROUND_Y - 0.02, -5.8]} scale={1.42} flip={-1} />
+      <WoodlandTree position={[-2.8, WORLD_GROUND_Y - 0.02, -7.8]} scale={1.4} leafTone="#227B43" accentTone="#3FA360" darkTone="#17562E" />
+      <TropicalTree position={[3.0, WORLD_GROUND_Y - 0.02, -8.2]} scale={1.34} flip={-1} />
+      <FernCluster position={[-3.3, WORLD_GROUND_Y, -3.2]} scale={1.8} swayPhase={0.8} />
+      <FernCluster position={[3.4, WORLD_GROUND_Y, -3.4]} scale={1.75} swayPhase={2.2} />
+      <BushCluster position={[-4.8, WORLD_GROUND_Y, -3.6]} scale={1.35} tint="#1E6B38" highlight="#349454" />
+      <BushCluster position={[4.9, WORLD_GROUND_Y, -3.8]} scale={1.3} tint="#1E6B38" highlight="#349454" />
+
+      {/* On-platform curved Tropical Palms + Rainforest Tree wide on sides */}
       <TropicalTree position={[-1.42, 0, -0.9]} scale={0.9} />
       <WoodlandTree position={[1.4, 0, -0.94]} scale={0.86} leafTone="#21783F" accentTone="#40A35C" darkTone="#17542C" />
 
@@ -1056,10 +1347,9 @@ export function TropicalForestHabitat() {
 
 export function AfricanSavannaHabitat() {
   const rippleRef = useRef();
-  const { ridgeHill, mesaButte, boulder } = getEnvironmentGeometries();
+  const { boulder } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
   const waterMap = getWaterTexture();
-  const groundMap = getGroundTexture();
 
   useFrame(({ clock }) => {
     if (!rippleRef.current) return;
@@ -1069,18 +1359,36 @@ export function AfricanSavannaHabitat() {
 
   return (
     <group>
-      {/* Background: Wide golden plains & flat-topped savanna mesa horizon */}
-      <mesh geometry={ridgeHill} position={[-4.8, -0.32, -8.8]} scale={[1.4, 0.78, 1.0]}>
-        <meshStandardMaterial color="#B5AC5C" map={groundMap} roughness={0.94} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[4.6, -0.34, -9.4]} scale={[1.45, 0.84, 1.0]}>
-        <meshStandardMaterial color="#9BA64D" map={groundMap} roughness={0.94} />
-      </mesh>
-      <mesh geometry={mesaButte} position={[1.4, 0.28, -12.0]} scale={[1.8, 0.78, 0.95]}>
-        <meshStandardMaterial color="#B89F72" map={stoneMap} roughness={0.94} flatShading />
+      {/* Continuous wide amber-green savanna plains */}
+      <PanoramaFloor color="#C1BC66" innerRingColor="#B5AF59" />
+      <HorizonSun position={[-5.2, 3.85, -15.6]} coreColor="#FDE68A" haloColor="#FEF3C7" scale={1.14} />
+
+      {/* Grounded rolling savanna horizon hills & flat-topped mesas */}
+      <GroundedHill x={-6.4} z={-8.8} sx={6.0} sy={1.55} sz={3.4} color="#B5AC5C" />
+      <GroundedHill x={6.4} z={-9.2} sx={6.2} sy={1.7} sz={3.6} color="#9BA64D" />
+      <GroundedHill x={0.4} z={-13.2} sx={8.0} sy={1.38} sz={3.6} color="#BEB866" />
+      <GroundedHill x={-10.2} z={-6.2} sx={4.6} sy={1.3} sz={3.2} color="#ABA455" />
+      <GroundedHill x={10.2} z={-6.4} sx={4.6} sy={1.35} sz={3.2} color="#9CA34F" />
+      <GroundedMesa x={-3.6} z={-12.4} sx={1.8} sy={1.25} sz={0.95} color="#B89F72" />
+      <GroundedMesa x={3.2} z={-12.6} sx={2.2} sy={1.45} sz={1.0} color="#C4A673" />
+
+      {/* Distant wide river pool shimmering along right savanna plain */}
+      <mesh position={[4.8, WORLD_GROUND_Y + 0.014, -5.2]} rotation={[-Math.PI / 2, 0, 0]} scale={[2.1, 0.85, 1]}>
+        <circleGeometry args={[1.1, 24]} />
+        <meshStandardMaterial color="#38BDF8" map={waterMap} roughness={0.22} />
       </mesh>
 
-      {/* Midground: Spaced umbrella Acacia trees + clear sky behind Elephant */}
+      {/* Panoramic branched Acacia trees framing left & right */}
+      <AcaciaTree position={[-4.2, WORLD_GROUND_Y - 0.02, -4.4]} scale={1.22} />
+      <AcaciaTree position={[-6.8, WORLD_GROUND_Y - 0.02, -5.8]} scale={1.34} flip={-1} />
+      <AcaciaTree position={[4.2, WORLD_GROUND_Y - 0.02, -4.6]} scale={1.18} flip={-1} />
+      <AcaciaTree position={[7.0, WORLD_GROUND_Y - 0.02, -6.0]} scale={1.32} />
+      <AcaciaTree position={[-2.8, WORLD_GROUND_Y - 0.02, -8.2]} scale={1.28} />
+      <AcaciaTree position={[3.0, WORLD_GROUND_Y - 0.02, -8.4]} scale={1.22} flip={-1} />
+      <BushCluster position={[-3.6, WORLD_GROUND_Y, -3.2]} scale={1.15} tint="#6B7E2D" highlight="#8A9C3F" />
+      <BushCluster position={[3.7, WORLD_GROUND_Y, -3.4]} scale={1.12} tint="#6B7E2D" highlight="#8A9C3F" />
+
+      {/* On-platform Acacia trees + clear sky behind Elephant */}
       <AcaciaTree position={[-1.44, 0, -0.92]} scale={0.88} />
       <AcaciaTree position={[1.44, 0, -0.98]} scale={0.8} flip={-1} />
       <BushCluster position={[1.28, 0, -0.78]} scale={0.68} tint="#6B7E2D" highlight="#8A9C3F" />
@@ -1123,26 +1431,35 @@ function Mushroom({ position, scale = 1 }) {
 }
 
 function FoxWoodlandHabitat() {
-  const { ridgeHill, boulder, fallenLog } = getEnvironmentGeometries();
+  const { boulder, fallenLog } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
-  const groundMap = getGroundTexture();
   const barkMap = getBarkTexture();
 
   return (
     <group>
-      {/* Background: Soft layered forest hills */}
-      <mesh geometry={ridgeHill} position={[-4.5, -0.34, -8.8]} scale={[1.38, 0.96, 1.0]}>
-        <meshStandardMaterial color="#3A7D44" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[4.4, -0.36, -9.2]} scale={[1.45, 1.02, 1.0]}>
-        <meshStandardMaterial color="#2D6A38" map={groundMap} roughness={0.92} />
-      </mesh>
+      {/* Continuous mossy woodland clearing + layered forest hills */}
+      <PanoramaFloor color="#4C8245" innerRingColor="#568E4E" />
+      <HorizonSun position={[-4.8, 4.1, -15.6]} coreColor="#FEF08A" haloColor="#DCFCE7" scale={0.95} />
 
-      {/* Midground: Individual Pine + branched Oak trees + Fallen Mossy Log */}
+      <GroundedHill x={-6.4} z={-8.4} sx={6.0} sy={2.15} sz={3.6} color="#3A7D44" />
+      <GroundedHill x={6.4} z={-8.8} sx={6.2} sy={2.3} sz={3.8} color="#2D6A38" />
+      <GroundedHill x={0.0} z={-12.6} sx={8.0} sy={1.9} sz={3.6} color="#458A4A" />
+      <GroundedHill x={-10.0} z={-6.0} sx={4.6} sy={1.75} sz={3.2} color="#31703B" />
+      <GroundedHill x={10.0} z={-6.2} sx={4.8} sy={1.8} sz={3.2} color="#2A6234" />
+
+      {/* Panoramic Pine & branched Oak woodland ring */}
+      <WoodlandTree position={[-4.2, WORLD_GROUND_Y - 0.02, -4.4]} scale={1.32} isPine />
+      <WoodlandTree position={[-6.8, WORLD_GROUND_Y - 0.02, -5.6]} scale={1.4} />
+      <WoodlandTree position={[4.1, WORLD_GROUND_Y - 0.02, -4.6]} scale={1.28} />
+      <WoodlandTree position={[6.8, WORLD_GROUND_Y - 0.02, -5.8]} scale={1.42} isPine />
+      <WoodlandTree position={[-2.9, WORLD_GROUND_Y - 0.02, -7.8]} scale={1.34} isPine />
+      <WoodlandTree position={[3.0, WORLD_GROUND_Y - 0.02, -8.2]} scale={1.3} />
+      <BushCluster position={[-3.6, WORLD_GROUND_Y, -3.2]} scale={1.22} />
+      <BushCluster position={[3.6, WORLD_GROUND_Y, -3.4]} scale={1.18} />
+
+      {/* On-platform Individual Pine + branched Oak trees + Fallen Mossy Log */}
       <WoodlandTree position={[-1.42, 0, -0.92]} scale={0.94} isPine />
       <WoodlandTree position={[1.4, 0, -0.94]} scale={0.88} />
-      <WoodlandTree position={[-2.9, -0.04, -5.8]} scale={0.92} isPine />
-      <WoodlandTree position={[3.0, -0.04, -6.2]} scale={0.86} />
 
       <group position={[-0.78, 0.09, -1.16]}>
         <mesh geometry={fallenLog} castShadow receiveShadow>
@@ -1169,9 +1486,8 @@ function FoxWoodlandHabitat() {
 }
 
 function SquirrelOakForestHabitat() {
-  const { ridgeHill, boulder, tallNestBranch, dreyBowl, fallenLeaf } = getEnvironmentGeometries();
+  const { boulder, tallNestBranch, dreyBowl, fallenLeaf } = getEnvironmentGeometries();
   const stoneMap = getStoneTexture();
-  const groundMap = getGroundTexture();
   const barkMap = getBarkTexture();
   const wovenMap = getWovenTexture();
 
@@ -1200,15 +1516,27 @@ function SquirrelOakForestHabitat() {
 
   return (
     <group>
-      {/* Background: Warm golden-green autumn forest hills */}
-      <mesh geometry={ridgeHill} position={[-4.5, -0.34, -8.8]} scale={[1.38, 0.96, 1.0]}>
-        <meshStandardMaterial color="#6B8E38" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[4.5, -0.36, -9.2]} scale={[1.45, 1.0, 1.0]}>
-        <meshStandardMaterial color="#587A30" map={groundMap} roughness={0.92} />
-      </mesh>
+      {/* Continuous golden-olive autumn oak forest floor + layered hills */}
+      <PanoramaFloor color="#889347" innerRingColor="#7C883E" />
+      <HorizonSun position={[5.0, 4.0, -15.6]} coreColor="#FDE68A" haloColor="#FEF3C7" scale={1.0} />
 
-      {/* Midground: Tall Oak Trees with VISIBLE Woven Tree Nest (Drey) perched on side branch */}
+      <GroundedHill x={-6.4} z={-8.4} sx={6.0} sy={2.15} sz={3.6} color="#6B8E38" />
+      <GroundedHill x={6.4} z={-8.8} sx={6.2} sy={2.25} sz={3.8} color="#587A30" />
+      <GroundedHill x={0.0} z={-12.6} sx={8.0} sy={1.9} sz={3.6} color="#78943A" />
+      <GroundedHill x={-10.0} z={-6.0} sx={4.6} sy={1.7} sz={3.2} color="#648332" />
+      <GroundedHill x={10.0} z={-6.2} sx={4.8} sy={1.75} sz={3.2} color="#5D782C" />
+
+      {/* Panoramic golden & russet autumn oaks encircling the clearing */}
+      <WoodlandTree position={[-4.2, WORLD_GROUND_Y - 0.02, -4.5]} scale={1.32} leafTone="#8A7A2C" accentTone="#C98E2B" darkTone="#5E521C" />
+      <WoodlandTree position={[-6.8, WORLD_GROUND_Y - 0.02, -5.6]} scale={1.4} leafTone="#9E622B" accentTone="#D18A36" darkTone="#6E411A" />
+      <WoodlandTree position={[4.2, WORLD_GROUND_Y - 0.02, -4.7]} scale={1.28} leafTone="#4E7E32" accentTone="#89A13B" darkTone="#355B21" />
+      <WoodlandTree position={[6.8, WORLD_GROUND_Y - 0.02, -5.8]} scale={1.38} leafTone="#6A8C2E" accentTone="#B78A2D" darkTone="#4B6620" />
+      <WoodlandTree position={[-2.9, WORLD_GROUND_Y - 0.02, -7.9]} scale={1.32} leafTone="#6A8C2E" accentTone="#C99632" darkTone="#4B6620" />
+      <WoodlandTree position={[3.0, WORLD_GROUND_Y - 0.02, -8.3]} scale={1.3} leafTone="#8F632C" accentTone="#C98A35" darkTone="#63421B" />
+      <BushCluster position={[-3.6, WORLD_GROUND_Y, -3.2]} scale={1.18} tint="#5E6E2A" highlight="#8A9936" />
+      <BushCluster position={[3.6, WORLD_GROUND_Y, -3.4]} scale={1.14} tint="#5E6E2A" highlight="#8A9936" />
+
+      {/* On-platform Tall Oak Trees with VISIBLE Woven Tree Nest (Drey) perched on side branch */}
       <WoodlandTree position={[-1.4, 0, -0.92]} scale={0.92} leafTone="#6A8C2E" accentTone="#B78A2D" darkTone="#4B6620" />
       <group position={[1.36, 0, -0.94]}>
         <WoodlandTree position={[0, 0, 0]} scale={0.96} leafTone="#4E7E32" accentTone="#89A13B" darkTone="#355B21" />
@@ -1244,33 +1572,70 @@ export function ForestHabitat({ animalId = 'fox' }) {
 /* ================= 9. FARM / GRASSLAND (COW) ================= */
 
 export function GrasslandFarmHabitat() {
-  const { ridgeHill, fenceBeam, fencePost, cylinder, twineBand } = getEnvironmentGeometries();
+  const { fenceBeam, fencePost, cylinder, twineBand, siloBody, siloRoof } = getEnvironmentGeometries();
   const woodMap = getWoodTexture();
   const hayMap = getHayTexture();
-  const groundMap = getGroundTexture();
 
   return (
     <group>
-      {/* Background: Rolling green pasture hills + tiny distant red barn silhouette */}
-      <mesh geometry={ridgeHill} position={[-4.4, -0.32, -8.6]} scale={[1.35, 0.92, 1.0]}>
-        <meshStandardMaterial color="#73B353" map={groundMap} roughness={0.92} />
-      </mesh>
-      <mesh geometry={ridgeHill} position={[4.2, -0.34, -9.0]} scale={[1.4, 0.96, 1.0]}>
-        <meshStandardMaterial color="#59A34E" map={groundMap} roughness={0.92} />
-      </mesh>
-      {/* Subtle distant farm barn on back-left hillside (keeps scene open & uncrowded!) */}
-      <group position={[-3.2, 0.0, -7.8]} rotation={[0, 0.35, 0]} scale={0.7}>
-        <mesh position={[0, 0.35, 0]}>
-          <boxGeometry args={[0.9, 0.7, 0.72]} />
+      {/* Continuous sunlit green farm pasture stretching to horizon */}
+      <PanoramaFloor color="#78BC5A" innerRingColor="#6DB250" />
+      <HorizonSun position={[5.2, 4.05, -15.6]} scale={1.02} />
+
+      {/* Grounded rolling green pasture hills */}
+      <GroundedHill x={-6.4} z={-8.6} sx={6.0} sy={2.05} sz={3.6} color="#68AD52" />
+      <GroundedHill x={6.2} z={-9.0} sx={6.2} sy={2.15} sz={3.8} color="#539A4A" />
+      <GroundedHill x={0.2} z={-12.8} sx={8.0} sy={1.85} sz={3.6} color="#74B55E" />
+      <GroundedHill x={-10.0} z={-6.2} sx={4.6} sy={1.55} sz={3.2} color="#5DA14C" />
+      <GroundedHill x={10.0} z={-6.4} sx={4.8} sy={1.6} sz={3.2} color="#4F9346" />
+
+      {/* Grounded red farm barn & cylindrical silo on back-left pasture */}
+      <group position={[-4.8, WORLD_GROUND_Y - 0.02, -6.8]} rotation={[0, 0.35, 0]} scale={1.15}>
+        <mesh position={[0, 0.45, 0]}>
+          <boxGeometry args={[1.3, 0.9, 1.0]} />
           <meshStandardMaterial color="#B53832" map={woodMap} roughness={0.86} />
         </mesh>
-        <mesh position={[0, 0.82, 0]} rotation={[0, Math.PI / 4, 0]}>
-          <coneGeometry args={[0.74, 0.42, 4]} />
+        <mesh position={[0, 1.06, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[1.04, 0.56, 4]} />
           <meshStandardMaterial color="#7D2622" roughness={0.84} />
+        </mesh>
+        {/* Cream barn door trim */}
+        <mesh position={[0, 0.32, 0.51]}>
+          <boxGeometry args={[0.42, 0.56, 0.04]} />
+          <meshStandardMaterial color="#FEF3C7" roughness={0.82} />
+        </mesh>
+        {/* Adjacent farm silo */}
+        <mesh geometry={siloBody} position={[1.02, 0.66, -0.1]}>
+          <meshStandardMaterial color="#CBD5E1" roughness={0.58} metalness={0.18} />
+        </mesh>
+        <mesh geometry={siloRoof} position={[1.02, 1.32, -0.1]}>
+          <meshStandardMaterial color="#94A3B8" roughness={0.48} metalness={0.28} />
         </mesh>
       </group>
 
-      {/* Midground: Scattered shade oak trees + wooden pasture fence arc */}
+      {/* Panoramic shade oaks & distant golden hay bales on right field */}
+      <WoodlandTree position={[4.6, WORLD_GROUND_Y - 0.02, -5.0]} scale={1.2} leafTone="#3C8D47" accentTone="#63B465" darkTone="#296633" />
+      <WoodlandTree position={[7.4, WORLD_GROUND_Y - 0.02, -6.2]} scale={1.32} leafTone="#357F41" accentTone="#57A85C" darkTone="#245C2E" />
+      <WoodlandTree position={[-7.6, WORLD_GROUND_Y - 0.02, -6.0]} scale={1.28} leafTone="#357F41" accentTone="#57A85C" darkTone="#245C2E" />
+      <WoodlandTree position={[2.8, WORLD_GROUND_Y - 0.02, -8.2]} scale={1.24} leafTone="#3C8D47" accentTone="#63B465" darkTone="#296633" />
+      <group position={[3.6, WORLD_GROUND_Y + 0.27, -3.9]} rotation={[0, 0.5, 0]} scale={1.5}>
+        <mesh geometry={cylinder} rotation={[0, 0, Math.PI / 2]} scale={[0.18, 0.28, 0.18]}>
+          <meshStandardMaterial color="#E69E24" map={hayMap} roughness={0.9} />
+        </mesh>
+        <mesh geometry={twineBand} position={[-0.08, 0, 0]}>
+          <meshStandardMaterial color="#78350F" roughness={0.9} />
+        </mesh>
+        <mesh geometry={twineBand} position={[0.08, 0, 0]}>
+          <meshStandardMaterial color="#78350F" roughness={0.9} />
+        </mesh>
+      </group>
+      <group position={[4.4, WORLD_GROUND_Y + 0.25, -4.3]} rotation={[0, -0.35, 0]} scale={1.4}>
+        <mesh geometry={cylinder} rotation={[0, 0, Math.PI / 2]} scale={[0.18, 0.28, 0.18]}>
+          <meshStandardMaterial color="#DDA026" map={hayMap} roughness={0.9} />
+        </mesh>
+      </group>
+
+      {/* On-platform shade oak trees + wooden pasture fence arc */}
       <WoodlandTree position={[-1.44, 0, -0.96]} scale={0.82} leafTone="#3C8D47" accentTone="#63B465" darkTone="#296633" />
       <WoodlandTree position={[1.42, 0, -0.98]} scale={0.78} leafTone="#3C8D47" accentTone="#63B465" darkTone="#296633" />
       {[
