@@ -1380,8 +1380,8 @@ function AdventureMap3D({
       const edgeX = (projVec.x * 0.5 + 0.5) * w;
       const diam = Math.max(76, Math.round(Math.abs(edgeX - cx) * 2.02));
 
-      // Project bottom rim spot for crisp Title + Play/Continue CTA pill
-      projVec.set(px, py - 0.08 * sc, pz + 1.06 * sc).project(camera);
+      // Project top anchor cleanly above each 3D diorama so Title + Button sit ON TOP of the level!
+      projVec.set(px, py + (isPortrait ? 0.88 : 0.96) * sc, pz - (isPortrait ? 0.42 : 0.56) * sc).project(camera);
       const bx = (projVec.x * 0.5 + 0.5) * w;
       const by = (-projVec.y * 0.5 + 0.5) * h;
 
@@ -1393,8 +1393,8 @@ function AdventureMap3D({
           slotRefs.node.style.setProperty('--map-disc-size', `${diam}px`);
         }
         if (slotRefs.footer) {
-          const dy = Math.round(by - cy + (isPortrait ? -4 : -2));
-          slotRefs.footer.style.transform = `translate3d(calc(${Math.round(bx - cx)}px - 50%), ${dy}px, 0)`;
+          const dy = Math.round(by - cy - (isPortrait ? 4 : 6));
+          slotRefs.footer.style.transform = `translate3d(calc(${Math.round(bx - cx)}px - 50%), calc(${dy}px - 100%), 0)`;
         }
       }
     });

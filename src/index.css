@@ -5544,11 +5544,14 @@ button:focus-visible {
   cursor: not-allowed;
 }
 
-/* Number / Star / Lock pin perched neatly on the upper-left rim of each 3D platform */
-.map3d-badge {
+/* Number / Star / Lock pin snapped cleanly to the left rim of each 3D platform */
+.map3d-badge,
+.island-number-badge.map3d-badge,
+.island-number-badge.map3d-badge.badge-star-active,
+.island-number-badge.map3d-badge.badge-done {
   position: absolute;
-  top: 6%;
-  left: 6%;
+  top: 42%;
+  left: -8%;
   width: clamp(30px, 2.7vw, 38px);
   height: clamp(30px, 2.7vw, 38px);
   font-size: clamp(0.86rem, 1.2vw, 1.05rem);
@@ -5557,15 +5560,23 @@ button:focus-visible {
   transition: transform 0.2s ease;
 }
 
+.island-number-badge.map3d-badge.badge-star-active,
+.island-number-badge.map3d-badge.badge-done {
+  top: 38%;
+  left: -10%;
+  width: clamp(36px, 3.2vw, 44px);
+  height: clamp(36px, 3.2vw, 44px);
+}
+
 .map3d-node.is-hovered .map3d-badge {
   transform: scale(1.1);
 }
 
-/* Paw medallion / animal picker button on the upper-right rim */
+/* Paw medallion / animal picker button on the right rim */
 .map3d-paw {
   position: absolute;
-  left: calc(var(--map-disc-size) * 0.22);
-  top: calc(var(--map-disc-size) * -0.36);
+  left: calc(var(--map-disc-size) * 0.42);
+  top: calc(var(--map-disc-size) * -0.06);
   width: clamp(24px, 2.2vw, 30px);
   height: clamp(24px, 2.2vw, 30px);
   right: auto;
@@ -5651,10 +5662,18 @@ button:focus-visible {
     padding: 2px 9px 3px;
     font-size: 0.68rem;
   }
-  .map3d-badge {
+  .map3d-badge,
+  .island-number-badge.map3d-badge,
+  .island-number-badge.map3d-badge.badge-star-active,
+  .island-number-badge.map3d-badge.badge-done {
     width: 24px;
     height: 24px;
     font-size: 0.76rem;
+  }
+  .island-number-badge.map3d-badge.badge-star-active,
+  .island-number-badge.map3d-badge.badge-done {
+    width: 29px;
+    height: 29px;
   }
   .map3d-paw {
     width: 22px;
@@ -5679,10 +5698,18 @@ button:focus-visible {
     padding: 4px 10px 5px;
     font-size: 0.72rem;
   }
-  .map3d-badge {
+  .map3d-badge,
+  .island-number-badge.map3d-badge,
+  .island-number-badge.map3d-badge.badge-star-active,
+  .island-number-badge.map3d-badge.badge-done {
     width: 26px;
     height: 26px;
     font-size: 0.8rem;
+  }
+  .island-number-badge.map3d-badge.badge-star-active,
+  .island-number-badge.map3d-badge.badge-done {
+    width: 31px;
+    height: 31px;
   }
   .map3d-paw {
     width: 24px;
