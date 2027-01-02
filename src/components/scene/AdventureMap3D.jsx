@@ -1381,7 +1381,7 @@ function AdventureMap3D({
       const diam = Math.max(76, Math.round(Math.abs(edgeX - cx) * 2.02));
 
       // Project top anchor cleanly above each 3D diorama so Title + Button sit ON TOP of the level!
-      projVec.set(px, py + (isPortrait ? 0.88 : 0.96) * sc, pz - (isPortrait ? 0.42 : 0.56) * sc).project(camera);
+      projVec.set(px, py + (isPortrait ? 0.88 : 0.86) * sc, pz - (isPortrait ? 0.42 : 0.52) * sc).project(camera);
       const bx = (projVec.x * 0.5 + 0.5) * w;
       const by = (-projVec.y * 0.5 + 0.5) * h;
 

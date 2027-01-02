@@ -99,19 +99,20 @@ function CameraController({ mode, activity, animal, solved, controlsRef }) {
         camera.updateProjectionMatrix();
       }
       if (isPortraitMap) {
-        const spanX = minDistanceForHorizontalSpan(3.12, aspect, mapFov);
+        const spanX = minDistanceForHorizontalSpan(2.96, aspect, mapFov);
         const halfTanV = Math.tan(THREE.MathUtils.degToRad(mapFov * 0.5));
-        const spanV = 5.95 / (halfTanV * 0.78);
-        const dist = Math.max(13.2, spanX, spanV * 0.8);
-        desiredPos.current.set(0, dist * 0.74, dist * 0.64);
-        desiredTarget.current.set(0, 0.06, 0.36);
+        const spanV = 4.65 / (halfTanV * 0.78);
+        const dist = Math.max(12.2, spanX, spanV * 0.76);
+        desiredPos.current.set(0, dist * 0.72, dist * 0.68);
+        desiredTarget.current.set(0, 0.08, 0.22);
       } else {
-        const spanX = minDistanceForHorizontalSpan(5.75, aspect, mapFov);
+        const spanX = minDistanceForHorizontalSpan(5.45, aspect, mapFov);
         const halfTanV = Math.tan(THREE.MathUtils.degToRad(mapFov * 0.5));
-        const spanV = 4.15 / (halfTanV * 0.58);
-        const dist = Math.max(12.2, spanX, spanV * 0.8);
-        desiredPos.current.set(0, dist * 0.56, dist * 0.82);
-        desiredTarget.current.set(0, 0.14, 0.16);
+        const spanV = 3.55 / (halfTanV * 0.57);
+        const isShortLand = size.height < 520;
+        const dist = Math.max(10.8, spanX, spanV * 0.64) + (isShortLand ? 1.8 : 0);
+        desiredPos.current.set(0, dist * 0.57, dist * 0.82);
+        desiredTarget.current.set(0, 0.12, isShortLand ? -0.38 : 0.02);
       }
     } else if (mode === 'homes-intro' || mode === 'progress') {
       const spanDist = minDistanceForHorizontalSpan(2.35, aspect, targetFov) + 0.55;
