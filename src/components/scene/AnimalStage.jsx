@@ -7,6 +7,7 @@ import { disposeSmileGeometries } from '../animals/AnimalParts';
 import { disposeCachedTextures } from '../../utils/proceduralTextures';
 import HabitatBackdrop from './HabitatBackdrop';
 import WelcomeShowcase from './WelcomeShowcase';
+import AdventureMap3D from './AdventureMap3D';
 import CelebrationParticles from './CelebrationParticles';
 import FoodProp3D from './FoodProp3D';
 
@@ -85,7 +86,34 @@ function CameraController({ mode, activity, animal, solved, controlsRef }) {
     const shortBoost = size.height < 640 ? (640 - size.height) * 0.0052 : 0;
     const mobileTargetShiftY = isPortraitPhone ? -0.08 : 0;
 
-    if (mode === 'home' || mode === 'homes-intro' || mode === 'activities' || mode === 'progress') {
+    if (mode === 'home') {
+      const spanDist = minDistanceForHorizontalSpan(2.92, aspect, targetFov) + 0.35;
+      const dist = Math.max(7.25, spanDist) + shortBoost;
+      desiredPos.current.set(0, isPortraitPhone ? 1.92 : 2.02, dist);
+      desiredTarget.current.set(0, 0.78 + (isPortraitPhone ? -0.22 : 0), 0);
+    } else if (mode === 'activities') {
+      const isPortraitMap = aspect < 0.85;
+      const mapFov = isPortraitMap ? (aspect < 0.6 ? 48 : 44) : 38;
+      if (Math.abs(camera.fov - mapFov) > 0.1) {
+        camera.fov = mapFov;
+        camera.updateProjectionMatrix();
+      }
+      if (isPortraitMap) {
+        const spanX = minDistanceForHorizontalSpan(3.12, aspect, mapFov);
+        const halfTanV = Math.tan(THREE.MathUtils.degToRad(mapFov * 0.5));
+        const spanV = 5.95 / (halfTanV * 0.78);
+        const dist = Math.max(13.2, spanX, spanV * 0.8);
+        desiredPos.current.set(0, dist * 0.74, dist * 0.64);
+        desiredTarget.current.set(0, 0.06, 0.36);
+      } else {
+        const spanX = minDistanceForHorizontalSpan(5.75, aspect, mapFov);
+        const halfTanV = Math.tan(THREE.MathUtils.degToRad(mapFov * 0.5));
+        const spanV = 4.15 / (halfTanV * 0.58);
+        const dist = Math.max(12.2, spanX, spanV * 0.8);
+        desiredPos.current.set(0, dist * 0.56, dist * 0.82);
+        desiredTarget.current.set(0, 0.14, 0.16);
+      }
+    } else if (mode === 'homes-intro' || mode === 'progress') {
       const spanDist = minDistanceForHorizontalSpan(2.35, aspect, targetFov) + 0.55;
       const dist = Math.max(7.6, spanDist) + shortBoost;
       desiredPos.current.set(0, 2.32, dist);
@@ -160,6 +188,11 @@ function AnimalStage({
   animal = null,
   mood = 'idle',
   solved = false,
+  mapStats = null,
+  mapHoveredId = null,
+  onMapHover = null,
+  onMapSelect = null,
+  mapAnchorsRef = null,
 }) {
   const controlsRef = useRef();
   const isShowcase = SHOWCASE_MODES.has(mode);
@@ -174,7 +207,7 @@ function AnimalStage({
     ? FOG_COLORS[animal.correctHabitat] || FOG_COLORS.showcase
     : FOG_COLORS.showcase;
 
-  const shadowBound = isShowcase ? 4.2 : 2.5;
+  const shadowBound = mode === 'activities' ? 6.0 : isShowcase ? 4.2 : 2.5;
   const contextCleanupRef = useRef(null);
 
   useEffect(() => {
@@ -213,7 +246,14 @@ function AnimalStage({
       >
         <Suspense fallback={null}>
           {/* Gentle aerial-perspective haze for landscape depth */}
-          <fog attach="fog" args={[fogColor, isShowcase ? 12.5 : 11.5, isShowcase ? 30 : 28]} />
+          <fog
+            attach="fog"
+            args={[
+              fogColor,
+              mode === 'home' ? 18 : mode === 'activities' ? 17 : isShowcase ? 12.5 : 11.5,
+              mode === 'home' ? 44 : mode === 'activities' ? 42 : isShowcase ? 30 : 28,
+            ]}
+          />
 
           {/* Natural Balanced 3-Point Lighting + Dynamic Shadow Frustum */}
           <hemisphereLight args={['#FFFDF8', '#98C7DC', 0.96]} />
@@ -249,15 +289,28 @@ function AnimalStage({
             enablePan={false}
             enableDamping
             dampingFactor={0.08}
-            minPolarAngle={Math.PI / 3.4}
-            maxPolarAngle={Math.PI / 2.2}
-            minAzimuthAngle={mode === 'play' || mode === 'discover' ? -Math.PI / 2.4 : -Math.PI / 7}
-            maxAzimuthAngle={mode === 'play' || mode === 'discover' ? Math.PI / 2.4 : Math.PI / 7}
+            minPolarAngle={mode === 'activities' ? Math.PI / 5.4 : Math.PI / 3.4}
+            maxPolarAngle={mode === 'activities' ? Math.PI / 2.5 : Math.PI / 2.2}
+            minAzimuthAngle={
+              mode === 'play' || mode === 'discover'
+                ? -Math.PI / 2.4
+                : mode === 'activities'
+                ? -Math.PI / 20
+                : -Math.PI / 7
+            }
+            maxAzimuthAngle={
+              mode === 'play' || mode === 'discover'
+                ? Math.PI / 2.4
+                : mode === 'activities'
+                ? Math.PI / 20
+                : Math.PI / 7
+            }
           />
 
           <HabitatBackdrop
             isWelcome={isShowcase}
             fullLandscape={isShowcase}
+            hideClouds={mode === 'home' || mode === 'activities'}
             solved={solved}
             activity={activity}
             animalId={animal?.id || null}
@@ -266,7 +319,15 @@ function AnimalStage({
             environment={animal?.environment || 'grassy-meadow'}
           />
 
-          {isShowcase ? (
+          {mode === 'activities' ? (
+            <AdventureMap3D
+              stats={mapStats}
+              hoveredId={mapHoveredId}
+              onHoverId={onMapHover || (() => {})}
+              onSelectId={onMapSelect || (() => {})}
+              anchorsRef={mapAnchorsRef}
+            />
+          ) : isShowcase ? (
             <group>
               <WelcomeShowcase activity={mode === 'homes-intro' ? 'homes' : activity} />
               {(mode === 'complete' || mode === 'champion') && <CelebrationParticles active />}

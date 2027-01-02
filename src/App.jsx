@@ -10,6 +10,7 @@ import AchievementsModal from './components/ui/AchievementsModal';
 import GameHUD from './components/ui/GameHUD';
 import CompletionScreen from './components/ui/CompletionScreen';
 import ChampionScreen from './components/ui/ChampionScreen';
+import SceneTransition from './components/ui/SceneTransition';
 import {
   ANIMAL_PROFILES,
   KNOWN_ANIMAL_IDS,
@@ -208,10 +209,17 @@ function parseHashRoute(rawHash = '') {
 }
 
 export default function App() {
+  const initialRoute = useMemo(() => {
+    if (typeof window === 'undefined' || !window.location.hash) return { screen: 'home' };
+    return parseHashRoute(window.location.hash);
+  }, []);
+
   // 'home' | 'activities' | 'progress' | 'homes-intro' | 'discover' | 'play' | 'complete' | 'champion'
-  const [screen, setScreen] = useState('home');
-  const [activity, setActivity] = useState('habitats');
-  const [discoveryIndex, setDiscoveryIndex] = useState(0);
+  const [screen, setScreen] = useState(() =>
+    initialRoute.screen === 'complete' ? 'activities' : initialRoute.screen
+  );
+  const [activity, setActivity] = useState(() => initialRoute.activity || 'habitats');
+  const [discoveryIndex, setDiscoveryIndex] = useState(() => initialRoute.discoveryIndex || 0);
   const [showHelp, setShowHelp] = useState(false);
   const [showBadges, setShowBadges] = useState(false);
   const [pickerActivity, setPickerActivity] = useState(null);
@@ -221,6 +229,10 @@ export default function App() {
   const [justUnlockedHomes, setJustUnlockedHomes] = useState(false);
   const [newlyUnlockedBadges, setNewlyUnlockedBadges] = useState([]);
   const [lastChampionRound, setLastChampionRound] = useState(null);
+  const [transitionType, setTransitionType] = useState(null);
+  const [mapHoveredId, setMapHoveredId] = useState(null);
+  const [mapPreviewId, setMapPreviewId] = useState(null);
+  const mapAnchorsRef = useRef({});
 
   const [questions, setQuestions] = useState(() => createRoundQuestions());
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -233,6 +245,8 @@ export default function App() {
   const [animalMood, setAnimalMood] = useState('idle');
 
   const encourageTimerRef = useRef(null);
+  const transitionSwapRef = useRef(null);
+  const transitionEndRef = useRef(null);
   const advancingRef = useRef(false);
   const poppedHashRef = useRef(null);
   const applyHashNavRef = useRef(null);
@@ -250,11 +264,43 @@ export default function App() {
     [roundFirstTry]
   );
 
-  const clearTimers = useCallback(() => {
+  const clearTimers = useCallback((includeTransition = true) => {
     if (encourageTimerRef.current) {
       clearTimeout(encourageTimerRef.current);
       encourageTimerRef.current = null;
     }
+    if (includeTransition) {
+      if (transitionSwapRef.current) {
+        clearTimeout(transitionSwapRef.current);
+        transitionSwapRef.current = null;
+      }
+      if (transitionEndRef.current) {
+        clearTimeout(transitionEndRef.current);
+        transitionEndRef.current = null;
+      }
+      setTransitionType(null);
+    }
+  }, []);
+
+  const runWithTransition = useCallback((type, applyFn) => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !type) {
+      applyFn();
+      return;
+    }
+    if (transitionSwapRef.current) clearTimeout(transitionSwapRef.current);
+    if (transitionEndRef.current) clearTimeout(transitionEndRef.current);
+    setTransitionType(type);
+    transitionSwapRef.current = setTimeout(() => {
+      applyFn();
+      transitionSwapRef.current = null;
+    }, 240);
+    transitionEndRef.current = setTimeout(() => {
+      setTransitionType(null);
+      transitionEndRef.current = null;
+    }, 620);
   }, []);
 
   useEffect(() => {
@@ -296,8 +342,8 @@ export default function App() {
   };
 
   const resetRound = useCallback(
-    (nextActivity, startIdx = null, { resume = false } = {}) => {
-      clearTimers();
+    (nextActivity, startIdx = null, { resume = false, keepTransition = false } = {}) => {
+      clearTimers(!keepTransition);
       advancingRef.current = false;
       const nextQuestions = buildQuestionsForActivity(nextActivity);
       const completedIds = getCompletedIdsForActivity(progress, nextActivity);
@@ -357,12 +403,19 @@ export default function App() {
     clearTimers();
     advancingRef.current = false;
     playClickSound();
-    setActivity('homes');
-    setAnimalMood('idle');
-    setShowHelp(false);
-    setShowBadges(false);
-    setPickerActivity(null);
-    setScreen('homes-intro');
+    const go = () => {
+      setActivity('homes');
+      setAnimalMood('idle');
+      setShowHelp(false);
+      setShowBadges(false);
+      setPickerActivity(null);
+      setScreen('homes-intro');
+    };
+    if (screen === 'activities') {
+      runWithTransition('leaves', go);
+    } else {
+      go();
+    }
   };
 
   const startActivity = (nextActivity, resumeUnfinished = false) => {
@@ -375,18 +428,32 @@ export default function App() {
       openHomesIntro();
       return;
     }
-    resetRound(nextActivity, null, { resume: Boolean(resumeUnfinished) });
-    setScreen('play');
+    const go = () => {
+      resetRound(nextActivity, null, { resume: Boolean(resumeUnfinished), keepTransition: true });
+      setScreen('play');
+    };
+    if (screen === 'activities') {
+      runWithTransition('leaves', go);
+    } else {
+      go();
+    }
   };
 
   const openActivities = () => {
     clearTimers();
     advancingRef.current = false;
     playClickSound();
-    setShowHelp(false);
-    setShowBadges(false);
-    setPickerActivity(null);
-    setScreen('activities');
+    const go = () => {
+      setShowHelp(false);
+      setShowBadges(false);
+      setPickerActivity(null);
+      setScreen('activities');
+    };
+    if (screen === 'home') {
+      runWithTransition('cloud', go);
+    } else {
+      go();
+    }
   };
 
   const openProgress = () => {
@@ -414,17 +481,24 @@ export default function App() {
     clearTimers();
     advancingRef.current = false;
     playClickSound();
-    setShowHelp(false);
-    setShowBadges(false);
-    setPickerActivity(null);
+    const go = () => {
+      setShowHelp(false);
+      setShowBadges(false);
+      setPickerActivity(null);
 
-    if (typeof explicitIndex === 'number' && explicitIndex >= 0 && explicitIndex < ANIMAL_PROFILES.length) {
-      setDiscoveryIndex(explicitIndex);
+      if (typeof explicitIndex === 'number' && explicitIndex >= 0 && explicitIndex < ANIMAL_PROFILES.length) {
+        setDiscoveryIndex(explicitIndex);
+      } else {
+        const nextUnviewed = ANIMAL_PROFILES.findIndex((p) => !progress.discoveryViewedIds.includes(p.id));
+        setDiscoveryIndex(nextUnviewed >= 0 ? nextUnviewed : 0);
+      }
+      setScreen('discover');
+    };
+    if (screen === 'activities') {
+      runWithTransition('leaves', go);
     } else {
-      const nextUnviewed = ANIMAL_PROFILES.findIndex((p) => !progress.discoveryViewedIds.includes(p.id));
-      setDiscoveryIndex(nextUnviewed >= 0 ? nextUnviewed : 0);
+      go();
     }
-    setScreen('discover');
   };
 
   const handlePlayRecommended = () => {
@@ -798,16 +872,21 @@ export default function App() {
 
   applyHashNavRef.current = applyHashNavigation;
 
+  const initialHashAppliedRef = useRef(false);
+
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    if (window.location.hash) {
-      applyHashNavRef.current?.(window.location.hash, true);
-    } else {
-      try {
-        poppedHashRef.current = '#home';
-        window.history.replaceState(null, '', '#home');
-      } catch {
-        // Ignore restricted history API
+    if (!initialHashAppliedRef.current) {
+      initialHashAppliedRef.current = true;
+      if (window.location.hash) {
+        applyHashNavRef.current?.(window.location.hash, true);
+      } else {
+        try {
+          poppedHashRef.current = '#home';
+          window.history.replaceState(null, '', '#home');
+        } catch {
+          // Ignore restricted history API
+        }
       }
     }
 
@@ -835,6 +914,18 @@ export default function App() {
     }
   }, [screen, activity, discoveryIndex]);
 
+  useEffect(() => {
+    if (screen !== 'activities') {
+      setMapHoveredId(null);
+      setMapPreviewId(null);
+    }
+  }, [screen]);
+
+  const handleMapSelect = useCallback((id) => {
+    playClickSound();
+    setMapPreviewId(id);
+  }, []);
+
   return (
     <main className={`app-shell ${skyClass}`}>
       <Suspense fallback={<div className="stage-loading-backdrop" aria-hidden="true" />}>
@@ -844,6 +935,11 @@ export default function App() {
           animal={stageAnimal}
           mood={screen === 'discover' ? 'idle' : animalMood}
           solved={stageSolved}
+          mapStats={stats}
+          mapHoveredId={mapHoveredId}
+          onMapHover={setMapHoveredId}
+          onMapSelect={handleMapSelect}
+          mapAnchorsRef={mapAnchorsRef}
         />
       </Suspense>
 
@@ -880,6 +976,11 @@ export default function App() {
       {screen === 'activities' && (
         <ActivitiesScreen
           stats={stats}
+          hoveredId={mapHoveredId}
+          onHoverId={setMapHoveredId}
+          previewId={mapPreviewId}
+          onSetPreviewId={setMapPreviewId}
+          anchorsRef={mapAnchorsRef}
           onStartActivity={(actId, resume) => startActivity(actId, resume)}
           onOpenDiscovery={() => openDiscovery()}
           onOpenPicker={(actId) => {
@@ -1052,6 +1153,8 @@ export default function App() {
           setPickerActivity(null);
         }}
       />
+
+      <SceneTransition type={transitionType} />
     </main>
   );
 }

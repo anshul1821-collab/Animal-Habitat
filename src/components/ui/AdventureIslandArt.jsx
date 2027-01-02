@@ -1,179 +1,364 @@
 import React from 'react';
 
 /**
- * Handcrafted lightweight SVG mini-world emblems for each of the 6 Adventure Map islands.
- * Gives every destination a distinctive, joyful storybook identity for young children (ages 5–9).
+ * Rich circular & framed storybook mini-world SVG artwork for each of the 6 Adventure Map islands.
+ * Matches the illustrated 3D diorama style of the Adventure Map design.
  */
-export function AdventureIslandArt({ id }) {
+export function AdventureIslandArt({ id, variant = 'circle' }) {
+  const isRect = variant === 'rect';
+  const viewBox = isRect ? '0 0 220 124' : '0 0 140 140';
+  const cx = isRect ? 110 : 70;
+  const cy = isRect ? 62 : 70;
+
   switch (id) {
+    case 'discover':
+      return (
+        <svg viewBox={viewBox} className="island-art-svg" aria-hidden="true">
+          <defs>
+            <radialGradient id={`discBg-${variant}`} cx="50%" cy="42%" r="62%">
+              <stop offset="0%" stopColor="#A78BFA" />
+              <stop offset="65%" stopColor="#7C3AED" />
+              <stop offset="100%" stopColor="#4C1D95" />
+            </radialGradient>
+            <linearGradient id={`bookCover-${variant}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#60A5FA" />
+              <stop offset="100%" stopColor="#2563EB" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width={isRect ? 220 : 140} height={isRect ? 124 : 140} fill={`url(#discBg-${variant})`} />
+          {/* Twinkling magic stars */}
+          <path d={`M${cx - 42} ${cy - 32} l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5z`} fill="#FDE047" />
+          <path d={`M${cx + 42} ${cy - 28} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z`} fill="#FEF08A" />
+          <circle cx={cx - 48} cy={cy + 8} r="2.6" fill="#DDD6FE" opacity="0.85" />
+          <circle cx={cx + 50} cy={cy + 14} r="3" fill="#FDE68A" opacity="0.9" />
+          <circle cx={cx - 12} cy={cy - 44} r="2.2" fill="#FFFFFF" opacity="0.85" />
+          {/* Ground shadow */}
+          <ellipse cx={cx} cy={cy + 34} rx="48" ry="10" fill="#2E1065" opacity="0.45" />
+          {/* Open illustrated field guide */}
+          <g transform={`translate(${cx} ${cy + 8})`}>
+            <path
+              d="M-46 -18 Q-20 -24 0 -12 Q20 -24 46 -18 L48 22 Q20 16 0 28 Q-20 16 -48 22 Z"
+              fill={`url(#bookCover-${variant})`}
+              stroke="#1E3A8A"
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+            />
+            <path d="M-41 -15 Q-19 -20 -2 -9 L-2 20 Q-19 12 -42 16 Z" fill="#FFFDF9" stroke="#CBD5E1" strokeWidth="1" />
+            <path d="M41 -15 Q19 -20 2 -9 L2 20 Q19 12 42 16 Z" fill="#FEFCE8" stroke="#E2E8F0" strokeWidth="1" />
+            {/* Paw print on left page */}
+            <g transform="translate(-22 2)" fill="#78350F" opacity="0.88">
+              <ellipse cx="0" cy="4" rx="7.5" ry="6" />
+              <circle cx="-8" cy="-4.5" r="2.8" />
+              <circle cx="-3" cy="-8.5" r="3" />
+              <circle cx="3" cy="-8.5" r="3" />
+              <circle cx="8" cy="-4.5" r="2.8" />
+            </g>
+            {/* Friendly text lines on right page */}
+            <path d="M10 -4 H33 M10 3 H30 M10 10 H26" stroke="#D97706" strokeWidth="2.8" strokeLinecap="round" opacity="0.8" />
+          </g>
+          {/* Floating shiny magnifying glass */}
+          <g transform={`translate(${cx + 24} ${cy - 18}) rotate(36)`}>
+            <rect x="-3.5" y="16" width="7" height="22" rx="3.5" fill="#7C2D12" stroke="#451A03" strokeWidth="1.4" />
+            <rect x="-3.5" y="14" width="7" height="5" rx="1.5" fill="#FBBF24" />
+            <circle cx="0" cy="0" r="16" fill="#E0F2FE" fillOpacity="0.65" stroke="#64748B" strokeWidth="4.2" />
+            <circle cx="0" cy="0" r="14" fill="none" stroke="#CBD5E1" strokeWidth="1.5" />
+            <path d="M-7 -6 Q-2 -11 5 -8" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.92" />
+          </g>
+        </svg>
+      );
+
     case 'habitats':
       return (
-        <svg viewBox="0 0 120 88" className="island-art-svg" aria-hidden="true">
-          {/* Warm Savanna Sun & Sky */}
-          <circle cx="90" cy="24" r="14" fill="#FDE047" opacity="0.92" />
-          <circle cx="90" cy="24" r="20" fill="#FEF08A" opacity="0.32" />
-          {/* Rolling Savanna Hills */}
-          <ellipse cx="42" cy="70" rx="44" ry="22" fill="#84CC16" />
-          <ellipse cx="88" cy="72" rx="38" ry="20" fill="#65A30D" />
-          {/* Umbrella Acacia Tree */}
-          <path d="M28 62 Q29 44 27 36" stroke="#78350F" strokeWidth="4.5" strokeLinecap="round" fill="none" />
-          <path d="M28 45 L18 37 M28 43 L38 35" stroke="#78350F" strokeWidth="2.5" strokeLinecap="round" />
-          <ellipse cx="27" cy="32" rx="18" ry="6.5" fill="#4D7C0F" />
-          <ellipse cx="32" cy="29" rx="12" ry="4.5" fill="#65A30D" />
-          {/* Cute Smiling Lion Guide */}
-          <g transform="translate(66 47)">
-            <circle cx="0" cy="2" r="17" fill="#B45309" />
-            <circle cx="-11" cy="-9" r="5" fill="#E39A32" />
-            <circle cx="11" cy="-9" r="5" fill="#E39A32" />
-            <circle cx="0" cy="3" r="12" fill="#F5B642" />
-            <ellipse cx="0" cy="7" rx="7" ry="5" fill="#FEF3C7" />
-            <circle cx="-4.5" cy="1" r="1.9" fill="#1E293B" className="svg-blink" />
-            <circle cx="4.5" cy="1" r="1.9" fill="#1E293B" className="svg-blink" />
-            <path d="M-3 5 L0 8 L3 5 Z" fill="#78350F" />
-            <path d="M-3.5 9.2 Q0 11.8 3.5 9.2" stroke="#78350F" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+        <svg viewBox={viewBox} className="island-art-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id={`habSky-${variant}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#F59E0B" />
+              <stop offset="52%" stopColor="#FCD34D" />
+              <stop offset="100%" stopColor="#FEF3C7" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width={isRect ? 220 : 140} height={isRect ? 124 : 140} fill={`url(#habSky-${variant})`} />
+          {/* Warm Savanna Sun */}
+          <circle cx={cx + 28} cy={cy - 28} r="20" fill="#FFFBEB" opacity="0.88" />
+          <circle cx={cx + 28} cy={cy - 28} r="30" fill="#FEF08A" opacity="0.34" />
+          {/* Rolling Golden Hills */}
+          <ellipse cx={cx - 42} cy={cy + 36} rx="78" ry="32" fill="#D9B44A" />
+          <ellipse cx={cx + 42} cy={cy + 40} rx="86" ry="30" fill="#C49A3B" />
+          <ellipse cx={cx} cy={cy + 58} rx="92" ry="36" fill="#E6C66A" />
+          {/* Iconic Umbrella Acacia Tree (left) */}
+          <g transform={`translate(${cx - 34} ${cy + 26})`}>
+            <path d="M0 0 Q3 -24 -2 -40" stroke="#6B4423" strokeWidth="5.5" strokeLinecap="round" fill="none" />
+            <path d="M-1 -24 L-16 -36 M0 -27 L14 -38" stroke="#6B4423" strokeWidth="3" strokeLinecap="round" />
+            <ellipse cx="-2" cy="-42" rx="28" ry="9" fill="#65A30D" />
+            <ellipse cx="6" cy="-46" rx="18" ry="6" fill="#84CC16" />
+          </g>
+          {/* Distant small acacia */}
+          <g transform={`translate(${cx + 44} ${cy + 16}) scale(0.55)`}>
+            <path d="M0 0 L-1 -24" stroke="#92400E" strokeWidth="4" strokeLinecap="round" />
+            <ellipse cx="0" cy="-26" rx="20" ry="6.5" fill="#7D8C32" />
+          </g>
+          {/* Cute Smiling Golden Lion */}
+          <g transform={`translate(${cx + 8} ${cy + 14})`}>
+            {/* Shadow */}
+            <ellipse cx="0" cy="24" rx="22" ry="6" fill="#8B6A21" opacity="0.32" />
+            {/* Swishing tail */}
+            <path d="M16 14 Q30 16 29 0" stroke="#D99B34" strokeWidth="3.8" strokeLinecap="round" fill="none" />
+            <circle cx="29" cy="-1" r="4.5" fill="#92400E" />
+            {/* Body & sturdy paws */}
+            <ellipse cx="2" cy="12" rx="18" ry="12" fill="#EAB347" />
+            <rect x="-12" y="14" width="7" height="12" rx="3.5" fill="#EAB347" />
+            <rect x="6" y="14" width="7" height="12" rx="3.5" fill="#EAB347" />
+            {/* Fluffy mane */}
+            <circle cx="-2" cy="-6" r="20" fill="#B45309" />
+            <circle cx="-13" cy="-18" r="5.5" fill="#EAB347" stroke="#B45309" strokeWidth="2" />
+            <circle cx="9" cy="-18" r="5.5" fill="#EAB347" stroke="#B45309" strokeWidth="2" />
+            {/* Face */}
+            <circle cx="-2" cy="-5" r="14" fill="#FBBF24" />
+            <ellipse cx="-2" cy="0" rx="8.5" ry="6" fill="#FEF3C7" />
+            <circle cx="-7" cy="-7" r="2.2" fill="#1E293B" className="svg-blink" />
+            <circle cx="3" cy="-7" r="2.2" fill="#1E293B" className="svg-blink" />
+            <circle cx="-6.3" cy="-7.8" r="0.8" fill="#FFFFFF" />
+            <circle cx="3.7" cy="-7.8" r="0.8" fill="#FFFFFF" />
+            <path d="M-5.5 -2.5 L-2 1 L1.5 -2.5 Z" fill="#78350F" />
+            <path d="M-6 2.5 Q-2 6 2 2.5" stroke="#78350F" strokeWidth="1.6" strokeLinecap="round" fill="none" />
           </g>
         </svg>
       );
 
     case 'homes':
       return (
-        <svg viewBox="0 0 120 88" className="island-art-svg" aria-hidden="true">
-          {/* Grassy Hollow Hills */}
-          <ellipse cx="60" cy="72" rx="54" ry="20" fill="#4ADE80" />
-          {/* Woodland Tree with Cozy Bird Nest */}
-          <path d="M30 62 Q32 42 30 24" stroke="#78350F" strokeWidth="5.5" strokeLinecap="round" fill="none" />
-          <circle cx="24" cy="24" r="13" fill="#15803D" />
-          <circle cx="38" cy="20" r="11" fill="#22C55E" />
-          <circle cx="30" cy="12" r="10" fill="#4ADE80" />
-          {/* Nest sitting cleanly on branch */}
-          <path d="M30 42 L50 38" stroke="#78350F" strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M38 38 Q48 48 58 38 Z" fill="#B45309" />
-          <ellipse cx="48" cy="38" rx="9.5" ry="3.5" fill="#92400E" />
-          <circle cx="46" cy="35" r="3" fill="#7DD3FC" />
-          <circle cx="51" cy="35.5" r="2.7" fill="#BAE6FD" />
-          {/* Cozy Red-Roofed Wooden Kennel / Cottage */}
-          <g transform="translate(76 48)">
-            <rect x="-17" y="-2" width="34" height="24" rx="3" fill="#D97736" />
-            <polygon points="-22,0 0,-18 22,0" fill="#DC2626" stroke="#991B1B" strokeWidth="2" strokeLinejoin="round" />
-            <path d="M-7 22 L-7 10 Q0 2 7 10 L7 22 Z" fill="#451A03" />
-            <rect x="-8" y="-5" width="16" height="5" rx="2" fill="#FEF3C7" />
+        <svg viewBox={viewBox} className="island-art-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id={`homeSky-${variant}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#60A5FA" />
+              <stop offset="56%" stopColor="#BAE6FD" />
+              <stop offset="100%" stopColor="#E0F7FF" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width={isRect ? 220 : 140} height={isRect ? 124 : 140} fill={`url(#homeSky-${variant})`} />
+          {/* Soft fluffy cloud */}
+          <g fill="#FFFFFF" opacity="0.88">
+            <circle cx={cx + 28} cy={cy - 34} r="12" />
+            <circle cx={cx + 42} cy={cy - 31} r="10" />
+            <circle cx={cx + 15} cy={cy - 30} r="9" />
           </g>
-          {/* Cute Daisy */}
-          <circle cx="19" cy="63" r="3.5" fill="#FFFFFF" />
-          <circle cx="19" cy="63" r="1.6" fill="#FACC15" />
+          {/* Sunny lawn hills */}
+          <ellipse cx={cx - 28} cy={cy + 42} rx="86" ry="34" fill="#4ADE80" />
+          <ellipse cx={cx + 32} cy={cy + 48} rx="84" ry="32" fill="#22C55E" />
+          {/* Winding dirt path */}
+          <path d={`M${cx - 6} ${cy + 58} Q${cx + 4} ${cy + 36} ${cx + 10} ${cy + 20}`} stroke="#E5C185" strokeWidth="18" fill="none" strokeLinecap="round" />
+          {/* Wooden picket fence */}
+          <g fill="#B45309" stroke="#78350F" strokeWidth="1.2">
+            <rect x={cx - 56} y={cy + 14} width="6" height="24" rx="2" />
+            <rect x={cx - 44} y={cy + 12} width="6" height="26" rx="2" />
+            <rect x={cx + 34} y={cy + 12} width="6" height="26" rx="2" />
+            <rect x={cx + 46} y={cy + 14} width="6" height="24" rx="2" />
+            <rect x={cx - 58} y={cy + 20} width="24" height="4.5" rx="1.5" />
+            <rect x={cx + 30} y={cy + 20} width="24" height="4.5" rx="1.5" />
+          </g>
+          {/* Lush garden oak tree (left) */}
+          <g transform={`translate(${cx - 32} ${cy + 18})`}>
+            <path d="M0 10 L-2 -24" stroke="#78350F" strokeWidth="10" strokeLinecap="round" />
+            <circle cx="-14" cy="-30" r="18" fill="#15803D" />
+            <circle cx="8" cy="-32" r="16" fill="#16A34A" />
+            <circle cx="-3" cy="-42" r="17" fill="#22C55E" />
+            <circle cx="-9" cy="-46" r="7" fill="#4ADE80" opacity="0.65" />
+          </g>
+          {/* Cozy Red-Roofed Wooden Kennel */}
+          <g transform={`translate(${cx + 12} ${cy + 6})`}>
+            <ellipse cx="0" cy="28" rx="28" ry="6" fill="#15803D" opacity="0.3" />
+            <rect x="-22" y="-2" width="44" height="29" rx="3" fill="#D99B58" stroke="#78350F" strokeWidth="2.2" />
+            <path d="M-20 8 H20 M-20 17 H20" stroke="#B47233" strokeWidth="1.4" opacity="0.7" />
+            {/* Gable roof */}
+            <polygon points="-28,0 0,-26 28,0" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2.6" strokeLinejoin="round" />
+            <polygon points="-19,-3 0,-21 19,-3" fill="#EF4444" opacity="0.5" />
+            {/* Arch doorway */}
+            <path d="M-9 27 L-9 10 Q0 -1 9 10 L9 27 Z" fill="#451A03" />
+            <rect x="-11" y="25" width="22" height="5" rx="2" fill="#FDE68A" stroke="#78350F" strokeWidth="1.4" />
+          </g>
+          {/* Cute daisy */}
+          <circle cx={cx - 32} cy={cy + 42} r="4" fill="#FFFFFF" />
+          <circle cx={cx - 32} cy={cy + 42} r="1.8" fill="#FACC15" />
         </svg>
       );
 
     case 'food':
       return (
-        <svg viewBox="0 0 120 88" className="island-art-svg" aria-hidden="true">
-          {/* Warm Orchard Backdrop */}
-          <ellipse cx="60" cy="72" rx="52" ry="18" fill="#86EFAC" />
-          {/* Woven Picnic Basket */}
-          <path d="M22 48 Q60 12 98 48" stroke="#B45309" strokeWidth="5" fill="none" strokeLinecap="round" />
-          <path d="M20 48 H100 L90 74 H30 Z" fill="#D97706" stroke="#92400E" strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M28 57 H92 M31 66 H89" stroke="#B45309" strokeWidth="2" />
+        <svg viewBox={viewBox} className="island-art-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id={`foodBg-${variant}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FEF3C7" />
+              <stop offset="60%" stopColor="#FDE68A" />
+              <stop offset="100%" stopColor="#BBF7D0" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width={isRect ? 220 : 140} height={isRect ? 124 : 140} fill={`url(#foodBg-${variant})`} />
+          {/* Sunny meadow floor */}
+          <ellipse cx={cx} cy={cy + 46} rx="98" ry="30" fill="#84CC16" />
+          <ellipse cx={cx} cy={cy + 36} rx="48" ry="9" fill="#4D7C0F" opacity="0.3" />
+          {/* Picnic basket handle */}
+          <path
+            d={`M${cx - 36} ${cy + 4} Q${cx} ${cy - 44} ${cx + 36} ${cy + 4}`}
+            stroke="#A16207"
+            strokeWidth="8"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d={`M${cx - 36} ${cy + 4} Q${cx} ${cy - 44} ${cx + 36} ${cy + 4}`}
+            stroke="#D97706"
+            strokeWidth="4"
+            fill="none"
+            strokeLinecap="round"
+          />
+          {/* Fruits peeking out */}
+          {/* Banana */}
+          <path d={`M${cx + 4} ${cy - 6} Q${cx + 18} ${cy - 34} ${cx + 34} ${cy - 12} Q${cx + 22} ${cy - 16} ${cx + 12} ${cy + 2} Z`} fill="#FACC15" stroke="#A16207" strokeWidth="1.8" />
           {/* Glossy Red Apple */}
-          <g transform="translate(46 42)">
-            <circle cx="0" cy="0" r="13" fill="#E11D48" />
-            <circle cx="-4" cy="-4" r="3.5" fill="#FDA4AF" opacity="0.7" />
-            <path d="M0 -12 Q2 -18 5 -19" stroke="#78350F" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-            <ellipse cx="6" cy="-16" rx="5" ry="2.6" transform="rotate(-24 6 -16)" fill="#22C55E" />
+          <g transform={`translate(${cx - 16} ${cy - 10})`}>
+            <circle cx="0" cy="0" r="14" fill="#DC2626" stroke="#991B1B" strokeWidth="1.5" />
+            <circle cx="-4.5" cy="-4.5" r="4" fill="#FCA5A5" opacity="0.7" />
+            <path d="M0 -13 Q2 -20 6 -21" stroke="#78350F" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+            <ellipse cx="7" cy="-17" rx="5.5" ry="2.8" transform="rotate(-24 7 -17)" fill="#22C55E" />
           </g>
-          {/* Curved Golden Banana */}
-          <path d="M60 44 Q74 18 90 36 Q78 32 68 48 Z" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.5" />
-          {/* Cute Carrot Top */}
-          <path d="M72 44 L86 48 L76 58 Z" fill="#F97316" />
-          <circle cx="68" cy="40" r="4" fill="#22C55E" />
-          {/* Shiny Little Orange */}
-          <circle cx="60" cy="47" r="9.5" fill="#F97316" />
-          <circle cx="57" cy="44" r="2.2" fill="#FED7AA" opacity="0.75" />
+          {/* Shiny Orange */}
+          <circle cx={cx + 8} cy={cy - 2} r="12.5" fill="#F97316" stroke="#C2410C" strokeWidth="1.4" />
+          <circle cx={cx + 4} cy={cy - 6} r="3.2" fill="#FED7AA" opacity="0.75" />
+          {/* Tiny Purple Grapes / Berries */}
+          <circle cx={cx - 4} cy={cy - 2} r="5" fill="#7E22CE" />
+          <circle cx={cx + 2} cy={cy + 3} r="5" fill="#9333EA" />
+          <circle cx={cx - 24} cy={cy + 3} r="5.5" fill="#EF4444" />
+          {/* Woven Basket Body */}
+          <g transform={`translate(${cx} ${cy + 18})`}>
+            <path d="M-38 -16 H38 L29 22 H-29 Z" fill="#D99B52" stroke="#78350F" strokeWidth="2.5" strokeLinejoin="round" />
+            <rect x="-42" y="-20" width="84" height="9" rx="4.5" fill="#C2813B" stroke="#78350F" strokeWidth="2.2" />
+            {/* Basket weave pattern */}
+            <path d="M-34 -3 H34 M-31 9 H31 M-20 -11 L-16 21 M0 -11 L0 21 M20 -11 L16 21" stroke="#92400E" strokeWidth="2" opacity="0.65" />
+          </g>
+          {/* Fallen berries & strawberry */}
+          <circle cx={cx + 24} cy={cy + 40} r="4.5" fill="#7C3AED" />
+          <path d={`M${cx + 34} ${cy + 34} Q${cx + 46} ${cy + 32} ${cx + 42} ${cy + 45} Q${cx + 30} ${cy + 48} ${cx + 34} ${cy + 34} Z`} fill="#E11D48" />
+          <circle cx={cx + 36} cy={cy + 32} r="3.5" fill="#22C55E" />
         </svg>
       );
 
     case 'classification':
       return (
-        <svg viewBox="0 0 120 88" className="island-art-svg" aria-hidden="true">
-          {/* Split Wild Pine Woods (left) vs Sunny Farm Meadow (right) */}
-          <ellipse cx="38" cy="70" rx="34" ry="18" fill="#16A34A" />
-          <ellipse cx="82" cy="70" rx="34" ry="18" fill="#84CC16" />
-          {/* Pine Trees */}
-          <rect x="23" y="48" width="5" height="16" fill="#78350F" />
-          <polygon points="25.5,14 10,48 41,48" fill="#15803D" />
-          <polygon points="25.5,10 14,34 37,34" fill="#22C55E" />
-          {/* Cute Wild Fox Peek */}
-          <g transform="translate(46 54)">
-            <polygon points="-10,-2 -12,-14 -3,-8" fill="#EA580C" />
-            <polygon points="10,-2 12,-14 3,-8" fill="#EA580C" />
-            <ellipse cx="0" cy="1" rx="11" ry="9" fill="#EA580C" />
-            <ellipse cx="0" cy="4" rx="8" ry="5" fill="#FFF7ED" />
-            <circle cx="-3.5" cy="0" r="1.5" fill="#1E293B" className="svg-blink" />
-            <circle cx="3.5" cy="0" r="1.5" fill="#1E293B" className="svg-blink" />
-            <circle cx="0" cy="3.5" r="2" fill="#1E293B" />
+        <svg viewBox={viewBox} className="island-art-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id={`clsSky-${variant}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="68%" stopColor="#BAE6FD" />
+              <stop offset="100%" stopColor="#E0F7FF" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width={isRect ? 220 : 140} height={isRect ? 124 : 140} fill={`url(#clsSky-${variant})`} />
+          {/* Rolling split green meadow */}
+          <ellipse cx={cx - 32} cy={cy + 42} rx="86" ry="34" fill="#16A34A" />
+          <ellipse cx={cx + 34} cy={cy + 46} rx="86" ry="34" fill="#84CC16" />
+          {/* Curved farm lane */}
+          <path d={`M${cx - 8} ${cy + 58} Q${cx + 6} ${cy + 32} ${cx + 26} ${cy + 20}`} stroke="#E5C185" strokeWidth="14" fill="none" strokeLinecap="round" />
+          {/* Wild Pine Trees (left) */}
+          <g transform={`translate(${cx - 34} ${cy + 14})`}>
+            <rect x="-3.5" y="4" width="7" height="16" fill="#78350F" />
+            <polygon points="0,-32 -18,6 18,6" fill="#15803D" />
+            <polygon points="0,-42 -14,-10 14,-10" fill="#22C55E" />
           </g>
-          {/* Red Barn & White Fence */}
-          <g transform="translate(88 46)">
-            <rect x="-15" y="0" width="30" height="22" rx="2" fill="#DC2626" />
-            <polygon points="-19,2 0,-16 19,2" fill="#991B1B" />
-            <rect x="-7" y="9" width="14" height="13" fill="#FEF3C7" stroke="#DC2626" strokeWidth="1.5" />
-            <path d="M-7 9 L7 22 M7 9 L-7 22" stroke="#DC2626" strokeWidth="1.2" />
+          <g transform={`translate(${cx - 14} ${cy + 8}) scale(0.75)`}>
+            <rect x="-3.5" y="4" width="7" height="14" fill="#78350F" />
+            <polygon points="0,-32 -18,6 18,6" fill="#166534" />
+            <polygon points="0,-42 -14,-10 14,-10" fill="#16A34A" />
           </g>
-          {/* Tiny White Divider Fence Post */}
-          <rect x="61" y="56" width="3.5" height="15" rx="1" fill="#FEF3C7" />
-        </svg>
-      );
-
-    case 'discover':
-      return (
-        <svg viewBox="0 0 120 88" className="island-art-svg" aria-hidden="true">
-          {/* Open Explorer's Field Journal */}
-          <g transform="translate(60 48)">
-            <path d="M-40 -14 Q-18 -20 0 -10 Q18 -20 40 -14 L40 20 Q18 14 0 24 Q-18 14 -40 20 Z" fill="#6366F1" stroke="#4338CA" strokeWidth="2.5" strokeLinejoin="round" />
-            <path d="M-36 -11 Q-18 -16 -2 -8 L-2 19 Q-18 12 -36 16 Z" fill="#FFFDF9" />
-            <path d="M36 -11 Q18 -16 2 -8 L2 19 Q18 12 36 16 Z" fill="#FEF9C3" />
-            {/* Paw print illustration on left page */}
-            <ellipse cx="-19" cy="6" rx="6" ry="5" fill="#10B981" />
-            <circle cx="-24" cy="-2" r="2.2" fill="#10B981" />
-            <circle cx="-19" cy="-4.5" r="2.3" fill="#10B981" />
-            <circle cx="-14" cy="-2" r="2.2" fill="#10B981" />
-            {/* Mini lines on right page */}
-            <path d="M10 -1 H28 M10 5 H25 M10 11 H22" stroke="#D97706" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Classic Red Farm Barn (right) */}
+          <g transform={`translate(${cx + 26} ${cy + 10})`}>
+            <rect x="-22" y="-6" width="44" height="32" rx="2" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2" />
+            <polygon points="-28,-4 0,-30 28,-4" fill="#991B1B" stroke="#7F1D1D" strokeWidth="2" strokeLinejoin="round" />
+            {/* White X Barn Door */}
+            <rect x="-11" y="6" width="22" height="20" fill="#FEF3C7" stroke="#DC2626" strokeWidth="2" />
+            <path d="M-11 6 L11 26 M11 6 L-11 26" stroke="#DC2626" strokeWidth="2" />
+            {/* Hayloft window */}
+            <rect x="-6" y="-14" width="12" height="9" fill="#FEF3C7" stroke="#7F1D1D" strokeWidth="1.5" />
           </g>
-          {/* Floating Magnifying Glass */}
-          <g transform="translate(82 28) rotate(-28)">
-            <rect x="11" y="-2.5" width="14" height="5" rx="2.5" fill="#78350F" />
-            <circle cx="0" cy="0" r="12" fill="#E0F2FE" stroke="#0EA5E9" strokeWidth="3.5" opacity="0.95" />
-            <path d="M-5 -4 Q-2 -7 2 -6" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+          {/* Cute Sitting Wild Fox (foreground left) */}
+          <g transform={`translate(${cx - 16} ${cy + 22})`}>
+            <ellipse cx="0" cy="18" rx="16" ry="5" fill="#15803D" opacity="0.3" />
+            {/* Fluffy white-tipped tail */}
+            <path d="M-10 14 Q-28 12 -22 -4 Q-10 -2 -6 10 Z" fill="#EA580C" stroke="#9A3412" strokeWidth="1.2" />
+            <path d="M-22 -4 Q-16 -2 -14 3 Q-19 5 -22 -4 Z" fill="#FFF7ED" />
+            {/* Body */}
+            <ellipse cx="0" cy="9" rx="11" ry="12" fill="#EA580C" />
+            <ellipse cx="1" cy="10" rx="6.5" ry="9" fill="#FFF7ED" />
+            {/* Head & big ears */}
+            <polygon points="-12,-8 -14,-24 -3,-14" fill="#EA580C" stroke="#9A3412" strokeWidth="1.2" />
+            <polygon points="12,-8 14,-24 3,-14" fill="#EA580C" stroke="#9A3412" strokeWidth="1.2" />
+            <ellipse cx="0" cy="-6" rx="14" ry="11" fill="#F97316" />
+            <path d="M-13 -4 Q0 5 13 -4 Q10 6 0 6 Q-10 6 -13 -4 Z" fill="#FFF7ED" />
+            <circle cx="-5" cy="-8" r="2" fill="#1E293B" className="svg-blink" />
+            <circle cx="5" cy="-8" r="2" fill="#1E293B" className="svg-blink" />
+            <circle cx="0" cy="-2" r="2.4" fill="#1E293B" />
           </g>
-          {/* Cute sparkle */}
-          <path d="M24 20 L26 26 L32 28 L26 30 L24 36 L22 30 L16 28 L22 26 Z" fill="#FDE047" />
         </svg>
       );
 
     case 'quiz':
     default:
       return (
-        <svg viewBox="0 0 120 88" className="island-art-svg" aria-hidden="true">
-          {/* Glowing Golden Trophy Crown & Stars */}
-          <circle cx="60" cy="42" r="30" fill="#FEF08A" opacity="0.45" />
-          <g transform="translate(60 46)">
-            {/* Handles */}
-            <path d="M-16 -12 C-28 -12 -28 6 -13 6" stroke="#D97706" strokeWidth="4" fill="none" strokeLinecap="round" />
-            <path d="M16 -12 C28 -12 28 6 13 6" stroke="#D97706" strokeWidth="4" fill="none" strokeLinecap="round" />
-            {/* Cup Body */}
-            <path d="M-17 -20 H17 L13 4 Q0 18 -13 4 Z" fill="#FBBF24" stroke="#B45309" strokeWidth="2" strokeLinejoin="round" />
-            {/* Highlight & Stem */}
-            <path d="M-10 -14 Q-10 -2 -5 4" stroke="#FEF9C3" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.8" />
-            <rect x="-4" y="13" width="8" height="9" fill="#D97706" />
-            <rect x="-14" y="21" width="28" height="7" rx="3" fill="#B45309" />
-            {/* Star on Trophy */}
-            <polygon points="0,-13 2.5,-7.5 8.5,-7 4,-3 5.5,3 0,-0.2 -5.5,3 -4,-3 -8.5,-7 -2.5,-7.5" fill="#FFFBEB" />
+        <svg viewBox={viewBox} className="island-art-svg" aria-hidden="true">
+          <defs>
+            <radialGradient id={`quizBg-${variant}`} cx="50%" cy="46%" r="58%">
+              <stop offset="0%" stopColor="#FFFBEB" />
+              <stop offset="48%" stopColor="#FEF08A" />
+              <stop offset="100%" stopColor="#FDE047" />
+            </radialGradient>
+            <linearGradient id={`trophyGold-${variant}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FEF08A" />
+              <stop offset="45%" stopColor="#FBBF24" />
+              <stop offset="100%" stopColor="#D97706" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width={isRect ? 220 : 140} height={isRect ? 124 : 140} fill={`url(#quizBg-${variant})`} />
+          {/* Radiant sunburst glow */}
+          <circle cx={cx} cy={cy - 4} r="44" fill="#FFFFFF" opacity="0.45" />
+          {/* Confetti celebration ribbons */}
+          <rect x={cx - 42} y={cy - 22} width="10" height="4" rx="2" fill="#FB7185" transform={`rotate(-32 ${cx - 42} ${cy - 22})`} />
+          <rect x={cx + 34} y={cy - 26} width="10" height="4" rx="2" fill="#38BDF8" transform={`rotate(26 ${cx + 34} ${cy - 26})`} />
+          <rect x={cx - 38} y={cy + 20} width="9" height="4" rx="2" fill="#A855F7" transform={`rotate(20 ${cx - 38} ${cy + 20})`} />
+          <rect x={cx + 34} y={cy + 16} width="9" height="4" rx="2" fill="#22C55E" transform={`rotate(-28 ${cx + 34} ${cy + 16})`} />
+          <path d={`M${cx - 32} ${cy - 34} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z`} fill="#F59E0B" />
+          <path d={`M${cx + 36} ${cy - 6} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z`} fill="#FB7185" />
+          {/* Shadow */}
+          <ellipse cx={cx} cy={cy + 36} rx="28" ry="7" fill="#B45309" opacity="0.28" />
+          {/* Big Glossy Golden Trophy Cup */}
+          <g transform={`translate(${cx} ${cy + 4})`}>
+            {/* Side handles */}
+            <path d="M-21 -18 C-38 -18 -38 6 -16 6" stroke="#B45309" strokeWidth="7" fill="none" strokeLinecap="round" />
+            <path d="M-21 -18 C-38 -18 -38 6 -16 6" stroke="#FBBF24" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+            <path d="M21 -18 C38 -18 38 6 16 6" stroke="#B45309" strokeWidth="7" fill="none" strokeLinecap="round" />
+            <path d="M21 -18 C38 -18 38 6 16 6" stroke="#FBBF24" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+            {/* Cup body */}
+            <path
+              d="M-23 -28 H23 L18 5 Q0 24 -18 5 Z"
+              fill={`url(#trophyGold-${variant})`}
+              stroke="#92400E"
+              strokeWidth="2.8"
+              strokeLinejoin="round"
+            />
+            {/* Rim */}
+            <rect x="-25" y="-31" width="50" height="7" rx="3.5" fill="#FEF08A" stroke="#92400E" strokeWidth="2.2" />
+            {/* Highlight sheen */}
+            <path d="M-13 -20 Q-13 -4 -7 4" stroke="#FFFBEB" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.82" />
+            {/* Star emblem */}
+            <polygon
+              points="0,-16 3.5,-8.5 11.5,-7.6 5.6,-2 7.2,6 0,1.8 -7.2,6 -5.6,-2 -11.5,-7.6 -3.5,-8.5"
+              fill="#FFFBEB"
+              stroke="#D97706"
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            {/* Stem & base */}
+            <rect x="-6" y="16" width="12" height="10" fill="#D97706" stroke="#92400E" strokeWidth="2" />
+            <rect x="-18" y="25" width="36" height="9" rx="3.5" fill="#B45309" stroke="#78350F" strokeWidth="2.2" />
           </g>
-          {/* Floating Adventure Stars */}
-          <path d="M26 24 L28 29 L33 31 L28 33 L26 38 L24 33 L19 31 L24 29 Z" fill="#F59E0B" />
-          <path d="M94 22 L96 27 L101 29 L96 31 L94 36 L92 31 L87 29 L92 27 Z" fill="#FB7185" />
-          <circle cx="96" cy="52" r="3" fill="#38BDF8" />
-          <circle cx="24" cy="54" r="2.6" fill="#A78BFA" />
         </svg>
       );
   }

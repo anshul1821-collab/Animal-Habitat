@@ -107,6 +107,7 @@ function FluffyCloud({ position = [0, 3, -8], scale = 1, speed = 0.15 }) {
 function HabitatBackdrop({
   isWelcome = false,
   fullLandscape = false,
+  hideClouds = false,
   solved = false,
   activity = 'habitats',
   animalId = null,
@@ -237,8 +238,8 @@ function HabitatBackdrop({
         </group>
       )}
 
-      {/* Soft Sunlit Clouds High in Sky (hidden underwater in Ocean habitat) */}
-      {activeHabitat !== 'ocean' && (
+      {/* Soft Sunlit Clouds High in Sky (hidden underwater in Ocean habitat or when bespoke clouds render) */}
+      {activeHabitat !== 'ocean' && !hideClouds && (
         <>
           <FluffyCloud position={[-5.2, 3.8, -11.2]} scale={1.32} speed={0.2} />
           <FluffyCloud position={[5.4, 4.1, -11.8]} scale={1.4} speed={0.16} />

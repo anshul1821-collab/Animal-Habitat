@@ -74,7 +74,7 @@ function getMonkeyGeometries() {
   return cachedMonkeyGeos;
 }
 
-export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
+export default function MonkeyModel({ mood = 'idle', action = 'default', wave = false }) {
   const rootRef = useRef();
   const torsoGroupRef = useRef();
   const headRef = useRef();
@@ -218,26 +218,49 @@ export default function MonkeyModel({ mood = 'idle', action = 'default' }) {
         headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, 0, smooth);
       }
       if (leftArmRef.current && rightArmRef.current) {
-        leftArmRef.current.rotation.z = THREE.MathUtils.lerp(
-          leftArmRef.current.rotation.z,
-          -0.32 - Math.sin(t * 2.2) * 0.1,
-          smooth
-        );
-        rightArmRef.current.rotation.z = THREE.MathUtils.lerp(
-          rightArmRef.current.rotation.z,
-          0.32 + Math.cos(t * 2.2) * 0.1,
-          smooth
-        );
-        leftArmRef.current.rotation.x = THREE.MathUtils.lerp(
-          leftArmRef.current.rotation.x,
-          Math.sin(t * 2.2) * 0.12,
-          smooth
-        );
-        rightArmRef.current.rotation.x = THREE.MathUtils.lerp(
-          rightArmRef.current.rotation.x,
-          -Math.sin(t * 2.2) * 0.12,
-          smooth
-        );
+        if (wave) {
+          leftArmRef.current.rotation.z = THREE.MathUtils.lerp(
+            leftArmRef.current.rotation.z,
+            -0.36 - Math.sin(t * 2.2) * 0.08,
+            smooth
+          );
+          leftArmRef.current.rotation.x = THREE.MathUtils.lerp(
+            leftArmRef.current.rotation.x,
+            0.08 + Math.sin(t * 1.9) * 0.06,
+            smooth
+          );
+          rightArmRef.current.rotation.z = THREE.MathUtils.lerp(
+            rightArmRef.current.rotation.z,
+            2.38 + Math.sin(t * 7.2) * 0.24,
+            smooth
+          );
+          rightArmRef.current.rotation.x = THREE.MathUtils.lerp(
+            rightArmRef.current.rotation.x,
+            -0.25 + Math.cos(t * 3.6) * 0.06,
+            smooth
+          );
+        } else {
+          leftArmRef.current.rotation.z = THREE.MathUtils.lerp(
+            leftArmRef.current.rotation.z,
+            -0.32 - Math.sin(t * 2.2) * 0.1,
+            smooth
+          );
+          rightArmRef.current.rotation.z = THREE.MathUtils.lerp(
+            rightArmRef.current.rotation.z,
+            0.32 + Math.cos(t * 2.2) * 0.1,
+            smooth
+          );
+          leftArmRef.current.rotation.x = THREE.MathUtils.lerp(
+            leftArmRef.current.rotation.x,
+            Math.sin(t * 2.2) * 0.12,
+            smooth
+          );
+          rightArmRef.current.rotation.x = THREE.MathUtils.lerp(
+            rightArmRef.current.rotation.x,
+            -Math.sin(t * 2.2) * 0.12,
+            smooth
+          );
+        }
       }
       if (tailRef.current) {
         tailRef.current.rotation.y = Math.sin(t * 2.6) * 0.22;
